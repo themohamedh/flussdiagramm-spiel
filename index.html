@@ -1449,7 +1449,7 @@
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="icon" href="./app-icon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="./app-icon.svg" />
-  <link rel="stylesheet" href="./liquid-glass.css?v=2026-12-05-helle-tarifwelt" />
+  <link rel="stylesheet" href="./liquid-glass.css?v=2026-12-05-geraeteansichten-2" />
 </head>
 <body>
   <main class="app">
@@ -1465,6 +1465,61 @@
         </div>
       </div>
     </section>
+
+    <section class="panel view-options" aria-label="Anzeigeoptionen">
+      <label for="viewMode">Spielansicht</label>
+      <select id="viewMode" aria-describedby="viewHint">
+        <option value="auto">Automatisch</option>
+        <option value="compact">Kompakt (iPhone)</option>
+        <option value="tablet">Tablet (iPad)</option>
+        <option value="desktop">Desktop</option>
+      </select>
+      <span id="viewHint" aria-live="polite"></span>
+    </section>
+    <script>
+      (() => {
+        const control = document.getElementById("viewMode");
+        const hint = document.getElementById("viewHint");
+        const modes = ["compact", "tablet", "desktop"];
+        const labels = { compact: "Kompakt", tablet: "Tablet", desktop: "Desktop" };
+        const tablet = matchMedia("(min-width: 600px)");
+        const desktop = matchMedia("(min-width: 1100px)");
+        const touch = matchMedia("(pointer: coarse)");
+        const shortTouch = matchMedia("(max-height: 500px)");
+        const tabletTouchWidth = matchMedia("(max-width: 1366px)");
+        const key = "flussdiagramm:view-mode";
+
+        try {
+          const saved = localStorage.getItem(key);
+          if (modes.includes(saved)) control.value = saved;
+        } catch { /* The selector still works when storage is disabled. */ }
+
+        function updateView() {
+          const shortLandscape = touch.matches && shortTouch.matches;
+          const available = shortLandscape ? 0 : desktop.matches ? 2 : tablet.matches ? 1 : 0;
+          const requested = modes.indexOf(control.value);
+          const automatic = touch.matches && tabletTouchWidth.matches ? Math.min(available, 1) : available;
+          const chosen = modes[requested < 0 ? automatic : Math.min(requested, available)];
+          document.documentElement.dataset.gameView = chosen;
+          const message = requested < 0 ? `Automatisch: ${labels[chosen]}.`
+            : requested > available ? `${labels[chosen]} passt zur verfügbaren Fenstergröße.`
+            : `${labels[chosen]} aktiv.`;
+          if (hint.textContent !== message) hint.textContent = message;
+        }
+        control.addEventListener("change", () => {
+          try {
+            if (control.value === "auto") localStorage.removeItem(key);
+            else localStorage.setItem(key, control.value);
+          } catch { /* Continue without saving the preference. */ }
+          updateView();
+        });
+        for (const query of [tablet, desktop, touch, shortTouch, tabletTouchWidth]) {
+          if (query.addEventListener) query.addEventListener("change", updateView);
+          else query.addListener(updateView);
+        }
+        updateView();
+      })();
+    </script>
 
     <section class="panel top-grid">
       <div class="reference-box">
@@ -3092,6 +3147,18 @@
     slots.forEach((slot) => setSlotText(slot));
     const viewport = document.getElementById("boardViewport");
     viewport.scrollLeft = slots[0].offsetLeft + slots[0].offsetWidth / 2 - viewport.clientWidth / 2;
+    let previousBoardWidth = viewport.clientWidth;
+    new ResizeObserver(() => {
+      const width = viewport.clientWidth;
+      if (width < previousBoardWidth) {
+        const focused = viewport.contains(document.activeElement) ? document.activeElement.closest(".slot") : null;
+        const center = focused
+          ? focused.offsetLeft + focused.offsetWidth / 2
+          : viewport.scrollLeft + previousBoardWidth / 2;
+        viewport.scrollLeft = center - width / 2;
+      }
+      previousBoardWidth = width;
+    }).observe(viewport);
     renderCards();
     updateProgress();
     updateConnectors();

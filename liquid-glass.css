@@ -1743,3 +1743,88 @@ button:not(.slot):not(.card):disabled {
 .flow.focus-active .connector { opacity: .8; }
 .tarif-toni__notice { color: #644719; background: #fff2c9; }
 .tarif-toni__input::placeholder { color: #506874; }
+
+/* Device layouts retain the same DOM and game state when the window changes. */
+.app, .panel, .board-viewport { min-width: 0; }
+.view-options {
+  display: grid;
+  grid-template-columns: auto minmax(0, 15rem) minmax(0, 1fr);
+  align-items: center;
+  gap: 8px 14px;
+  padding-block: 10px;
+  background: #e7f6fb;
+  color: #173a4a;
+}
+.view-options label { font-weight: 750; }
+.view-options select {
+  max-width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  border: 1px solid #6b919e;
+  border-radius: 12px;
+  padding: 6px 10px;
+  background: #fff;
+  color: #15384b;
+  font: inherit;
+  font-size: max(1rem, 16px);
+}
+.view-options select:focus-visible,
+.board-viewport:focus-visible { outline: 3px solid #154c62; outline-offset: 3px; }
+#viewHint { font-size: .88rem; }
+.board-viewport { scrollbar-color: #527b8b #e1f3f8; scroll-margin-block: 12px; }
+.cards .card { min-width: 0; overflow-wrap: anywhere; }
+html[data-game-view="compact"] .app { max-width: 35rem; }
+html[data-game-view="compact"] .hero-panel,
+html[data-game-view="tablet"] .hero-panel {
+  display: grid;
+  min-height: 0;
+  padding: 0;
+  gap: 0;
+  background: #dcf3f9;
+}
+html[data-game-view="compact"] .hero-art,
+html[data-game-view="tablet"] .hero-art {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: var(--tarif-illustration) center / cover no-repeat;
+}
+html[data-game-view="compact"] .hero-copy,
+html[data-game-view="tablet"] .hero-copy {
+  width: auto;
+  padding: 16px;
+}
+html[data-game-view="compact"] .top-grid { grid-template-columns: minmax(0, 1fr); }
+html[data-game-view="compact"] .hero-actions { width: 100%; }
+html[data-game-view="compact"] .cards {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px;
+}
+html[data-game-view="compact"] .view-options { grid-template-columns: auto minmax(0, 1fr); }
+html[data-game-view="compact"] #viewHint { grid-column: 1 / -1; }
+html[data-game-view="tablet"] .app { max-width: 65rem; }
+html[data-game-view="tablet"] .cards { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+html[data-game-view="tablet"] .card { min-height: 52px; }
+@media (min-width: 820px) {
+  html[data-game-view="tablet"] .hero-panel { grid-template-columns: 1.05fr 1fr; }
+  html[data-game-view="tablet"] .hero-copy { padding: 22px; }
+  html[data-game-view="tablet"] .top-grid { grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); }
+}
+html[data-game-view="desktop"] .section-header { flex-direction: row; align-items: start; }
+html[data-game-view="desktop"] .cards { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+@media (max-width: 350px) {
+  html[data-game-view="compact"] .cards { grid-template-columns: minmax(0, 1fr); }
+}
+@media (forced-colors: active) {
+  .view-options, .view-options select { background: Canvas; color: CanvasText; }
+  .view-options select:focus-visible, .board-viewport:focus-visible { outline-color: Highlight; }
+}
+
+/* Im flachen Querformat teilen sich Illustration und Einstieg die verfügbare Breite. */
+@media (pointer: coarse) and (min-width: 650px) and (max-height: 500px) and (orientation: landscape) {
+  html[data-game-view="compact"] .app { max-width: 54rem; }
+  html[data-game-view="compact"] .hero-panel {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  }
+  html[data-game-view="compact"] .hero-copy { padding: 12px; }
+}
