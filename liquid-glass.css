@@ -459,11 +459,8 @@ html {
 body {
   color: var(--premium-text);
   background-color: var(--premium-bg) !important;
-  background-image:
-    linear-gradient(180deg, rgba(7, 10, 13, 0.74), rgba(7, 10, 13, 0.96)),
-    linear-gradient(120deg, rgba(74, 222, 128, 0.08), transparent 34%, rgba(245, 184, 75, 0.08) 72%, transparent),
-    repeating-linear-gradient(90deg, rgba(148, 163, 184, 0.045) 0 1px, transparent 1px 76px),
-    repeating-linear-gradient(0deg, rgba(148, 163, 184, 0.035) 0 1px, transparent 1px 76px) !important;
+  --tarif-illustration: url("./streik-arbeitsrecht.jpg");
+  background-image: linear-gradient(#10233155, #10233155), var(--tarif-illustration) !important;
   background-attachment: fixed;
   overflow-x: hidden;
 }
@@ -1680,4 +1677,49 @@ button:not(.slot):not(.card):disabled {
 @media (min-width: 360px) and (max-width: 420px) {
   .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .card { hyphens: auto; overflow-wrap: anywhere; }
+}
+
+/* Die helle Bildmitte lässt Platz für die Einführung. */
+.hero-panel {
+  display: grid;
+  grid-template-columns: 1fr;
+  place-items: center;
+  min-height: clamp(360px, 36vw, 540px);
+  background: #dbf4fa var(--tarif-illustration) center 55% / cover no-repeat;
+}
+.hero-panel::before { content: none; }
+.hero-art { display: none; }
+.hero-copy {
+  width: min(44%, 560px);
+  justify-items: center;
+  text-align: center;
+}
+.hero-copy h1 { color: #102f44; max-width: none; }
+.hero-panel .subtitle { color: #19394b; }
+.hero-actions { justify-content: center; }
+.hero-actions .hero-pill {
+  background: #f4fbff;
+  border-color: #aecdd8;
+  color: #16384b;
+}
+.hero-actions .hero-pill-primary { background: #154c62; color: white; }
+.hero-actions a:focus-visible { outline: 3px solid #103855; outline-offset: 3px; }
+
+@media (max-width: 760px) {
+  .hero-panel {
+    display: block;
+    min-height: 0;
+    padding: 0;
+    background: #dcf3f9;
+  }
+  .hero-art {
+    display: block;
+    aspect-ratio: 16 / 9;
+    background: var(--tarif-illustration) center / cover no-repeat;
+  }
+  .hero-copy { width: auto; padding: 18px 16px; }
+  .hero-actions { width: 100%; }
+}
+@media (forced-colors: active) {
+  .hero-copy h1, .hero-panel .subtitle { color: CanvasText; }
 }
