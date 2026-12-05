@@ -27,6 +27,8 @@ test("Automatische Ansichten passen zu iPhone, iPad hoch und quer sowie Desktop"
     [390, 844, "compact", 2],
     [768, 1024, "tablet", 3],
     [1024, 768, "tablet", 3],
+    [1024, 1366, "tablet", 3],
+    [1366, 1024, coarse ? "tablet" : "desktop", coarse ? 3 : 4],
     [1280, 800, coarse ? "tablet" : "desktop", coarse ? 3 : 4]
   ]) {
     await page.setViewportSize({ width, height });
@@ -35,6 +37,9 @@ test("Automatische Ansichten passen zu iPhone, iPad hoch und quer sowie Desktop"
   if (coarse) {
     await page.setViewportSize({ width: 844, height: 390 });
     await expectLayout(page, "compact", 2);
+    const art = await page.locator(".hero-art").boundingBox();
+    const copy = await page.locator(".hero-copy").boundingBox();
+    expect(art.x + art.width).toBeLessThanOrEqual(copy.x + 1);
   }
 });
 
@@ -46,7 +51,8 @@ test("Manuelle Auswahl bleibt gespeichert und zerstört keinen laufenden Spielst
   await expect(slot(page)).toHaveAccessibleName("Schritt 1: Kündigung TV");
   await picker(page).focus();
   await expect(picker(page)).toBeFocused();
-  await picker(page).selectOption("compact");
+  await page.keyboard.press("ArrowDown");
+  await expect(picker(page)).toHaveValue("compact");
   await expectLayout(page, "compact", 2);
   await expect(slot(page)).toHaveAccessibleName("Schritt 1: Kündigung TV");
   await picker(page).selectOption("tablet");
@@ -66,4 +72,38 @@ test("Manuelle Auswahl bleibt gespeichert und zerstört keinen laufenden Spielst
   await expectLayout(page, coarse ? "tablet" : "desktop", coarse ? 3 : 4);
   await page.reload();
   await expect(picker(page)).toHaveValue("auto");
+});
+
+test("Ein fokussiertes Feld bleibt beim Drehen vollständig im Diagrammausschnitt", async ({ page }) => {
+  await page.setViewportSize({ width: 844, height: 390 });
+  await page.goto("/");
+  await page.locator('[data-card-id="c1"]').press("Enter");
+  await page.keyboard.press("Enter");
+  await expect(slot(page)).toBeFocused();
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect.poll(() => slot(page).evaluate((field) => {
+    const board = document.querySelector("#boardViewport").getBoundingClientRect();
+    const rect = field.getBoundingClientRect();
+    return rect.left >= board.left && rect.right <= board.right;
+  })).toBe(true);
+  await expect(slot(page)).toHaveAccessibleName("Schritt 1: Kündigung TV");
+});
+
+test.describe("Offline-Spielansicht", () => {
+  test.use({ serviceWorkers: "allow" });
+
+  test("Eine gespeicherte Ansicht bleibt offline spielbar", async ({ page, context }) => {
+    await page.goto("/");
+    await page.waitForFunction(() => !!navigator.serviceWorker.controller);
+    await picker(page).selectOption("compact");
+    await context.setOffline(true);
+    await page.reload();
+    await expect(picker(page)).toHaveValue("compact");
+    await page.locator('[data-card-id="c1"]').press("Enter");
+    await page.keyboard.press("Enter");
+    await expect(page.locator("#progress")).toHaveText("1 / 15 richtig");
+    await picker(page).selectOption("auto");
+    await page.reload();
+    await expect(picker(page)).toHaveValue("auto");
+  });
 });

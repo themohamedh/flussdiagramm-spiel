@@ -1,8 +1,8 @@
 const CACHE_PREFIX = "flussdiagramm-spiel-";
-const CACHE_NAME = `${CACHE_PREFIX}v29`;
+const CACHE_NAME = `${CACHE_PREFIX}v30`;
 const CONTENT_VERSION = "2026-06-30-mobile-a11y";
 const TONI_VERSION = "2026-10-01-request-isolation";
-const DESIGN_VERSION = "2026-12-05-geraeteansichten";
+const DESIGN_VERSION = "2026-12-05-geraeteansichten-2";
 const REQUIRED_APP_SHELL = [
   "./",
   "./index.html",
@@ -53,22 +53,29 @@ self.addEventListener("fetch", (event) => {
 
   if (!isNavigation && !isStaticAsset) return;
 
-  event.respondWith(
-    fetch(event.request)
-      .then((response) => {
-        if (response.ok && (isStaticAsset || isNavigation)) {
-          const copy = response.clone();
-          caches.open(CACHE_NAME)
-            .then((cache) => cache.put(event.request, copy))
-            .catch(() => {});
-        }
-        return response;
-      })
-      .catch(async () => {
-        const cached = await caches.match(event.request) || await caches.match(event.request, { ignoreSearch: true });
-        if (cached) return cached;
-        if (event.request.mode === "navigate") return await caches.match("./index.html") || Response.error();
-        return Response.error();
-      })
-  );
+  async function cachedResponse() {
+    const cache = await caches.open(CACHE_NAME);
+    const cached = await cache.match(event.request) || await cache.match(event.request, { ignoreSearch: true });
+    if (cached) return cached;
+    if (isNavigation) return cache.match("./index.html");
+  }
+
+  event.respondWith((async () => {
+    if (!self.navigator.onLine) {
+      const cached = await cachedResponse();
+      if (cached) return cached;
+    }
+    try {
+      const response = await fetch(event.request);
+      if (response.ok && (isStaticAsset || isNavigation)) {
+        const copy = response.clone();
+        event.waitUntil(caches.open(CACHE_NAME)
+          .then((cache) => cache.put(event.request, copy))
+          .catch(() => {}));
+      }
+      return response;
+    } catch {
+      return await cachedResponse() || Response.error();
+    }
+  })());
 });

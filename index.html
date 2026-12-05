@@ -1449,7 +1449,7 @@
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="icon" href="./app-icon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="./app-icon.svg" />
-  <link rel="stylesheet" href="./liquid-glass.css?v=2026-12-05-geraeteansichten" />
+  <link rel="stylesheet" href="./liquid-glass.css?v=2026-12-05-geraeteansichten-2" />
 </head>
 <body>
   <main class="app">
@@ -3147,6 +3147,18 @@
     slots.forEach((slot) => setSlotText(slot));
     const viewport = document.getElementById("boardViewport");
     viewport.scrollLeft = slots[0].offsetLeft + slots[0].offsetWidth / 2 - viewport.clientWidth / 2;
+    let previousBoardWidth = viewport.clientWidth;
+    new ResizeObserver(() => {
+      const width = viewport.clientWidth;
+      if (width < previousBoardWidth) {
+        const focused = viewport.contains(document.activeElement) ? document.activeElement.closest(".slot") : null;
+        const center = focused
+          ? focused.offsetLeft + focused.offsetWidth / 2
+          : viewport.scrollLeft + previousBoardWidth / 2;
+        viewport.scrollLeft = center - width / 2;
+      }
+      previousBoardWidth = width;
+    }).observe(viewport);
     renderCards();
     updateProgress();
     updateConnectors();
