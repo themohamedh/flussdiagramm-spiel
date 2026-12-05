@@ -1010,8 +1010,8 @@ button:not(.slot):not(.card):disabled {
 }
 
 .flow .connector {
-  stroke: rgba(148, 163, 184, 0.3);
-  opacity: 0.42;
+  stroke: #86989e;
+  opacity: 0.8;
 }
 
 .flow .connector.revealed {
@@ -1045,7 +1045,8 @@ button:not(.slot):not(.card):disabled {
 }
 
 .slot.empty::before {
-  color: #9fb1a9;
+  content: attr(data-step-label);
+  color: #c8d8d1;
   font-weight: 750;
 }
 
@@ -1664,4 +1665,19 @@ button:not(.slot):not(.card):disabled {
   .panel { padding: 12px; }
   .cards { grid-template-columns: 1fr; }
   .card { font-size: 0.92rem; }
+}
+
+/* Nur die Zeichenfläche verschieben, damit Titel und Kartenlink sichtbar bleiben. */
+.board-viewport {
+  width: 100%;
+  max-width: 1240px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+}
+
+.board-wrap::before { display: none; }
+
+@media (min-width: 360px) and (max-width: 420px) {
+  .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .card { hyphens: auto; overflow-wrap: anywhere; }
 }

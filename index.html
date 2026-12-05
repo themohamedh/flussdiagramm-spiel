@@ -510,7 +510,7 @@
     .board.focus-active .slot,
     .board.focus-active .legend,
     .board.focus-active .info-btn {
-      opacity: 0.42;
+      opacity: 0.78;
       transition: opacity .28s ease, filter .28s ease, box-shadow .22s ease;
     }
 
@@ -567,7 +567,7 @@
     }
 
     .flow.focus-active .connector {
-      opacity: 0.12;
+      opacity: 0.58;
     }
 
     .flow.focus-active .connector.is-focus-target {
@@ -1449,7 +1449,7 @@
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="icon" href="./app-icon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="./app-icon.svg" />
-  <link rel="stylesheet" href="./liquid-glass.css?v=2026-07-18-toni-tools" />
+  <link rel="stylesheet" href="./liquid-glass.css?v=2026-12-05-kartenwahl" />
 </head>
 <body>
   <main class="app">
@@ -1555,10 +1555,10 @@
     <section class="panel board-wrap" aria-labelledby="boardTitle">
       <div class="section-header">
         <div>
-          <span class="eyebrow">Flow Map</span>
           <h2 id="boardTitle">Flussdiagramm</h2>
+          <a class="hero-pill" href="#cardsTitle">Zu den Wortkarten</a>
         </div>
-        <p class="section-note">Tipp für kleine Bildschirme: Das Diagramm lässt sich horizontal und vertikal verschieben. Fragezeichen an richtig gelösten Kästchen öffnen die Lerninfos.</p>
+        <p class="section-note">Auf kleinen Bildschirmen kannst du das Diagramm seitlich verschieben. Fragezeichen an richtig gelösten Kästchen öffnen die Lerninfos.</p>
       </div>
       <div class="board-viewport" id="boardViewport">
       <div class="board" id="board">
@@ -1614,10 +1614,9 @@
     <section class="panel cards-panel" aria-labelledby="cardsTitle">
       <div class="section-header">
         <div>
-          <span class="eyebrow">Kartenpool</span>
-          <h2 id="cardsTitle">Wortkarten</h2>
+          <h2 id="cardsTitle" tabindex="-1">Wortkarten</h2>
         </div>
-        <p class="section-note">Kartenpool für die Stationen im Flussdiagramm (ziehen oder klicken).</p>
+        <p class="section-note">Karte wählen und dann ein Feld antippen oder mit Enter bestätigen. Du kannst Karten auch ziehen.</p>
       </div>
       <div id="cards" class="cards" aria-live="polite"></div>
     </section>
@@ -2338,6 +2337,10 @@
     }
 
     function setSlotText(slot, text = "") {
+      const step = STEP_ORDER.indexOf(slot.dataset.key) + 1;
+      const field = slot.dataset.nodeType === "decision" ? "Entscheidungsfeld" : "Feld";
+      slot.dataset.stepLabel = `Schritt ${step}`;
+      slot.setAttribute("aria-label", text ? `Schritt ${step}: ${text}` : `Leeres ${field} Schritt ${step}`);
       if (!text) {
         slot.textContent = "";
         slot.classList.add("empty");
@@ -2361,6 +2364,7 @@
         el.textContent = card.label;
         el.tabIndex = used ? -1 : 0;
         el.setAttribute("role", "button");
+        el.setAttribute("aria-disabled", String(used));
         el.setAttribute("aria-pressed", String(selectedCardId === card.id));
 
         el.addEventListener("click", () => {
@@ -2368,7 +2372,10 @@
           registerInteraction();
           selectedCardId = card.id;
           renderCards();
-          setStatusState(null, `Ausgewählt: „${card.label}“. Jetzt ein Feld anklicken oder ziehen.`);
+          setStatusState(null, `Ausgewählt: „${card.label}“. Wähle ein Feld im Diagramm.`);
+          const target = slots.find((slot) => !placed[slot.dataset.key]) || slots[0];
+          target.focus({ preventScroll: true });
+          target.scrollIntoView({ block: "center", inline: "center", behavior: "instant" });
         });
 
         el.addEventListener("keydown", (event) => {
@@ -3096,6 +3103,8 @@
 
     // Initialzustand
     slots.forEach((slot) => setSlotText(slot));
+    const viewport = document.getElementById("boardViewport");
+    viewport.scrollLeft = slots[0].offsetLeft + slots[0].offsetWidth / 2 - viewport.clientWidth / 2;
     renderCards();
     updateProgress();
     updateConnectors();
