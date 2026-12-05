@@ -372,3 +372,13 @@ test("Kartenwahl führt zum sichtbaren Feld und hält dessen Namen aktuell", asy
   await expect(first).toHaveAccessibleName("Leeres Feld Schritt 1");
   await expect(page.locator(cardSelector("c1"))).toBeEnabled();
 });
+
+test("Einstieg zeigt die Tarifillustration mit sichtbarer Bildfläche", async ({ page, isMobile }) => {
+  await page.goto("/");
+  const hero = page.getByRole("region", { name: "Tarifrunde verstehen" });
+  const illustration = isMobile ? hero.locator(".hero-art") : hero;
+  await expect(illustration).toBeInViewport();
+  await expect(illustration).toHaveCSS("background-image", /streik-arbeitsrecht\.jpg/);
+  expect((await illustration.boundingBox()).height).toBeGreaterThan(150);
+  await expect(hero.locator("h1")).toBeInViewport();
+});

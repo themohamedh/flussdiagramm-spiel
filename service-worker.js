@@ -1,8 +1,8 @@
 const CACHE_PREFIX = "flussdiagramm-spiel-";
-const CACHE_NAME = `${CACHE_PREFIX}v26`;
+const CACHE_NAME = `${CACHE_PREFIX}v27`;
 const CONTENT_VERSION = "2026-06-30-mobile-a11y";
 const TONI_VERSION = "2026-10-01-request-isolation";
-const DESIGN_VERSION = "2026-12-05-kartenwahl";
+const DESIGN_VERSION = "2026-12-05-illustration";
 const REQUIRED_APP_SHELL = [
   "./",
   "./index.html",
@@ -11,6 +11,7 @@ const REQUIRED_APP_SHELL = [
   `./tarif-toni.css?v=${TONI_VERSION}`,
   `./tarif-toni.js?v=${TONI_VERSION}`,
   "./manifest.webmanifest",
+  "./streik-arbeitsrecht.jpg",
   "./app-icon.svg"
 ];
 const OPTIONAL_APP_SHELL = [
