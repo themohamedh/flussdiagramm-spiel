@@ -92,8 +92,7 @@ test("Lernmodus markiert falsche und korrigierte Zuordnung korrekt", async ({ pa
   await expectCleanRuntime(runtime);
 });
 
-test("Prüfungsmodus wertet vollständige richtige Lösung erst nach Prüfen aus", async ({ page }, testInfo) => {
-  test.skip(testInfo.project.name !== "desktop-chromium", "Gameplay-Smokes laufen im Desktop-Projekt; Mobile Layout hat einen eigenen Test.");
+test("Prüfungsmodus wertet vollständige richtige Lösung erst nach Prüfen aus", async ({ page }) => {
   const runtime = await gotoFresh(page, "exam-success");
 
   await page.locator('[data-mode="exam"]').click();
@@ -342,4 +341,34 @@ test('modal-focus: Erfolgsdialog begrenzt Fokus und gibt ihn nach Escape zurück
   await expect(check).toBeFocused();
   expect(await page.locator('[inert]').count()).toBe(0);
   await expectCleanRuntime(runtime);
+});
+
+test("Kartenwahl führt zum sichtbaren Feld und hält dessen Namen aktuell", async ({ page, isMobile }) => {
+  await page.goto("/");
+  const first = page.locator(slotSelector("s1"));
+  const viewport = await page.locator("#boardViewport").boundingBox();
+  const field = await first.boundingBox();
+  expect(field.x).toBeGreaterThanOrEqual(viewport.x);
+  expect(field.x + field.width).toBeLessThanOrEqual(viewport.x + viewport.width);
+
+  for (const [id, label] of [["c2", "Warnstreiks"], ["c1", "Kündigung TV"]]) {
+    const card = page.locator(cardSelector(id));
+    if (isMobile) await card.tap();
+    else await card.press("Space");
+    const target = page.locator(slotSelector(id === "c2" ? "s1" : "s2"));
+    await expect(target).toBeFocused();
+    await expect(target).toBeInViewport();
+    if (isMobile) {
+      await first.tap();
+    } else {
+      if (id === "c1") await page.keyboard.press("Shift+Tab");
+      await expect(first).toBeFocused();
+      await page.keyboard.press("Enter");
+    }
+    await expect(first).toHaveAccessibleName(`Schritt 1: ${label}`);
+  }
+  await expect(page.locator("#progress")).toHaveText("1 / 15 richtig");
+  await first.press("Space");
+  await expect(first).toHaveAccessibleName("Leeres Feld Schritt 1");
+  await expect(page.locator(cardSelector("c1"))).toBeEnabled();
 });

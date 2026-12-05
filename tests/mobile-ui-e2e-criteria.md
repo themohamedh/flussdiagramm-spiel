@@ -90,10 +90,10 @@ expect(overflow.body).toBeLessThanOrEqual(1);
 expect(overflow.appRight).toBeLessThanOrEqual(1);
 ```
 
-- Die breite Spielfläche darf nur innerhalb `.board-wrap` scrollen:
+- Die breite Spielfläche darf nur innerhalb `#boardViewport` scrollen:
 
 ```js
-const boardScroll = await page.locator(".board-wrap").evaluate((element) => {
+const boardScroll = await page.locator("#boardViewport").evaluate((element) => {
   const styles = getComputedStyle(element);
   element.scrollLeft = element.scrollWidth;
   return {
