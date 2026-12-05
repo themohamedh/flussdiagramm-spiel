@@ -1713,6 +1713,7 @@ button:not(.slot):not(.card):disabled {
     background: #dcf3f9;
   }
   .hero-art {
+    width: 100%;
     display: block;
     aspect-ratio: 16 / 9;
     background: var(--tarif-illustration) center / cover no-repeat;
