@@ -373,6 +373,32 @@ test("Kartenwahl führt zum sichtbaren Feld und hält dessen Namen aktuell", asy
   await expect(page.locator(cardSelector("c1"))).toBeEnabled();
 });
 
+for (const [width, height] of [[1280, 720], [1440, 900]]) {
+  test(`Tastaturwahl hält das zweite Zielfeld sichtbar (${width} × ${height})`, async ({ page, isMobile }) => {
+    test.skip(isMobile, "Prüft die Tastaturnavigation im Desktop-Layout");
+    await page.setViewportSize({ width, height });
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await page.goto("/");
+    await page.locator(cardSelector("c2")).press("Space");
+    await expect(page.locator(slotSelector("s1"))).toBeFocused();
+    await page.keyboard.press("Enter");
+    await page.locator(cardSelector("c1")).press("Space");
+    const target = page.locator(slotSelector("s2"));
+    await expect(target).toBeFocused();
+    // Check after any competing native scroll animation would have finished.
+    await page.evaluate(() => new Promise((resolve) => {
+      const start = performance.now();
+      function afterScrollWindow(now) {
+        if (now - start >= 700) resolve();
+        else requestAnimationFrame(afterScrollWindow);
+      }
+      requestAnimationFrame(afterScrollWindow);
+    }));
+    await expect(target).toBeInViewport();
+    await expect(target).toBeFocused();
+  });
+}
+
 test("Einstieg zeigt die Tarifillustration mit sichtbarer Bildfläche", async ({ page, isMobile }) => {
   await page.goto("/");
   const hero = page.getByRole("region", { name: "Tarifrunde verstehen" });

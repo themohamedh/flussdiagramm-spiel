@@ -453,7 +453,8 @@ button:focus-visible,
 
 html {
   background: var(--premium-bg);
-  scroll-behavior: smooth;
+  /* Native focus scrolling must not outlast the jump to a diagram field. */
+  scroll-behavior: auto;
 }
 
 body {
