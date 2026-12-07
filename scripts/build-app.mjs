@@ -7,6 +7,7 @@ const dist = resolve(root, "dist");
 const appFiles = [
   "index.html",
   "liquid-glass.css",
+  "glass-assets",
   "unterrichtsmaterial.js",
   "tarif-toni.css",
   "tarif-toni.js",
@@ -23,7 +24,7 @@ await rm(dist, { recursive: true, force: true });
 await mkdir(dist, { recursive: true });
 
 for (const file of appFiles) {
-  await cp(resolve(root, file), resolve(dist, file));
+  await cp(resolve(root, file), resolve(dist, file), { recursive: true });
 }
 
 const indexPath = resolve(dist, "index.html");

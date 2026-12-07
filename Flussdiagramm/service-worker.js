@@ -1,10 +1,13 @@
 const CACHE_PREFIX = "flussdiagramm-spiel-";
-const CACHE_NAME = `${CACHE_PREFIX}v18`;
+const CACHE_NAME = `${CACHE_PREFIX}v19`;
 const CONTENT_VERSION = "2026-12-07-fehlererklaerungen";
 const TONI_VERSION = "2026-07-03-stability";
+const DESIGN_VERSION = "2026-12-07-originalglas";
 const REQUIRED_APP_SHELL = [
   "./",
   "./index.html",
+  `./glass-assets/original-glass.css?v=${DESIGN_VERSION}`,
+  `./glass-assets/original-glass.js?v=${DESIGN_VERSION}`,
   "./liquid-glass.css",
   `./unterrichtsmaterial.js?v=${CONTENT_VERSION}`,
   `./tarif-toni.css?v=${TONI_VERSION}`,

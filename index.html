@@ -1457,7 +1457,8 @@
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="icon" href="./app-icon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="./app-icon.svg" />
-  <link rel="stylesheet" href="./liquid-glass.css?v=2026-12-06-tastaturfokus" />
+  <link rel="stylesheet" href="./liquid-glass.css?v=2026-12-07-originalglas" />
+  <link rel="stylesheet" href="./glass-assets/original-glass.css?v=2026-12-07-originalglas" />
 </head>
 <body>
   <main class="app">
@@ -1467,7 +1468,7 @@
         <h1 id="appTitle">Tarifrunde verstehen</h1>
         <p class="subtitle">Ordne die Schritte einer Tarifrunde zu, prüfe deine Entscheidungen und verstehe mit den Lerninfos, warum jeder Schritt für Beschäftigte und Arbeitgeber wichtig ist.</p>
         <div class="hero-actions" aria-label="Lernstatus">
-          <a class="hero-pill hero-pill-primary" href="#boardViewport">Zum Flussdiagramm</a>
+          <a data-liquid-link class="hero-pill hero-pill-primary" href="#boardViewport">Zum Flussdiagramm</a>
           <span class="hero-pill">15 Stationen</span>
           <span class="hero-pill">Feedback in Echtzeit</span>
         </div>
@@ -1571,13 +1572,13 @@
         <div class="controls">
           <div class="control-groups">
             <div class="action-group">
-              <button id="checkBtn">Prüfen</button>
-              <button id="resetBtn">Neu starten</button>
-              <button id="solveBtn" title="Lösung erst verfügbar, wenn alle Felder ausgefüllt sind.">Lösung anzeigen</button>
+              <button data-liquid-control id="checkBtn">Prüfen</button>
+              <button data-liquid-control id="resetBtn">Neu starten</button>
+              <button data-liquid-control id="solveBtn" title="Lösung erst verfügbar, wenn alle Felder ausgefüllt sind.">Lösung anzeigen</button>
             </div>
             <div class="meta-group">
-              <button id="soundToggle" aria-pressed="true">🔊 Ton an</button>
-              <button id="toniToggle" aria-pressed="true">🧢 Tarif Toni an</button>
+              <button data-liquid-control id="soundToggle" aria-pressed="true"><span data-liquid-label>🔊 Ton an</span></button>
+              <button data-liquid-control id="toniToggle" aria-pressed="true"><span data-liquid-label>🧢 Tarif Toni an</span></button>
               <span id="progress" class="progress">0 / 15 richtig</span>
             </div>
           </div>
@@ -1597,7 +1598,7 @@
             <h3 id="toniCardTitle">Tarif Toni</h3>
             <p>Dein Lernbegleiter gibt Denkanstöße, bleibt im Prüfungsmodus neutral und nutzt die Quellen aus dem Spiel.</p>
           </div>
-          <button id="toniOpenBtn" type="button">Toni fragen</button>
+          <button data-liquid-control id="toniOpenBtn" type="button">Toni fragen</button>
         </section>
       </div>
     </section>
@@ -1606,7 +1607,7 @@
       <div class="section-header">
         <div>
           <h2 id="boardTitle">Flussdiagramm</h2>
-          <a class="hero-pill" href="#cardsTitle">Zu den Wortkarten</a>
+          <a data-liquid-link class="hero-pill" href="#cardsTitle">Zu den Wortkarten</a>
         </div>
         <p class="section-note">Auf kleinen Bildschirmen kannst du das Diagramm seitlich verschieben. Fragezeichen an richtig gelösten Kästchen öffnen die Lerninfos.</p>
       </div>
@@ -1702,7 +1703,7 @@
       <h3 id="infoTitle">Warum ist das wichtig?</h3>
       <div id="infoText" class="learning-detail"></div>
       <div class="popup-actions">
-        <button id="closeInfoBtn" type="button">Schließen</button>
+        <button data-liquid-control id="closeInfoBtn" type="button">Schließen</button>
       </div>
     </div>
   </div>
@@ -1727,7 +1728,7 @@
         <div class="pie-chart" id="pieStats" data-label="0%&#10;Trefferquote" aria-hidden="true"></div>
       </div>
       <div class="popup-actions">
-        <button id="finalRestartBtn" type="button">Neu starten</button>
+        <button data-liquid-control id="finalRestartBtn" type="button">Neu starten</button>
       </div>
     </div>
   </div>
@@ -2190,7 +2191,7 @@
 
     function updateToniToggleButton(enabled) {
       toniEnabled = enabled;
-      toniToggleEl.textContent = enabled ? "🧢 Tarif Toni an" : "🧢 Tarif Toni aus";
+      toniToggleEl.querySelector("[data-liquid-label]").textContent = enabled ? "🧢 Tarif Toni an" : "🧢 Tarif Toni aus";
       toniToggleEl.setAttribute("aria-pressed", String(enabled));
       toniToggleEl.hidden = false;
       toniToggleEl.style.display = "";
@@ -3060,7 +3061,7 @@
     soundToggleEl.addEventListener("click", () => {
       registerInteraction();
       soundEnabled = !soundEnabled;
-      soundToggleEl.textContent = soundEnabled ? "🔊 Ton an" : "🔇 Ton aus";
+      soundToggleEl.querySelector("[data-liquid-label]").textContent = soundEnabled ? "🔊 Ton an" : "🔇 Ton aus";
       soundToggleEl.setAttribute("aria-pressed", String(soundEnabled));
       if (soundEnabled) {
         playClickSound();
@@ -3179,6 +3180,7 @@
     window.dispatchEvent(new CustomEvent("tarif-toni:request-state"));
   </script>
 
+  <script type="module" src="./glass-assets/original-glass.js?v=2026-12-07-originalglas"></script>
   <script>
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => navigator.serviceWorker.register("./service-worker.js").catch(() => {}));

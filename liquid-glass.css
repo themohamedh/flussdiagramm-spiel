@@ -1978,3 +1978,44 @@ html[data-game-view="tablet"] .hero-copy {
     color: CanvasText;
   }
 }
+
+/* Original Liquid Glass UI: lens only on controls; panels keep a plain surface. */
+.game-glass-link-mount { display: contents; }
+[data-liquid-link]:has(+ .game-glass-link-mount > .game-glass-link) { display: none; }
+.game-glass-link,
+button[data-liquid-control] {
+  position: relative;
+  isolation: isolate;
+}
+.action-group, .meta-group, .popup-actions { gap: max(8px, var(--game-control-gap, 8px)); }
+:is(.action-group, .meta-group, .popup-actions) button[data-liquid-control],
+.hero-actions .game-glass-link,
+.board-wrap .game-glass-link {
+  min-height: 48px;
+  border-radius: 999px;
+}
+:is(.action-group, .meta-group, .popup-actions) button[data-liquid-control]:focus-visible,
+.game-glass-link:focus-visible {
+  outline: 3px solid #103855;
+  outline-offset: 3px;
+}
+@media (forced-colors: active) {
+  :is(.action-group, .meta-group, .popup-actions) button[data-liquid-control]:focus-visible,
+  .game-glass-link:focus-visible { outline-color: Highlight; }
+}
+
+/* Flat toolbar surfaces use the original tinted lens with a solid base color. */
+@media (forced-colors: none) and (prefers-contrast: no-preference) and (prefers-reduced-transparency: no-preference) {
+  button[data-liquid-control]:not(:disabled) {
+    background-color: #e7f4f8;
+  }
+  #checkBtn[data-liquid-control]:not(:disabled) {
+    background-color: #b7ebdb;
+    color: #093d40;
+  }
+  .hero-actions .hero-pill-primary:is([data-liquid-link], .game-glass-link) {
+    background-color: #a9e3df;
+    background-image: none;
+    color: #103c47;
+  }
+}

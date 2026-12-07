@@ -312,6 +312,15 @@ test("versioned design and Toni assets stay aligned with the service worker", ()
   assert.match(serviceWorkerSource, /const CACHE_NAME = `\$\{CACHE_PREFIX\}v\d+`;/, "Service worker cache name must be versioned");
 });
 
+test("original Liquid Glass assets are cached and mirrored", () => {
+  const appShell = evaluateServiceWorkerAppShell(serviceWorkerSource);
+  const designVersion = serviceWorkerStringConst(serviceWorkerSource, "DESIGN_VERSION");
+  for (const path of ["glass-assets/original-glass.css", "glass-assets/original-glass.js"]) {
+    assert.ok(appShell.includes(`./${path}?v=${designVersion}`));
+    assert.equal(readUtf8(path), readUtf8("Flussdiagramm/" + path));
+  }
+});
+
 test("cards, slots, step order, and solution mapping stay aligned", () => {
   const cards = evaluateExpression(extractConst(html, "CARD_ITEMS", "[", "]"), "CARD_ITEMS");
   const solution = evaluateExpression(extractConst(html, "SOLUTION", "{", "}"), "SOLUTION");
