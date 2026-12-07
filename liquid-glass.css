@@ -2007,10 +2007,12 @@ button[data-liquid-control] {
 /* Flat toolbar surfaces use the original tinted lens with a solid base color. */
 @media (forced-colors: none) and (prefers-contrast: no-preference) and (prefers-reduced-transparency: no-preference) {
   button[data-liquid-control]:not(:disabled) {
-    background-color: #e7f4f8;
+    background: #e7f4f8;
+    background-image: none !important;
+    border-style: solid;
   }
   #checkBtn[data-liquid-control]:not(:disabled) {
-    background-color: #b7ebdb;
+    background: #b7ebdb;
     color: #093d40;
   }
   .hero-actions .hero-pill-primary:is([data-liquid-link], .game-glass-link) {
