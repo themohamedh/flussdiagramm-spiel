@@ -444,6 +444,14 @@
       animation: fadeLift .3s ease;
     }
 
+
+    .placement-explanations { margin: .45rem 0 0; padding-inline-start: 1.25rem; }
+    .placement-explanations li + li { margin-block-start: .7rem; }
+    .placement-explanations a { color: inherit; text-decoration: underline; overflow-wrap: anywhere; }
+    .placement-explanations a:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+    .feedback > details { margin-top: .45rem; }
+    .feedback > details > summary { cursor: pointer; font-weight: 600; }
+
     .feedback.flash {
       animation: feedbackPulse .34s ease;
     }
@@ -1724,7 +1732,7 @@
     </div>
   </div>
 
-  <script src="./unterrichtsmaterial.js?v=2026-06-30-mobile-a11y"></script>
+  <script src="./unterrichtsmaterial.js?v=2026-12-07-fehlererklaerungen"></script>
   <script>
     if (window.location.hostname === "themohamedh.github.io") {
       window.TARIF_TONI_API_URL = "https://flussdiagramm-spiel.vercel.app/api/tarif-toni-chat";
@@ -1879,67 +1887,22 @@
       "Mission Tarifrunde erfolgreich beendet!"
     ];
     const STEP_ORDER = ["s1", "s2", "s3", "s4", "s5", "s6", "s7", "s8", "s9", "s10", "s11", "s12", "s13", "s14", "s15"];
-    const SLOT_HINTS = {
-      s1: {
-        right: "Richtig: Die Tarifrunde beginnt mit der Kündigung des bisherigen Tarifvertrags.",
-        wrong: "Hier gehört der Startpunkt „Kündigung TV“ hin."
-      },
-      s2: {
-        right: "Richtig: Warnstreiks bauen nach dem Auftakt zusätzlichen Druck auf.",
-        wrong: "An dieser Position wird „Warnstreiks“ erwartet."
-      },
-      s3: {
-        right: "Richtig: Danach folgt die erste Verhandlungsrunde.",
-        wrong: "Hier passt „1. Verhandlungsrunde“ in den Ablauf."
-      },
-      s4: {
-        right: "Richtig: Ohne Einigung endet die Friedenspflicht; Urabstimmung über Streik wird vorbereitet.",
-        wrong: "Dieses Entscheidungsfeld erwartet „keine Einigung / Ende der Friedenspflicht / Urabstimmung über Streik“."
-      },
-      s5: {
-        right: "Richtig: „Einigung (1)“ ist der direkte positive Ausgang nach der ersten Konfliktphase.",
-        wrong: "Auf dem oberen Ergebnisfeld gehört „Einigung (1)“."
-      },
-      s6: {
-        right: "Richtig: Auf dem linken Ast folgt als Eskalation der Streik.",
-        wrong: "Hier wird „Streik“ erwartet."
-      },
-      s7: {
-        right: "Richtig: Parallel kann es zur Aussperrung kommen.",
-        wrong: "Dieses Feld ist für „evtl. Aussperrung“ vorgesehen."
-      },
-      s8: {
-        right: "Richtig: Im weiteren Verlauf kommt die zweite Verhandlungsrunde.",
-        wrong: "An dieser Stelle gehört „2. Verhandlungsrunde“ hin."
-      },
-      s9: {
-        right: "Richtig: „Ergebnis“ markiert den erfolgreichen Ausgang des linken Pfads.",
-        wrong: "Hier wird die Karte „Ergebnis“ benötigt."
-      },
-      s10: {
-        right: "Richtig: Die Urabstimmung ist ein eigener Schritt vor dem Abschluss.",
-        wrong: "Dieses Feld erwartet „Urabstimmung“."
-      },
-      s11: {
-        right: "Richtig: Schlichtung ist der strukturierte Vermittlungsschritt im mittleren Pfad.",
-        wrong: "Hier gehört „Schlichtung“ hin."
-      },
-      s12: {
-        right: "Richtig: Danach folgt die dritte Verhandlungsrunde.",
-        wrong: "An dieser Position wird „3. Verhandlungsrunde“ erwartet."
-      },
-      s13: {
-        right: "Richtig: „Einigung (2)“ ist ein möglicher Abschluss nach der dritten Runde.",
-        wrong: "Hier passt die Karte „Einigung (2)“."
-      },
-      s14: {
-        right: "Richtig: Das Urabstimmungsergebnis führt in den finalen Abschlusszweig.",
-        wrong: "Dieses Feld ist für „Urabstimmung Ergebnis“ reserviert."
-      },
-      s15: {
-        right: "Richtig: Der neue Tarifvertrag ist das gemeinsame Ziel der Pfade.",
-        wrong: "Als Endfeld gehört hier „neuer TV“ hin."
-      }
+    const SLOT_CONFIRMATIONS = {
+      s1: "Die Kündigung des bisherigen Tarifvertrags bereitet im Modell die neue Tarifrunde vor.",
+      s2: "Ein Warnstreik kann laufende Verhandlungen nach Ende der Friedenspflicht begleiten.",
+      s3: "In der ersten Verhandlungsrunde sprechen die Tarifparteien über Forderungen und Angebote.",
+      s4: "Im Streikzweig des Modells kommen mehrere Punkte zusammen. Keine Einigung beendet die Friedenspflicht nicht automatisch.",
+      s5: "Dieses Feld steht im Modell für eine frühe Einigung.",
+      s6: "Auf diesem Zweig ruft die Gewerkschaft im Modell zum Erzwingungsstreik auf.",
+      s7: "Eine Aussperrung ist eine mögliche, keine automatische Maßnahme der Arbeitgeberseite.",
+      s8: "Im Modell folgt hier die zweite Verhandlungsrunde.",
+      s9: "Das ausgehandelte Ergebnis ist noch nicht der fertige Tarifvertrag.",
+      s10: "Hier stimmen Mitglieder im Modell über den ausgehandelten Kompromiss ab.",
+      s11: "Bei einer Schlichtung vermittelt eine neutrale Stelle.",
+      s12: "Im Modell folgt auf die Schlichtung eine weitere Verhandlungsrunde.",
+      s13: "Dieses Feld steht im Modell für eine spätere Einigung.",
+      s14: "Hier steht das Ergebnis der Abstimmung über den Kompromiss.",
+      s15: "Der schriftliche Tarifvertrag steht am Ende der Tarifrunde."
     };
 
     const GAME_MAP = {
@@ -2491,6 +2454,52 @@
       pulseFeedback();
     }
 
+
+    function buildPlacementExplanation(key, cardId) {
+      const expected = getCardById(SOLUTION[key]);
+      const placedCard = getCardById(cardId);
+      const note = window.TARIFF_FLOW_ERROR_FEEDBACK?.[key];
+      if (!expected || !placedCard || !note) return null;
+
+      const item = document.createElement("li");
+      const heading = document.createElement("strong");
+      heading.textContent = `„${placedCard.label}“ passt hier nicht. Im Modell: „${expected.label}“.`;
+      const reason = document.createElement("div");
+      reason.textContent = note.contrasts?.[cardId] ?? note.reason;
+      item.append(heading, reason);
+      const sources = document.createElement("span");
+      sources.textContent = "Quelle: ";
+      for (const [index, source] of [note.source, note.extraSource].filter(Boolean).entries()) {
+        if (index) sources.append(" · ");
+        const link = document.createElement("a");
+        link.href = source.url;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        link.textContent = source.label;
+        sources.append(link);
+      }
+      item.append(sources);
+      return item;
+    }
+
+    function appendPlacementExplanations(keys, collapsible = false) {
+      const items = keys.map((key) => buildPlacementExplanation(key, placed[key])).filter(Boolean);
+      if (!items.length) return;
+      const list = document.createElement("ul");
+      list.className = "placement-explanations";
+      list.append(...items);
+
+      if (collapsible) {
+        const details = document.createElement("details");
+        const summary = document.createElement("summary");
+        summary.textContent = items.length === 1 ? "Begründung zur falschen Zuordnung" : "Begründungen zu den falschen Zuordnungen";
+        details.append(summary, list);
+        feedbackEl.append(details);
+      } else {
+        feedbackEl.append(list);
+      }
+    }
+
     function setStatusState(type, message) {
       statusEl.classList.remove("is-positive", "is-negative");
       if (type === "positive") statusEl.classList.add("is-positive");
@@ -2729,7 +2738,7 @@
           slot.classList.add("correct");
           playCorrectSound();
           setStatusState("positive", "Richtige Zuordnung gesetzt.");
-          setFeedbackState("positive", `✅ Richtig: „${card.label}“. ${SLOT_HINTS[key].right} Öffne jetzt das Fragezeichen am Kästchen.`);
+          setFeedbackState("positive", `✅ Richtig: „${card.label}“. ${SLOT_CONFIRMATIONS[key]} Öffne jetzt das Fragezeichen am Kästchen.`);
           showToniMessage(chooseToniMessage(TONI_CORRECT));
           notifyTarifToni("correct");
         } else {
@@ -2745,7 +2754,8 @@
           slot.classList.add("wrong");
           playWrongSound();
           setStatusState("negative", "Diese Zuordnung ist noch nicht korrekt.");
-          setFeedbackState("negative", `❌ Nicht korrekt: ${SLOT_HINTS[key].wrong}`);
+          setFeedbackState("negative", "❌ Nicht korrekt.");
+          appendPlacementExplanations([key]);
           showToniMessage(chooseToniMessage(TONI_WRONG), 5200);
           notifyTarifToni("wrong");
         } else {
@@ -2882,6 +2892,7 @@
           );
         }
       }
+      if (revealCorrectness && wrong > 0) appendPlacementExplanations(wrongKeys, true);
       if (currentMode === "exam" && empty === 0 && wrong === 0) showCompletionOverlay();
       if (currentMode === "learn" ? (wrong > 0 || empty > 0) : (empty === 0 && wrong > 0)) triggerTryAgainAnimation();
       updateProgress();

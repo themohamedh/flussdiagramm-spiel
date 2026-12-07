@@ -109,6 +109,39 @@ window.TARIFF_FLOW_LEARNING = {
     }
 };
 
+
+// Redaktionell geprüfte Hinweise für das vereinfachte Spielmodell.
+// Die verlinkten Quellen belegen den Fachinhalt, nicht die Nummerierung der Spielfelder.
+const feedbackSources = {
+  igm: { label: "IG Metall: Ablauf der Tarifrunde", url: "https://www.igmetall.de/tarif/wie-laufen-tarifverhandlungen-ab" },
+  strike: { label: "bpb: Was ist ein Streik?", url: "https://www.bpb.de/kurz-knapp/hintergrund-aktuell/547428/faq-was-ist-ein-streik/" },
+  peace: { label: "Bundesarbeitsgericht: Friedenspflicht (1 AZR 160/14)", url: "https://www.bundesarbeitsgericht.de/wp-content/uploads/2021/01/1-AZR-160-14.pdf#page=24" },
+  lockout: { label: "bpb: Aussperrung", url: "https://www.bpb.de/kurz-knapp/lexika/lexikon-der-wirtschaft/18739/aussperrung/" },
+  conciliation: { label: "bpb: Schlichtung", url: "https://www.bpb.de/kurz-knapp/lexika/recht-a-z/323996/schlichtung/" },
+  agreement: { label: "§ 1 Tarifvertragsgesetz", url: "https://www.gesetze-im-internet.de/tvg/__1.html" }
+};
+
+window.TARIFF_FLOW_ERROR_FEEDBACK = {
+  s1: { source: feedbackSources.igm, reason: "Dieser Startpunkt betrifft den bisherigen Tarifvertrag. Die Kündigung bereitet hier die neue Tarifrunde vor; sie beendet den Vertrag nicht sofort." },
+  s2: { source: feedbackSources.igm, reason: "Dieses Feld steht für eine kurze Arbeitsniederlegung, die den Tarifforderungen Nachdruck gibt. Warnstreiks können laufende Verhandlungen nach Ende der Friedenspflicht begleiten.",
+    contrasts: { c6: "Hier geht es um einen zeitlich begrenzten Warnstreik, nicht um den späteren Erzwingungsstreik im Modell. Ein Warnstreik kann Verhandlungen nach Ende der Friedenspflicht begleiten." } },
+  s3: { source: feedbackSources.strike, reason: "An dieser Station verhandeln Gewerkschaft und Arbeitgeberseite erstmals im Spiel über Forderungen und Angebote.",
+    contrasts: { c2: "Ein Warnstreik ist kein Verhandlungstermin: Beschäftigte legen dabei kurz die Arbeit nieder. In diesem Feld sprechen die Tarifparteien über Forderungen und Angebote." } },
+  s4: { source: feedbackSources.peace, reason: "Dieses Feld bündelt Bedingungen für den Streikzweig des Modells. Keine Einigung bedeutet nicht automatisch, dass die Friedenspflicht endet.",
+    extraSource: feedbackSources.igm },
+  s5: { source: feedbackSources.igm, reason: "Dieser Weg im Spiel führt zu einer frühen Einigung. Finden beide Seiten bereits einen Kompromiss, ist der hier gezeigte Umweg über einen längeren Streik nicht nötig." },
+  s6: { source: feedbackSources.igm, reason: "Hier eskaliert der Konflikt im Modell: Die Gewerkschaft ruft zu einem Erzwingungsstreik auf. Das ist keine weitere Gesprächsrunde." },
+  s7: { source: feedbackSources.lockout, reason: "Diese optionale Station steht für eine Maßnahme der Arbeitgeberseite: Sie kann Beschäftigte unter bestimmten Voraussetzungen von der Arbeit ausschließen. Das ist nicht dasselbe wie ein Streik." },
+  s8: { source: feedbackSources.igm, reason: "Hier nehmen beide Seiten die Gespräche wieder auf. Im Modell ist es die zweite Runde; in der Praxis kann auch während eines Streiks weiterverhandelt werden." },
+  s9: { source: feedbackSources.igm, reason: "Hier liegt ein ausgehandelter Vorschlag vor, über den entschieden werden kann. Ein Verhandlungsergebnis ist noch nicht der fertige Tarifvertrag." },
+  s10: { source: feedbackSources.igm, reason: "An dieser Station stimmen im Modell die Gewerkschaftsmitglieder über den ausgehandelten Kompromiss ab. Das ist eine andere Entscheidung als die Abstimmung über den Streikbeginn." },
+  s11: { source: feedbackSources.conciliation, reason: "Hier versuchen die Tarifparteien, den Konflikt mit neutraler Vermittlung zu lösen. Eine Schlichtung ist etwas anderes als eine Verhandlungsrunde ohne Vermittlung." },
+  s12: { source: feedbackSources.conciliation, reason: "Nach dem Schlichtungsschritt sind im Modell wieder die Tarifparteien am Zug: Sie verhandeln weiter. Die Nummer der Runde gehört nur zum Spielmodell." },
+  s13: { source: feedbackSources.igm, reason: "Dieses Feld steht für die spätere Einigung im Spiel. Die Tarifparteien haben einen Kompromiss erzielt; das ist weder die Schlichtung noch schon der schriftliche Vertrag." },
+  s14: { source: feedbackSources.igm, reason: "Hier zählt das Ergebnis der Abstimmung der Gewerkschaftsmitglieder, nicht der zuvor ausgehandelte Vorschlag. Das Ergebnis zeigt, ob die Mitglieder den Kompromiss annehmen." },
+  s15: { source: feedbackSources.agreement, reason: "Am Ende steht der schriftliche Tarifvertrag. Eine mündliche Einigung oder ein Abstimmungsergebnis ersetzt ihn nicht." }
+};
+
 window.TARIFF_TONI_KNOWLEDGE = [
   {
     id: "tarifverhandlungen",
