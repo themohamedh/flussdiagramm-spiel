@@ -1,6 +1,6 @@
 const CACHE_PREFIX = "flussdiagramm-spiel-";
-const CACHE_NAME = `${CACHE_PREFIX}v17`;
-const CONTENT_VERSION = "2026-06-30-mobile-a11y";
+const CACHE_NAME = `${CACHE_PREFIX}v18`;
+const CONTENT_VERSION = "2026-12-07-fehlererklaerungen";
 const TONI_VERSION = "2026-07-03-stability";
 const REQUIRED_APP_SHELL = [
   "./",

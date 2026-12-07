@@ -203,6 +203,21 @@ test("JavaScript sources have no obvious syntax errors", () => {
   });
 });
 
+test("every puzzle station has a reviewed, linked error explanation", () => {
+  const { window } = vm.runInNewContext(learningSource + "\n;({window})", { window: {}, document: { getElementById: () => null, querySelector: () => ({}) } });
+  const explanations = window.TARIFF_FLOW_ERROR_FEEDBACK;
+  assert.deepEqual(Object.keys(explanations), Array.from({ length: 15 }, (_, i) => `s${i + 1}`));
+  for (const { reason, source, extraSource } of Object.values(explanations)) {
+    assert.ok(reason.length >= 35);
+    for (const entry of [source, extraSource].filter(Boolean)) {
+      assert.ok(entry.label);
+      assert.equal(new URL(entry.url).protocol, "https:");
+    }
+  }
+  assert.match(explanations.s4.reason, /nicht automatisch/);
+  assert.match(explanations.s3.contrasts.c2, /kein Verhandlungstermin/);
+});
+
 test("package scripts expose static and browser e2e suites", () => {
   const packageJson = JSON.parse(packageSource);
 

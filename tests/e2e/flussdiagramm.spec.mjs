@@ -92,6 +92,24 @@ test("Lernmodus markiert falsche und korrigierte Zuordnung korrekt", async ({ pa
   await expectCleanRuntime(runtime);
 });
 
+test("Lernmodus erklärt den konkreten Fehler mit Quelle und räumt den Hinweis wieder auf", async ({ page }) => {
+  const runtime = await gotoFresh(page, "sourced-feedback");
+  await placeCard(page, "c2", "s3");
+  const feedback = page.locator("#feedback");
+  await expect(feedback).toContainText("Ein Warnstreik ist kein Verhandlungstermin");
+  await expect(feedback.getByRole("link", { name: "bpb: Was ist ein Streik?" }))
+    .toHaveAttribute("href", /bpb\.de.*faq-was-ist-ein-streik/);
+
+  await placeCard(page, "c3", "s3");
+  await expect(feedback.getByRole("link")).toHaveCount(0);
+
+  await placeCard(page, "c2", "s4");
+  await expect(feedback).toContainText("Keine Einigung bedeutet nicht automatisch");
+  await expect(feedback.getByRole("link", { name: /Bundesarbeitsgericht/ })).toBeVisible();
+
+  await expectCleanRuntime(runtime);
+});
+
 test("Prüfungsmodus wertet vollständige richtige Lösung erst nach Prüfen aus", async ({ page }) => {
   const runtime = await gotoFresh(page, "exam-success");
 
@@ -124,6 +142,8 @@ test("Prüfungsmodus markiert vollständige falsche Lösung ohne Erfolgs-Overlay
   await page.locator('[data-mode="exam"]').click();
   await placeCard(page, "c2", "s1");
   await placeCard(page, "c1", "s2");
+  await page.locator("#checkBtn").click();
+  await expect(page.locator("#feedback .placement-explanations")).toHaveCount(0);
   for (let index = 3; index <= 15; index += 1) {
     await placeCard(page, `c${index}`, `s${index}`);
   }
@@ -131,10 +151,16 @@ test("Prüfungsmodus markiert vollständige falsche Lösung ohne Erfolgs-Overlay
   await expect(page.locator("#progress")).toHaveText("15 / 15 belegt");
   await expect.poll(() => countClasses(page)).toEqual({ correct: 0, wrong: 0 });
 
+  await expect(page.locator("#feedback .placement-explanations")).toHaveCount(0);
   await page.locator("#checkBtn").click();
   await expect(page.locator("#finalOverlay")).not.toHaveClass(/open/);
   await expect(page.locator("#status")).toContainText("13 von 15 korrekt");
   await expect(page.locator("#feedback")).toContainText("13 richtige und 2 falsche");
+  const explanations = page.locator("#feedback details");
+  await expect(explanations.locator("summary")).toBeVisible();
+  await explanations.locator("summary").click();
+  await expect(explanations.getByRole("listitem")).toHaveCount(2);
+  await expect(explanations.getByRole("link")).toHaveCount(2);
   await expect.poll(() => countClasses(page)).toEqual({ correct: 13, wrong: 2 });
   await expect(page.locator("#tryAgainLayer")).toHaveClass(/active/);
 
