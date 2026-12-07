@@ -1458,6 +1458,7 @@
   <link rel="icon" href="./app-icon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="./app-icon.svg" />
   <link rel="stylesheet" href="./liquid-glass.css" />
+  <link rel="stylesheet" href="./glass-assets/original-glass.css?v=2026-12-07-originalglas" />
 </head>
 <body>
   <main class="app">
@@ -1503,13 +1504,13 @@
         <div class="controls">
           <div class="control-groups">
             <div class="action-group">
-              <button id="checkBtn">Prüfen</button>
-              <button id="resetBtn">Neu starten</button>
-              <button id="solveBtn" title="Lösung erst verfügbar, wenn alle Felder ausgefüllt sind.">Lösung anzeigen</button>
+              <button data-liquid-control id="checkBtn">Prüfen</button>
+              <button data-liquid-control id="resetBtn">Neu starten</button>
+              <button data-liquid-control id="solveBtn" title="Lösung erst verfügbar, wenn alle Felder ausgefüllt sind.">Lösung anzeigen</button>
             </div>
             <div class="meta-group">
-              <button id="soundToggle" aria-pressed="true">🔊 Ton an</button>
-              <button id="toniToggle" aria-pressed="true">🧢 Tarif Toni an</button>
+              <button data-liquid-control id="soundToggle" aria-pressed="true"><span data-liquid-label>🔊 Ton an</span></button>
+              <button data-liquid-control id="toniToggle" aria-pressed="true"><span data-liquid-label>🧢 Tarif Toni an</span></button>
               <span id="progress" class="progress">0 / 15 richtig</span>
             </div>
           </div>
@@ -1615,7 +1616,7 @@
       <h3 id="infoTitle">Warum ist das wichtig?</h3>
       <div id="infoText" class="learning-detail"></div>
       <div class="popup-actions">
-        <button id="closeInfoBtn" type="button">Schließen</button>
+        <button data-liquid-control id="closeInfoBtn" type="button">Schließen</button>
       </div>
     </div>
   </div>
@@ -1640,7 +1641,7 @@
         <div class="pie-chart" id="pieStats" data-label="0%&#10;Trefferquote" aria-hidden="true"></div>
       </div>
       <div class="popup-actions">
-        <button id="finalRestartBtn" type="button">Neu starten</button>
+        <button data-liquid-control id="finalRestartBtn" type="button">Neu starten</button>
       </div>
     </div>
   </div>
@@ -2062,7 +2063,7 @@
 
     function updateToniToggleButton(enabled) {
       toniEnabled = enabled;
-      toniToggleEl.textContent = enabled ? "🧢 Tarif Toni an" : "🧢 Tarif Toni aus";
+      toniToggleEl.querySelector("[data-liquid-label]").textContent = enabled ? "🧢 Tarif Toni an" : "🧢 Tarif Toni aus";
       toniToggleEl.setAttribute("aria-pressed", String(enabled));
       toniToggleEl.hidden = false;
       toniToggleEl.style.display = "";
@@ -2922,7 +2923,7 @@
     soundToggleEl.addEventListener("click", () => {
       registerInteraction();
       soundEnabled = !soundEnabled;
-      soundToggleEl.textContent = soundEnabled ? "🔊 Ton an" : "🔇 Ton aus";
+      soundToggleEl.querySelector("[data-liquid-label]").textContent = soundEnabled ? "🔊 Ton an" : "🔇 Ton aus";
       soundToggleEl.setAttribute("aria-pressed", String(soundEnabled));
       if (soundEnabled) {
         playClickSound();
@@ -3003,6 +3004,7 @@
     setToniEnabled(true);
   </script>
 
+  <script type="module" src="./glass-assets/original-glass.js?v=2026-12-07-originalglas"></script>
   <script>
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => navigator.serviceWorker.register("./service-worker.js").catch(() => {}));
