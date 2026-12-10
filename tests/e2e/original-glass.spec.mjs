@@ -51,6 +51,14 @@ test('mode lenses keep native selection and the study controls remain reachable'
   await expect(exam).toBeFocused();
   await expect(exam).toHaveAttribute('aria-pressed', 'true');
   await expect(learn).toHaveAttribute('aria-pressed', 'false');
+  if (page.viewportSize().width < 600) {
+    const restart = await page.locator('#resetBtn').boundingBox();
+    const solution = await page.locator('#solveBtn').boundingBox();
+    const check = await page.locator('#checkBtn').boundingBox();
+    expect(restart.y).toBe(solution.y);
+    expect(Math.abs(restart.width - solution.width)).toBeLessThan(1);
+    expect(check.width).toBeGreaterThan(restart.width * 2);
+  }
   const jump = page.getByRole('link', { name: 'Zu den Wortkarten', exact: true });
   await expect(jump).toBeVisible();
   expect(await jump.evaluate(element => element.getBoundingClientRect().height)).toBeGreaterThanOrEqual(44);

@@ -169,11 +169,12 @@ html[data-game-view="compact"] #board { min-width:510px; gap:30px 24px; grid-aut
 html[data-game-view="compact"] .resources { grid-template-columns:minmax(0,1fr); }
 @media (max-width:599px) {
   html[data-game-view="compact"] .gamebar .action-group {
-    display:grid; grid-template-columns:.75fr 1fr 1.35fr; gap:5px;
+    display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px;
   }
   html[data-game-view="compact"] .gamebar .action-group button[data-liquid-control] {
-    grid-column:auto; width:100%; min-width:0; padding:6px 3px; white-space:normal; line-height:1.15;
+    width:100%; min-width:0; padding:8px 6px; white-space:normal; line-height:1.15;
   }
+  html[data-game-view="compact"] .gamebar .action-group #checkBtn { grid-column:1/-1; }
   html[data-game-view="compact"] .app .hero-panel { grid-template-columns:1fr; padding:0; }
   html[data-game-view="compact"] .hero-art { height:157px; background-position:center 65%; }
   html[data-game-view="compact"] .hero-copy .subtitle { font-size:14px; }
