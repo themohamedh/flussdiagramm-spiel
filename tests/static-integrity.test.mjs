@@ -270,7 +270,7 @@ test("local static server contains decoded request paths with path.relative", ()
 });
 
 test("local static references, manifest icons, and service worker cache entries stay valid", () => {
-  const cssFiles = ["liquid-glass.css", "tarif-toni.css"];
+  const cssFiles = ["liquid-glass.css", "tarif-toni.css", "game.css", "drag.css"];
   const manifest = JSON.parse(manifestSource);
   const appShell = evaluateServiceWorkerAppShell(serviceWorkerSource);
 
@@ -297,7 +297,7 @@ test("local static references, manifest icons, and service worker cache entries 
   assertReferencesExist(references);
 
   const appShellPaths = new Set(appShell.map((entry) => normalizeLocalReference(entry)).filter(Boolean));
-  for (const expected of ["index.html", "liquid-glass.css", "tarif-toni.css", "unterrichtsmaterial.js", "tarif-toni.js", "manifest.webmanifest", "app-icon.svg"]) {
+  for (const expected of ["index.html", ...cssFiles, "unterrichtsmaterial.js", "tarif-toni.js", "manifest.webmanifest", "app-icon.svg"]) {
     assert.ok(appShellPaths.has(expected), `Service worker APP_SHELL should include ${expected}`);
   }
 });
@@ -310,6 +310,14 @@ test("versioned design and Toni assets stay aligned with the service worker", ()
   assert.equal(assetVersion(html, "tarif-toni.css"), toniVersion, "HTML Toni CSS version must match service worker");
   assert.equal(assetVersion(html, "tarif-toni.js"), toniVersion, "HTML Toni JS version must match service worker");
   assert.match(serviceWorkerSource, /const CACHE_NAME = `\$\{CACHE_PREFIX\}v\d+`;/, "Service worker cache name must be versioned");
+});
+
+test("game styles are cached with the same version as the page", () => {
+  const shell = evaluateServiceWorkerAppShell(serviceWorkerSource);
+  for (const file of ["game.css", "drag.css"]) {
+    const url = `./${file}?v=${assetVersion(html, file)}`;
+    assert.ok(shell.includes(url), `service-worker.js should cache ${url}`);
+  }
 });
 
 test("original Liquid Glass assets are cached and mirrored", () => {

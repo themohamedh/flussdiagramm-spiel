@@ -1457,8 +1457,10 @@
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="icon" href="./app-icon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="./app-icon.svg" />
-  <link rel="stylesheet" href="./liquid-glass.css?v=2026-12-07-originalglas" />
-  <link rel="stylesheet" href="./glass-assets/original-glass.css?v=2026-12-07-originalglas" />
+  <link rel="stylesheet" href="./liquid-glass.css?v=2026-12-09-spielfeld" />
+  <link rel="stylesheet" href="./glass-assets/original-glass.css?v=2026-12-09-spielfeld" />
+  <link rel="stylesheet" href="./game.css?v=1" />
+  <link rel="stylesheet" href="./drag.css?v=1" />
 </head>
 <body>
   <main class="app">
@@ -1466,15 +1468,111 @@
       <div class="hero-art" aria-hidden="true"></div>
       <div class="hero-copy">
         <h1 id="appTitle">Tarifrunde verstehen</h1>
-        <p class="subtitle">Ordne die Schritte einer Tarifrunde zu, prüfe deine Entscheidungen und verstehe mit den Lerninfos, warum jeder Schritt für Beschäftigte und Arbeitgeber wichtig ist.</p>
+        <p class="subtitle">Vom Tarifvertrag zum Streik – bring die 15 Stationen in die richtige Reihenfolge.</p>
         <div class="hero-actions" aria-label="Lernstatus">
           <a data-liquid-link class="hero-pill hero-pill-primary" href="#boardViewport">Zum Flussdiagramm</a>
-          <span class="hero-pill">15 Stationen</span>
-          <span class="hero-pill">Feedback in Echtzeit</span>
         </div>
       </div>
     </section>
 
+
+
+    <section class="gamebar panel" aria-label="Spielsteuerung">
+        <div class="mode-selector" role="group" aria-label="Spielmodus auswählen">
+          <button type="button" class="mode-option active" data-mode="learn" id="modeLearnBtn">
+            <strong>Lernmodus</strong>
+
+          </button>
+          <button type="button" class="mode-option" data-mode="exam" id="modeExamBtn">
+            <strong>Prüfungsmodus</strong>
+
+          </button>
+        </div>
+
+        <div class="score">
+              <span id="progress" class="progress">0 / 15 richtig</span>
+        <div class="step-indicator" id="stepIndicator">Schritt 1 von 15</div>
+        <div class="progress-track" aria-hidden="true">
+          <div id="progressFill" class="progress-fill"></div>
+        </div>
+        </div>
+            <div class="action-group">
+              <button data-liquid-control id="checkBtn">Prüfen</button>
+              <button data-liquid-control id="resetBtn">Neu starten</button>
+              <button data-liquid-control id="solveBtn" title="Lösung erst verfügbar, wenn alle Felder ausgefüllt sind.">Lösung anzeigen</button>
+            </div>
+    </section>
+    <div class="workspace">
+      <section class="panel board-wrap" aria-labelledby="boardTitle">
+        <header class="game-heading">
+          <h2 id="boardTitle">Flussdiagramm</h2>
+          <span class="pan-hint">↔ Verschieben</span>
+          <a href="#cardsTitle">Zu den Wortkarten</a>
+        </header>
+      <div class="board-viewport" id="boardViewport">
+      <div class="board" id="board">
+        <svg class="flow" id="flowSvg" aria-hidden="true">
+          <defs>
+            <marker id="arrow" markerWidth="14" markerHeight="14" refX="11" refY="5" orient="auto-start-reverse" markerUnits="userSpaceOnUse">
+              <path d="M1,1 L11,5 L1,9 Q3,5 1,1 z" fill="#7b9cbd"></path>
+            </marker>
+          </defs>
+
+          <path class="connector" data-active-for="s3" data-from="s1" data-to="s3"></path>
+          <path class="connector" data-active-for="s3" data-from="s2" data-to="s3"></path>
+          <path class="connector" data-active-for="s4" data-from="s3" data-to="s4"></path>
+          <path class="connector" data-active-for="s5" data-from="s3" data-to="s5"></path>
+          <path class="connector" data-active-for="s15" data-from="s5" data-to="s15"></path>
+          <path class="connector" data-active-for="s6" data-from="s4" data-to="s6"></path>
+          <path class="connector" data-active-for="s7" data-from="s6" data-to="s7"></path>
+          <path class="connector" data-active-for="s6" data-from="s7" data-to="s6"></path>
+          <path class="connector" data-active-for="s8" data-from="s6" data-to="s8"></path>
+          <path class="connector" data-active-for="s9,s11" data-from="s8" data-to="s11"></path>
+          <path class="connector" data-active-for="s9" data-from="s8" data-to="s9"></path>
+          <path class="connector" data-active-for="s10" data-from="s9" data-to="s10"></path>
+          <path class="connector" data-active-for="s15" data-from="s10" data-to="s15"></path>
+          <path class="connector" data-active-for="s12" data-from="s11" data-to="s12"></path>
+          <path class="connector" data-active-for="s13" data-from="s12" data-to="s13"></path>
+          <path class="connector" data-active-for="s14" data-from="s13" data-to="s14"></path>
+          <path class="connector" data-active-for="s15" data-from="s14" data-to="s15"></path>
+        </svg>
+        <button type="button" class="slot empty is-clickable group-negotiation" data-key="s1" data-node-type="start" aria-label="Leeres Feld Schritt 1"></button>
+        <button type="button" class="slot empty is-clickable group-action" data-key="s2" data-node-type="action" aria-label="Leeres Feld Schritt 2"></button>
+        <button type="button" class="slot empty is-clickable group-negotiation" data-key="s3" data-node-type="process" aria-label="Leeres Feld Schritt 3"></button>
+        <button type="button" class="slot empty is-clickable is-decision group-negotiation" data-key="s4" data-node-type="decision" aria-label="Leeres Entscheidungsfeld Schritt 4"></button>
+        <button type="button" class="slot empty is-clickable group-result" data-key="s5" data-node-type="outcome" aria-label="Leeres Feld Schritt 5"></button>
+        <button type="button" class="slot empty is-clickable group-action" data-key="s6" data-node-type="action" aria-label="Leeres Feld Schritt 6"></button>
+        <button type="button" class="slot empty is-clickable group-action" data-key="s7" data-node-type="action" aria-label="Leeres Feld Schritt 7"></button>
+        <button type="button" class="slot empty is-clickable group-negotiation" data-key="s8" data-node-type="process" aria-label="Leeres Feld Schritt 8"></button>
+        <button type="button" class="slot empty is-clickable group-result" data-key="s9" data-node-type="outcome" aria-label="Leeres Feld Schritt 9"></button>
+        <button type="button" class="slot empty is-clickable group-result" data-key="s10" data-node-type="outcome" aria-label="Leeres Feld Schritt 10"></button>
+        <button type="button" class="slot empty is-clickable group-negotiation" data-key="s11" data-node-type="action" aria-label="Leeres Feld Schritt 11"></button>
+        <button type="button" class="slot empty is-clickable group-negotiation" data-key="s12" data-node-type="process" aria-label="Leeres Feld Schritt 12"></button>
+        <button type="button" class="slot empty is-clickable group-result" data-key="s13" data-node-type="outcome" aria-label="Leeres Feld Schritt 13"></button>
+        <button type="button" class="slot empty is-clickable group-result" data-key="s14" data-node-type="outcome" aria-label="Leeres Feld Schritt 14"></button>
+        <button type="button" class="slot empty is-clickable group-result" data-key="s15" data-node-type="outcome" aria-label="Leeres Feld Schritt 15"></button>
+
+      </div>
+      </div>
+      </section>
+      <section class="panel cards-panel" aria-labelledby="cardsTitle">
+        <header class="game-heading">
+          <h2 id="cardsTitle" tabindex="-1">Wortkarten</h2>
+          <span id="remaining"></span>
+        </header>
+        <div id="cards" class="cards"></div>
+      </section>
+      <section class="panel response" aria-label="Rückmeldung">
+        <div id="status" class="status" role="status" aria-live="polite">Wähle eine Karte aus und setze sie in ein Feld.</div>
+        <div id="feedback" class="feedback" role="status" aria-live="polite">Feedback erscheint hier nach dem Einsetzen oder Prüfen.</div>
+      </section>
+    </div>
+    <section class="panel extras" aria-label="Spieloptionen">
+        <div id="solveHint" class="solve-hint" role="status" aria-live="polite">Lösung erst verfügbar, wenn alle Felder ausgefüllt sind.</div>
+            <div class="meta-group">
+              <button data-liquid-control id="soundToggle" aria-pressed="true"><span data-liquid-label>🔊 Ton an</span></button>
+              <button data-liquid-control id="toniToggle" aria-pressed="true"><span data-liquid-label>🧢 Tarif Toni an</span></button>
+            </div>
     <section class="panel view-options" aria-label="Anzeigeoptionen">
       <label for="viewMode">Spielansicht</label>
       <select id="viewMode" aria-describedby="viewHint">
@@ -1484,6 +1582,49 @@
         <option value="desktop">Desktop</option>
       </select>
       <span id="viewHint" aria-live="polite"></span>
+    </section>
+    </section>
+    <section class="panel resources" aria-label="Hilfe und Quellen">
+      <div class="reference-box">
+        <span class="eyebrow">Aufgabe</span>
+        <h2>Spielziel auf einen Blick</h2>
+        <ul class="quick-guide">
+          <li>Wortkarte auswählen und in eine Station im Flussdiagramm setzen.</li>
+          <li>Im Lernmodus öffnet das Fragezeichen an einem richtigen Kästchen ein Beispiel und eine Denkfrage.</li>
+          <li>Im Prüfungsmodus gibt es erst nach „Prüfen“ eine Auswertung.</li>
+          <li>„Lösung anzeigen“ dient zum Vergleichen und zählt nicht als selbstständig gelöst.</li>
+        </ul>
+        <details class="more-info">
+          <summary>Unterrichtseinsatz und fachlicher Hinweis</summary>
+          <div class="teaching-note">
+            <strong>Vorschlag für den Unterricht:</strong> Erst allein oder zu zweit zuordnen, danach für drei ausgewählte Kästchen das Praxisbeispiel lesen und die Denkfrage besprechen. Zum Abschluss vergleichen Gruppen ihre Begründungen.
+          </div>
+          <p>Das Diagramm zeigt einen vereinfachten möglichen Ablauf. Reale Tarifrunden können anders verlaufen. Warnstreiks sind erst nach Ablauf der Friedenspflicht zulässig; ein längerer Streik setzt üblicherweise gescheiterte Verhandlungen und eine Urabstimmung nach den Regeln der Gewerkschaft voraus.</p>
+          <ul class="source-links">
+            <li><a href="https://www.bpb.de/kurz-knapp/hintergrund-aktuell/547428/faq-was-ist-ein-streik/" target="_blank" rel="noopener noreferrer">bpb: Was ist ein Streik?</a></li>
+            <li><a href="https://www.bpb.de/themen/arbeit/arbeitsmarktpolitik/316978/grundlagen-der-lohnpolitik/" target="_blank" rel="noopener noreferrer">bpb: Tarifverhandlungen und Arbeitskampf</a></li>
+            <li><a href="https://www.bpb.de/kurz-knapp/lexika/politiklexikon/296518/urabstimmung/" target="_blank" rel="noopener noreferrer">bpb: Urabstimmung</a></li>
+          </ul>
+        </details>
+      </div>
+
+      <div>
+        <section class="assistant-card" aria-labelledby="toniCardTitle">
+          <div class="assistant-avatar" aria-hidden="true">T</div>
+          <div>
+            <span class="eyebrow">Lernhilfe</span>
+            <h3 id="toniCardTitle">Tarif Toni</h3>
+            <p>Dein Lernbegleiter gibt Denkanstöße, bleibt im Prüfungsmodus neutral und nutzt die Quellen aus dem Spiel.</p>
+          </div>
+          <button data-liquid-control id="toniOpenBtn" type="button">Toni fragen</button>
+        </section>
+        <div class="topics">
+        <button type="button" class="info-btn" data-info-key="tarifverhandlungen" aria-label="Warum ist das wichtig? Tarifverhandlungen">Tarifverhandlungen</button>
+        <button type="button" class="info-btn" data-info-key="ergebnis-erzielt" aria-label="Warum ist das wichtig? Ergebnis erzielt">Ergebnis erzielt</button>
+        <button type="button" class="info-btn" data-info-key="streik" aria-label="Warum ist das wichtig? Warnstreik oder Streik">Warnstreik oder Streik</button>
+        <button type="button" class="info-btn" data-info-key="kein-ergebnis" aria-label="Warum ist das wichtig? Kein Ergebnis erzielt">Kein Ergebnis erzielt</button>
+        </div>
+      </div>
     </section>
     <script>
       (() => {
@@ -1529,148 +1670,6 @@
         updateView();
       })();
     </script>
-
-    <section class="panel top-grid">
-      <div class="reference-box">
-        <span class="eyebrow">Aufgabe</span>
-        <h2>Spielziel auf einen Blick</h2>
-        <ul class="quick-guide">
-          <li>Wortkarte auswählen und in eine Station im Flussdiagramm setzen.</li>
-          <li>Im Lernmodus öffnet das Fragezeichen an einem richtigen Kästchen ein Beispiel und eine Denkfrage.</li>
-          <li>Im Prüfungsmodus gibt es erst nach „Prüfen“ eine Auswertung.</li>
-          <li>„Lösung anzeigen“ dient zum Vergleichen und zählt nicht als selbstständig gelöst.</li>
-        </ul>
-        <details class="more-info">
-          <summary>Unterrichtseinsatz und fachlicher Hinweis</summary>
-          <div class="teaching-note">
-            <strong>Vorschlag für den Unterricht:</strong> Erst allein oder zu zweit zuordnen, danach für drei ausgewählte Kästchen das Praxisbeispiel lesen und die Denkfrage besprechen. Zum Abschluss vergleichen Gruppen ihre Begründungen.
-          </div>
-          <p>Das Diagramm zeigt einen vereinfachten möglichen Ablauf. Reale Tarifrunden können anders verlaufen. Warnstreiks sind erst nach Ablauf der Friedenspflicht zulässig; ein längerer Streik setzt üblicherweise gescheiterte Verhandlungen und eine Urabstimmung nach den Regeln der Gewerkschaft voraus.</p>
-          <ul class="source-links">
-            <li><a href="https://www.bpb.de/kurz-knapp/hintergrund-aktuell/547428/faq-was-ist-ein-streik/" target="_blank" rel="noopener noreferrer">bpb: Was ist ein Streik?</a></li>
-            <li><a href="https://www.bpb.de/themen/arbeit/arbeitsmarktpolitik/316978/grundlagen-der-lohnpolitik/" target="_blank" rel="noopener noreferrer">bpb: Tarifverhandlungen und Arbeitskampf</a></li>
-            <li><a href="https://www.bpb.de/kurz-knapp/lexika/politiklexikon/296518/urabstimmung/" target="_blank" rel="noopener noreferrer">bpb: Urabstimmung</a></li>
-          </ul>
-        </details>
-      </div>
-
-      <div class="play-panel">
-        <div class="section-heading">
-          <span class="eyebrow">Training</span>
-          <h2>Modus und Auswertung</h2>
-        </div>
-        <div class="mode-selector" role="group" aria-label="Spielmodus auswählen">
-          <button type="button" class="mode-option active" data-mode="learn" id="modeLearnBtn">
-            <strong>Lernmodus</strong>
-            <span>Direktes Feedback mit kurzer Begründung bei Fehlern.</span>
-          </button>
-          <button type="button" class="mode-option" data-mode="exam" id="modeExamBtn">
-            <strong>Prüfungsmodus</strong>
-            <span>Während des Spiels ohne Hilfetexte, Auswertung erst am Ende.</span>
-          </button>
-        </div>
-        <div class="controls">
-          <div class="control-groups">
-            <div class="action-group">
-              <button data-liquid-control id="checkBtn">Prüfen</button>
-              <button data-liquid-control id="resetBtn">Neu starten</button>
-              <button data-liquid-control id="solveBtn" title="Lösung erst verfügbar, wenn alle Felder ausgefüllt sind.">Lösung anzeigen</button>
-            </div>
-            <div class="meta-group">
-              <button data-liquid-control id="soundToggle" aria-pressed="true"><span data-liquid-label>🔊 Ton an</span></button>
-              <button data-liquid-control id="toniToggle" aria-pressed="true"><span data-liquid-label>🧢 Tarif Toni an</span></button>
-              <span id="progress" class="progress">0 / 15 richtig</span>
-            </div>
-          </div>
-        </div>
-        <p class="section-note">Hinweis: „Prüfen“ markiert nur fehlerhafte Zuordnungen.</p>
-        <div id="solveHint" class="solve-hint" role="status" aria-live="polite">Lösung erst verfügbar, wenn alle Felder ausgefüllt sind.</div>
-        <div class="step-indicator" id="stepIndicator">Schritt 1 von 15</div>
-        <div class="progress-track" aria-hidden="true">
-          <div id="progressFill" class="progress-fill"></div>
-        </div>
-        <div id="status" class="status" role="status" aria-live="polite">Wähle eine Karte aus und setze sie in ein Feld.</div>
-        <div id="feedback" class="feedback" role="status" aria-live="polite">Feedback erscheint hier nach dem Einsetzen oder Prüfen.</div>
-        <section class="assistant-card" aria-labelledby="toniCardTitle">
-          <div class="assistant-avatar" aria-hidden="true">T</div>
-          <div>
-            <span class="eyebrow">Assistant</span>
-            <h3 id="toniCardTitle">Tarif Toni</h3>
-            <p>Dein Lernbegleiter gibt Denkanstöße, bleibt im Prüfungsmodus neutral und nutzt die Quellen aus dem Spiel.</p>
-          </div>
-          <button data-liquid-control id="toniOpenBtn" type="button">Toni fragen</button>
-        </section>
-      </div>
-    </section>
-
-    <section class="panel board-wrap" aria-labelledby="boardTitle">
-      <div class="section-header">
-        <div>
-          <h2 id="boardTitle">Flussdiagramm</h2>
-          <a data-liquid-link class="hero-pill" href="#cardsTitle">Zu den Wortkarten</a>
-        </div>
-        <p class="section-note">Auf kleinen Bildschirmen kannst du das Diagramm seitlich verschieben. Fragezeichen an richtig gelösten Kästchen öffnen die Lerninfos.</p>
-      </div>
-      <div class="board-viewport" id="boardViewport">
-      <div class="board" id="board">
-        <svg class="flow" id="flowSvg" viewBox="0 0 1240 1320" aria-hidden="true">
-          <defs>
-            <marker id="arrow" markerWidth="14" markerHeight="14" refX="11" refY="5" orient="auto-start-reverse" markerUnits="userSpaceOnUse">
-              <path d="M1,1 L11,5 L1,9 Q3,5 1,1 z" fill="#7b9cbd"></path>
-            </marker>
-          </defs>
-
-          <line class="connector" data-active-for="s3" x1="620" y1="94" x2="620" y2="130"></line>
-          <path class="connector" data-active-for="s3" d="M930,94 L820,200"></path>
-          <path class="connector" data-active-for="s4" d="M620,194 L620,250 L210,250 L210,270"></path>
-          <path class="connector" data-active-for="s5" d="M620,194 L620,250 L990,250 L990,270"></path>
-          <line class="connector" data-active-for="s15" x1="1010" y1="334" x2="670" y2="1190"></line>
-          <line class="connector" data-active-for="s6" x1="210" y1="420" x2="210" y2="470"></line>
-          <line class="connector" data-active-for="s7" x1="320" y1="530" x2="500" y2="530"></line>
-          <line class="connector" data-active-for="s6" x1="500" y1="530" x2="320" y2="530"></line>
-          <line class="connector" data-active-for="s8" x1="210" y1="570" x2="210" y2="640"></line>
-          <line class="connector" data-active-for="s9,s11" x1="430" y1="700" x2="600" y2="700"></line>
-          <line class="connector" data-active-for="s9" x1="210" y1="740" x2="210" y2="840"></line>
-          <line class="connector" data-active-for="s10" x1="210" y1="900" x2="210" y2="1020"></line>
-          <path class="connector" data-active-for="s15" d="M210,1110 L210,1240 L540,1240"></path>
-          <line class="connector" data-active-for="s12" x1="705" y1="730" x2="705" y2="820"></line>
-          <line class="connector" data-active-for="s13" x1="880" y1="910" x2="960" y2="910"></line>
-          <line class="connector" data-active-for="s14" x1="1065" y1="930" x2="1065" y2="1020"></line>
-          <path class="connector" data-active-for="s15" d="M1065,1140 L1065,1240 L800,1240"></path>
-        </svg>
-        <button type="button" class="slot empty is-clickable group-negotiation" data-key="s1" data-node-type="start" aria-label="Leeres Feld Schritt 1"></button>
-        <button type="button" class="slot empty is-clickable group-action" data-key="s2" data-node-type="action" aria-label="Leeres Feld Schritt 2"></button>
-        <button type="button" class="slot empty is-clickable group-negotiation" data-key="s3" data-node-type="process" aria-label="Leeres Feld Schritt 3"></button>
-        <button type="button" class="slot empty is-clickable is-decision group-negotiation" data-key="s4" data-node-type="decision" aria-label="Leeres Entscheidungsfeld Schritt 4"></button>
-        <button type="button" class="slot empty is-clickable group-result" data-key="s5" data-node-type="outcome" aria-label="Leeres Feld Schritt 5"></button>
-        <button type="button" class="slot empty is-clickable group-action" data-key="s6" data-node-type="action" aria-label="Leeres Feld Schritt 6"></button>
-        <button type="button" class="slot empty is-clickable group-action" data-key="s7" data-node-type="action" aria-label="Leeres Feld Schritt 7"></button>
-        <button type="button" class="slot empty is-clickable group-negotiation" data-key="s8" data-node-type="process" aria-label="Leeres Feld Schritt 8"></button>
-        <button type="button" class="slot empty is-clickable group-result" data-key="s9" data-node-type="outcome" aria-label="Leeres Feld Schritt 9"></button>
-        <button type="button" class="slot empty is-clickable group-result" data-key="s10" data-node-type="outcome" aria-label="Leeres Feld Schritt 10"></button>
-        <button type="button" class="slot empty is-clickable group-negotiation" data-key="s11" data-node-type="action" aria-label="Leeres Feld Schritt 11"></button>
-        <button type="button" class="slot empty is-clickable group-negotiation" data-key="s12" data-node-type="process" aria-label="Leeres Feld Schritt 12"></button>
-        <button type="button" class="slot empty is-clickable group-result" data-key="s13" data-node-type="outcome" aria-label="Leeres Feld Schritt 13"></button>
-        <button type="button" class="slot empty is-clickable group-result" data-key="s14" data-node-type="outcome" aria-label="Leeres Feld Schritt 14"></button>
-        <button type="button" class="slot empty is-clickable group-result" data-key="s15" data-node-type="outcome" aria-label="Leeres Feld Schritt 15"></button>
-
-        <button type="button" class="info-btn" style="--x: 738px; --y: 120px;" data-info-key="tarifverhandlungen" aria-label="Warum ist das wichtig? Tarifverhandlungen">i</button>
-        <button type="button" class="info-btn" style="--x: 738px; --y: 660px;" data-info-key="ergebnis-erzielt" aria-label="Warum ist das wichtig? Ergebnis erzielt">i</button>
-        <button type="button" class="info-btn" style="--x: 738px; --y: 360px;" data-info-key="streik" aria-label="Warum ist das wichtig? Warnstreik oder Streik">i</button>
-        <button type="button" class="info-btn" style="--x: 900px; --y: 980px;" data-info-key="kein-ergebnis" aria-label="Warum ist das wichtig? Kein Ergebnis erzielt">i</button>
-      </div>
-      </div>
-    </section>
-
-    <section class="panel cards-panel" aria-labelledby="cardsTitle">
-      <div class="section-header">
-        <div>
-          <h2 id="cardsTitle" tabindex="-1">Wortkarten</h2>
-        </div>
-        <p class="section-note">Karte wählen und dann ein Feld antippen oder mit Enter bestätigen. Du kannst Karten auch ziehen.</p>
-      </div>
-      <div id="cards" class="cards" aria-live="polite"></div>
-    </section>
   </main>
 
   <footer class="page-footer" aria-label="Credits">
@@ -1936,7 +1935,7 @@
       const button = document.createElement("button");
       const key = slot.dataset.key;
       button.type = "button";
-      button.className = "info-btn slot-learning-btn";
+      button.className = "slot-learning-btn";
       button.dataset.slotKey = key;
       button.textContent = "?";
       button.hidden = true;
@@ -1951,17 +1950,38 @@
       return button;
     });
 
-    function positionLearningButtons() {
-      learningButtons.forEach((button) => {
-        const slot = slots.find((element) => element.dataset.key === button.dataset.slotKey);
-        if (!slot) return;
-        button.style.setProperty("--x", `${slot.offsetLeft + slot.offsetWidth - 17}px`);
-        button.style.setProperty("--y", `${slot.offsetTop - 17}px`);
-      });
+    // Read geometry once per grid resize, then write paths and help-button positions together.
+    function layoutFlow() {
+      const boxes = Object.fromEntries(slots.map(slot => {
+        const { offsetLeft: x, offsetTop: y, offsetWidth: w, offsetHeight: h } = slot;
+        return [slot.dataset.key, { x, y, right: x + w, bottom: y + h, cx: x + w / 2, cy: y + h / 2 }];
+      }));
+      const rail = boardEl.clientWidth - 12;
+      for (const edge of connectors) {
+        const { from, to } = edge.dataset;
+        const a = boxes[from], b = boxes[to];
+        const mid = (a.bottom + b.y) / 2;
+        let path = `M${a.cx} ${a.bottom} V${mid} H${b.cx} V${b.y - 2}`;
+        if (from === "s5") {
+          path = `M${a.right} ${a.cy} H${rail} V${b.cy} H${b.right + 2}`;
+        } else if (a.y === b.y) {
+          const offset = from === "s6" ? -8 : from === "s7" ? 8 : 0;
+          path = a.x < b.x ? `M${a.right} ${a.cy + offset} H${b.x - 2}`
+            : `M${a.x} ${a.cy + offset} H${b.right + 2}`;
+        }
+        edge.setAttribute("d", path);
+      }
+      for (const button of learningButtons) {
+        const box = boxes[button.dataset.slotKey];
+        button.style.setProperty("--x", `${box.right - 26}px`);
+        button.style.setProperty("--y", `${box.y - 13}px`);
+      }
     }
+    const gridObserver = new ResizeObserver(layoutFlow);
+    slots.forEach(slot => gridObserver.observe(slot));
+    gridObserver.observe(boardEl);
 
     function updateLearningButtons() {
-      positionLearningButtons();
       infoButtons.forEach((button) => {
         button.hidden = currentMode === "exam" && !didComplete && !solutionWasShown;
       });
@@ -2309,10 +2329,15 @@
       totalClicks += 1;
     }
 
+    function signal(element, frames) {
+      element.getAnimations().filter(animation => animation.id === "placement").forEach(animation => animation.cancel());
+      if (!reducedMotion.matches) element.animate(frames, {
+        duration: 175, easing: "cubic-bezier(.16,.76,.32,1)", id: "placement"
+      });
+    }
+
     function pulseFeedback() {
-      feedbackEl.classList.remove("flash");
-      void feedbackEl.offsetWidth;
-      feedbackEl.classList.add("flash");
+      signal(feedbackEl, [{ opacity: .65 }, { opacity: 1 }]);
     }
 
     function handleNodeClick(slot) {
@@ -2356,7 +2381,122 @@
       }
     }
 
+    // Let the browser pan over card text. Only the grip claims touch drags.
+    let pickup = null;
+    let suppressClick = false;
+    let touchSelection = false;
+
+    // Touch browsers can defer :active until release, even on a captured grip.
+    const pressed = new Map();
+    document.addEventListener("pointerdown", event => {
+      if (!event.isPrimary || event.button !== 0) return;
+      const control = event.target.closest(".card:not(.used), .app button:enabled, .hero-actions a");
+      if (!control) return;
+      pressed.set(event.pointerId, control);
+      control.classList.add("is-pressed");
+    }, true);
+    function releasePress(id) {
+      pressed.get(id)?.classList.remove("is-pressed");
+      pressed.delete(id);
+    }
+    for (const type of ["pointerup", "pointercancel", "lostpointercapture"]) {
+      document.addEventListener(type, event => releasePress(event.pointerId), true);
+    }
+    window.addEventListener("blur", () => pressed.forEach((_, id) => releasePress(id)));
+
+    function selectCard(id) {
+      selectedCardId = id;
+      for (const card of cardsEl.children) {
+        const selected = card.dataset.cardId === id;
+        card.classList.toggle("selected", selected);
+        card.setAttribute("aria-pressed", String(selected));
+      }
+      updateSlotHighlight();
+      setStatusState(null, id
+        ? `Ausgewählt: „${getCardById(id).label}“. Wähle ein Feld im Diagramm.`
+        : "Auswahl aufgehoben. Wähle eine Karte.");
+    }
+
+    function dropTarget(event) {
+      const target = document.elementFromPoint(event.clientX, event.clientY)?.closest(".slot.empty");
+      return target && boardEl.contains(target) ? target : null;
+    }
+
+    function endPickup(event) {
+      if (!pickup || (event && pickup.pointerId !== event.pointerId)) return;
+      const { source, preview, pointerId, target } = pickup;
+      pickup = null;
+      if (source.hasPointerCapture(pointerId)) source.releasePointerCapture(pointerId);
+      suppressClick = Boolean(preview) || event?.type !== "pointerup";
+      if (!preview) return;
+      const destination = event?.type === "pointerup" ? dropTarget(event) : null;
+      preview.remove();
+      source.classList.remove("dragging");
+      boardEl.classList.remove("is-dragging");
+      target?.classList.remove("drag-over");
+      slots.forEach(slot => slot.classList.remove("is-valid-target"));
+      if (destination) {
+        registerInteraction();
+        destination.focus({ preventScroll: true });
+        moveCardToSlot(destination, source.dataset.cardId);
+      }
+    }
+
+    cardsEl.addEventListener("pointerdown", (event) => {
+      if (!event.isPrimary || event.button !== 0 || pickup) return;
+      suppressClick = false;
+      touchSelection = event.pointerType !== "mouse";
+      const source = event.target.closest(".card:not(.used)");
+      if (!source || (touchSelection && !event.target.closest(".grip"))) return;
+      source.setPointerCapture(event.pointerId);
+      pickup = { source, pointerId: event.pointerId, x: event.clientX, y: event.clientY };
+    });
+
+    cardsEl.addEventListener("pointermove", (event) => {
+      if (!pickup || pickup.pointerId !== event.pointerId) return;
+      const { source, x, y } = pickup;
+      if (!pickup.preview && Math.hypot(event.clientX - x, event.clientY - y) < 6) return;
+      const target = dropTarget(event);
+      if (!pickup.preview) {
+        releasePress(event.pointerId);
+        const preview = document.createElement("div");
+        preview.className = "drag-preview";
+        preview.setAttribute("aria-hidden", "true");
+        preview.textContent = getCardById(source.dataset.cardId).label;
+        document.body.append(preview);
+        pickup.preview = preview;
+        source.classList.add("dragging");
+        boardEl.classList.add("is-dragging");
+        slots.forEach(slot => slot.classList.toggle("is-valid-target", !placed[slot.dataset.key]));
+      }
+      if (target !== pickup.target) {
+        pickup.target?.classList.remove("drag-over");
+        target?.classList.add("drag-over");
+        pickup.target = target;
+      }
+      // Keep the label inside the viewport, including over the first row.
+      const inset = Math.min(115, window.innerWidth * .38);
+      const center = Math.max(inset, Math.min(window.innerWidth - inset, event.clientX));
+      const gap = touchSelection ? 40 : 18;
+      const offset = event.clientY < 130 ? `${gap}px` : `calc(-100% - ${gap}px)`;
+      pickup.preview.style.transform = `translate3d(${center}px, ${event.clientY}px, 0) translate(-50%, ${offset})`;
+    });
+    for (const type of ["pointerup", "pointercancel", "lostpointercapture"]) {
+      cardsEl.addEventListener(type, endPickup);
+    }
+    window.addEventListener("blur", () => endPickup());
+    document.addEventListener("keydown", (event) => {
+      if (event.key !== "Escape" || activeDialog || event.defaultPrevented) return;
+      if (pickup) endPickup();
+      else if (selectedCardId && (cardsEl.contains(event.target) || boardEl.contains(event.target))) {
+        const selected = cardsEl.querySelector(".selected");
+        selectCard(null);
+        selected?.focus({ preventScroll: true });
+      }
+    });
+
     function renderCards() {
+      endPickup();
       cardsEl.innerHTML = "";
       const focusKey = currentMode === "learn" ? getCurrentFocusKey() : null;
       const expectedCardId = focusKey ? SOLUTION[focusKey] : null;
@@ -2365,51 +2505,35 @@
         const isFocusCard = !used && expectedCardId === card.id;
         const el = document.createElement("div");
         el.className = `card${used ? " used" : ""}${selectedCardId === card.id ? " selected" : ""}${isFocusCard ? " is-focus-card" : ""}`;
-        el.draggable = !used;
         el.dataset.cardId = card.id;
         el.textContent = card.label;
+        const grip = document.createElement("span");
+        grip.className = "grip";
+        grip.setAttribute("aria-hidden", "true");
+        if (!used) grip.title = "Zum Ziehen gedrückt halten";
+        el.append(grip);
         el.tabIndex = used ? -1 : 0;
         el.setAttribute("role", "button");
         el.setAttribute("aria-disabled", String(used));
         el.setAttribute("aria-pressed", String(selectedCardId === card.id));
 
-        el.addEventListener("click", () => {
-          if (used) return;
+        el.addEventListener("click", (event) => {
+          if (used || (event.detail && suppressClick)) return;
           registerInteraction();
-          selectedCardId = card.id;
-          renderCards();
-          setStatusState(null, `Ausgewählt: „${card.label}“. Wähle ein Feld im Diagramm.`);
+          selectCard(selectedCardId === card.id ? null : card.id);
+          if (!selectedCardId || (event.detail && !touchSelection)) return;
           const target = slots.find((slot) => !placed[slot.dataset.key]) || slots[0];
           target.focus({ preventScroll: true });
-          target.scrollIntoView({ block: "center", inline: "center", behavior: "instant" });
+          // Leave both page and diagram untouched when the target is already visible.
+          target.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "instant" });
         });
 
         el.addEventListener("keydown", (event) => {
           if (used) return;
           if (event.key === "Enter" || event.key === " ") {
             event.preventDefault();
-            el.click();
+            if (!event.repeat) el.click();
           }
-        });
-
-        el.addEventListener("dragstart", (event) => {
-          if (used) return event.preventDefault();
-          selectedCardId = card.id;
-          event.dataTransfer.setData("text/plain", card.id);
-          event.dataTransfer.effectAllowed = "move";
-          el.classList.add("dragging");
-          boardEl.classList.add("is-dragging");
-          slots.forEach((slot) => {
-            if (!placed[slot.dataset.key]) slot.classList.add("is-valid-target");
-          });
-        });
-
-        el.addEventListener("dragend", () => {
-          el.classList.remove("dragging");
-          boardEl.classList.remove("is-dragging");
-          slots.forEach((slot) => {
-            slot.classList.remove("is-valid-target", "drag-over");
-          });
         });
 
         cardsEl.appendChild(el);
@@ -2670,11 +2794,12 @@
       currentMode = nextMode;
       modeButtons.forEach((button) => {
         button.classList.toggle("active", button.dataset.mode === currentMode);
+        button.setAttribute("aria-pressed", String(button.dataset.mode === currentMode));
       });
       if (modeChanged) resetAll();
       if (currentMode === "learn") {
-        setStatusState(null, "Lernmodus aktiv: Du erhältst direktes Feedback mit kurzer Erklärung.");
-        setFeedbackState(null, "Ordne die Karten zu. Bei Fehlern erhältst du eine kurze Begründung.");
+        setStatusState(null, "Wähle eine Wortkarte und tippe auf ein Feld.");
+        setFeedbackState(null, "Du kannst die Karte auch am Griff ins Diagramm ziehen.");
         showToniMessage(chooseToniMessage(TONI_LEARN_HINTS));
       } else {
         setStatusState(null, "Prüfungsmodus aktiv: Arbeite möglichst selbstständig ohne Hilfetexte.");
@@ -2739,7 +2864,7 @@
           slot.classList.add("correct");
           playCorrectSound();
           setStatusState("positive", "Richtige Zuordnung gesetzt.");
-          setFeedbackState("positive", `✅ Richtig: „${card.label}“. ${SLOT_CONFIRMATIONS[key]} Öffne jetzt das Fragezeichen am Kästchen.`);
+          setFeedbackState("positive", `Richtig! „${card.label}“. ${SLOT_CONFIRMATIONS[key]} Öffne jetzt das Fragezeichen am Kästchen.`);
           showToniMessage(chooseToniMessage(TONI_CORRECT));
           notifyTarifToni("correct");
         } else {
@@ -2755,7 +2880,7 @@
           slot.classList.add("wrong");
           playWrongSound();
           setStatusState("negative", "Diese Zuordnung ist noch nicht korrekt.");
-          setFeedbackState("negative", "❌ Nicht korrekt.");
+          setFeedbackState("negative", "Nicht korrekt.");
           appendPlacementExplanations([key]);
           showToniMessage(chooseToniMessage(TONI_WRONG), 5200);
           notifyTarifToni("wrong");
@@ -2766,13 +2891,13 @@
         }
       }
 
+      signal(slot, currentMode === "learn" && !isCorrectPlacement
+        ? [{ transform: "translateX(-4px)" }, { transform: "translateX(3px)" }, { transform: "none" }]
+        : [{ transform: "scale(.95)" }, { transform: "scale(1.02)" }, { transform: "none" }]);
       selectedCardId = null;
       renderCards();
       updateProgress();
       updateConnectors();
-      updateFocusMode();
-      updateLearningButtons();
-      showCompletionOverlay();
     }
 
     function updateProgress() {
@@ -2788,7 +2913,8 @@
       progressEl.textContent = currentMode === "learn"
         ? `${correct} / ${slots.length} richtig`
         : `${filled} / ${slots.length} belegt`;
-      progressFillEl.style.width = `${percent}%`;
+      progressFillEl.style.transform = `scaleX(${percent / 100})`;
+      document.getElementById("remaining").textContent = `${slots.length - filled} übrig`;
 
       if (currentMode === "learn") {
         const solvedStepsInOrder = STEP_ORDER.findIndex((key) => placed[key] !== SOLUTION[key]);
@@ -2967,32 +3093,6 @@
     }
 
     slots.forEach((slot) => {
-      slot.addEventListener("dragover", (event) => {
-        event.preventDefault();
-        event.dataTransfer.dropEffect = "move";
-        slot.classList.add("drag-over");
-      });
-
-      slot.addEventListener("dragleave", () => slot.classList.remove("drag-over"));
-
-      slot.addEventListener("drop", (event) => {
-        event.preventDefault();
-        slot.classList.remove("drag-over");
-        registerInteraction();
-        const droppedCardId = event.dataTransfer.getData("text/plain");
-        const key = slot.dataset.key;
-        moveCardToSlot(slot, droppedCardId);
-        const isCorrectDrop = droppedCardId && SOLUTION[key] === droppedCardId;
-        slot.classList.remove("drop-ok", "drop-bad");
-        if (currentMode === "learn") {
-          void slot.offsetWidth;
-          slot.classList.add(isCorrectDrop ? "drop-ok" : "drop-bad");
-          setTimeout(() => slot.classList.remove("drop-ok", "drop-bad"), 380);
-        }
-        boardEl.classList.remove("is-dragging");
-        slots.forEach((target) => target.classList.remove("is-valid-target"));
-      });
-
       function activateSlot() {
         registerInteraction();
         handleNodeClick(slot);
@@ -3014,7 +3114,7 @@
       slot.addEventListener("keydown", (event) => {
         if (event.key !== "Enter" && event.key !== " ") return;
         event.preventDefault();
-        activateSlot();
+        if (!event.repeat) activateSlot();
       });
     });
 
@@ -3143,7 +3243,6 @@
     });
 
     window.addEventListener("resize", () => {
-      positionLearningButtons();
       tarifToniEl.style.setProperty("--toni-x", "0px");
       tarifToniEl.style.setProperty("--toni-y", "0px");
       scheduleToniMovement(2500);
@@ -3180,7 +3279,7 @@
     window.dispatchEvent(new CustomEvent("tarif-toni:request-state"));
   </script>
 
-  <script type="module" src="./glass-assets/original-glass.js?v=2026-12-07-originalglas"></script>
+  <script type="module" src="./glass-assets/original-glass.js?v=2026-12-09-spielfeld"></script>
   <script>
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => navigator.serviceWorker.register("./service-worker.js").catch(() => {}));

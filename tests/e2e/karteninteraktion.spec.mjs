@@ -1,0 +1,121 @@
+import { expect, test } from "@playwright/test";
+
+const card = (page, id) => page.locator(`#cards .card[data-card-id="${id}"]`);
+const firstSlot = (page) => page.locator('.slot[data-key="s1"]');
+
+async function openBoard(page, isMobile) {
+  await page.setViewportSize(isMobile ? { width: 390, height: 844 } : { width: 1440, height: 900 });
+  await page.goto("/");
+  const jump = page.getByRole("link", { name: "Zum Flussdiagramm" });
+  if (isMobile) await jump.tap();
+  else await jump.click();
+  await expect(firstSlot(page)).toBeInViewport();
+}
+
+async function center(locator) {
+  await expect(locator).toBeInViewport();
+  const { x, y, width, height } = await locator.boundingBox();
+  return { x: x + width / 2, y: y + height / 2 };
+}
+
+// Use browser touch input, including hit testing, capture and native scroll arbitration.
+async function pointer(page, isMobile) {
+  if (!isMobile) return {
+    down: async ({ x, y }) => { await page.mouse.move(x, y); await page.mouse.down(); },
+    move: ({ x, y }) => page.mouse.move(x, y, { steps: 5 }),
+    release: () => page.mouse.up(),
+    cancel: async () => { await page.keyboard.press("Escape"); await page.mouse.up(); }
+  };
+  const session = await page.context().newCDPSession(page);
+  const touch = (type, point) => session.send("Input.dispatchTouchEvent", {
+    type, touchPoints: point ? [point] : []
+  });
+  return {
+    down: point => touch("touchStart", point),
+    move: point => touch("touchMove", point),
+    release: () => touch("touchEnd"),
+    cancel: () => touch("touchCancel")
+  };
+}
+
+test("Klick und Tippen korrigieren eine falsche Zuordnung auch ohne WebGL", async ({ page, isMobile }) => {
+  await openBoard(page, isMobile);
+  expect(await page.evaluate(() => ["webgl", "webgl2"].every(type =>
+    !document.createElement("canvas").getContext(type)))).toBe(true);
+  const activate = locator => isMobile ? locator.tap() : locator.click();
+  const slot = firstSlot(page);
+  for (const [id, result, message] of [["c2", "wrong", "Nicht korrekt"], ["c1", "correct", "Richtig"]]) {
+    const source = card(page, id);
+    await source.scrollIntoViewIfNeeded();
+    const before = await page.evaluate(() => scrollY);
+    await activate(source);
+    await expect(source).toHaveAttribute("aria-pressed", "true");
+    await expect(source).toHaveClass(/selected/);
+    expect(await page.evaluate(() => scrollY)).toBe(before);
+    await activate(slot);
+    await expect(slot).toHaveClass(new RegExp(result));
+    await expect(page.locator("#feedback")).toContainText(message);
+    await expect(source).toHaveAttribute("aria-disabled", "true");
+    await expect(page.locator('#cards [aria-pressed="true"]')).toHaveCount(0);
+  }
+  await expect(card(page, "c2")).toBeEnabled();
+  await expect(page.locator("#progress")).toHaveText("1 / 15 richtig");
+});
+
+for (const cancel of [false, true]) {
+  test(cancel ? "Escape oder Touch-Abbruch räumt den Drag auf" : "Druck, Aufnahme, Ziel und Drop sind nachvollziehbar",
+    async ({ page, isMobile }) => {
+      await openBoard(page, isMobile);
+      const source = page.locator("#cards .card").first();
+      const label = (await source.innerText()).trim();
+      const slot = firstSlot(page);
+      const input = await pointer(page, isMobile);
+      const start = await center(isMobile ? source.locator(".grip") : source);
+      const end = await center(slot);
+      const pressStyle = () => source.evaluate(el => {
+        const css = getComputedStyle(el);
+        return [css.transform, css.scale, css.boxShadow];
+      });
+      if (!isMobile) await source.hover();
+      const resting = await pressStyle();
+      await input.down(start);
+      await expect.poll(pressStyle).not.toEqual(resting);
+      await input.move({ x: start.x + 18, y: start.y - 20 });
+      await expect(source).toHaveClass(/dragging/);
+      await expect(page.locator(".drag-preview")).toBeVisible();
+      await expect(page.locator(".slot.is-valid-target")).toHaveCount(15);
+      await input.move(end);
+      await expect(slot).toHaveClass(/drag-over/);
+      if (cancel) await input.cancel();
+      else await input.release();
+      await expect(page.locator(".drag-preview, .dragging, .drag-over, .is-valid-target, .is-dragging")).toHaveCount(0);
+      await expect(page.locator(".slot.empty")).toHaveCount(cancel ? 15 : 14);
+      await expect(source).toHaveAttribute("aria-disabled", String(!cancel));
+      if (!cancel) await expect(slot).toHaveText(label);
+    });
+}
+
+test("Reduzierte Bewegung erhält den sichtbaren Tastaturfokus ohne Einrastanimation", async ({ page, isMobile }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await openBoard(page, isMobile);
+  const source = card(page, "c1");
+  const target = firstSlot(page);
+  await source.press("Space");
+  await expect(target).toBeFocused();
+  await expect(target).toBeInViewport();
+  await expect(target).toHaveCSS("outline-style", /solid|double|dashed/);
+  expect(await target.evaluate(el => parseFloat(getComputedStyle(el).outlineWidth))).toBeGreaterThanOrEqual(2);
+  await page.keyboard.press("Enter");
+  await expect(target).toHaveClass(/correct/);
+  await expect(target).toBeFocused();
+  for (const control of [target, source]) {
+    const durations = await control.evaluate(el => {
+      const css = getComputedStyle(el);
+      return [css.transitionDuration, css.animationDuration].flatMap(list =>
+        list.split(",").map(value => parseFloat(value) * (value.endsWith("ms") ? 1 : 1000)));
+    });
+    expect(Math.max(...durations)).toBeLessThanOrEqual(1);
+    expect(await control.evaluate(el => el.getAnimations().filter(a =>
+      a.playState === "running" && a.effect.getComputedTiming().activeDuration > 1).length)).toBe(0);
+  }
+});
