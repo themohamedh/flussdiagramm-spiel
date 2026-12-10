@@ -7,6 +7,8 @@ const dist = resolve(root, "dist");
 const appFiles = [
   "index.html",
   "liquid-glass.css",
+  "game.css",
+  "drag.css",
   "glass-assets",
   "unterrichtsmaterial.js",
   "tarif-toni.css",
