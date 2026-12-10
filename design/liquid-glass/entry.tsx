@@ -17,7 +17,7 @@ function NativeButtonGlass({ button }: { button: HTMLButtonElement }) {
   }, [button])
 
   // These existing buttons keep their event handlers, focus, IDs and accessible names.
-  return createPortal(<GlassLayer material="tinted" pull={false} />, button)
+  return createPortal(<GlassLayer material="tinted" pull={false} swell={button.dataset.liquidSwell !== "off"} />, button)
 }
 
 function LinkGlass({ source }: { source: HTMLAnchorElement }) {

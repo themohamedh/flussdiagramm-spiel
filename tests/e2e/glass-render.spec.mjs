@@ -17,6 +17,8 @@ test("the original WebGL layer paints a nonempty frame without breaking the game
     }
     return false;
   }), { timeout: 10_000 }).toBe(true);
+  const mode = page.getByRole("button", { name: "Lernmodus", exact: true });
+  await expect(mode).toHaveAttribute("data-glass-ready", "", { timeout: 20_000 });
   await check.focus();
   await check.press("Enter");
   await expect(check).toBeFocused();

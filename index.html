@@ -1457,9 +1457,9 @@
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="icon" href="./app-icon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="./app-icon.svg" />
-  <link rel="stylesheet" href="./liquid-glass.css?v=2026-12-09-spielfeld" />
-  <link rel="stylesheet" href="./glass-assets/original-glass.css?v=2026-12-09-spielfeld" />
-  <link rel="stylesheet" href="./game.css?v=1" />
+  <link rel="stylesheet" href="./liquid-glass.css?v=2026-12-10-glasdetails" />
+  <link rel="stylesheet" href="./glass-assets/original-glass.css?v=2026-12-10-glasdetails" />
+  <link rel="stylesheet" href="./game.css?v=2" />
   <link rel="stylesheet" href="./drag.css?v=1" />
 </head>
 <body>
@@ -1478,36 +1478,34 @@
 
 
     <section class="gamebar panel" aria-label="Spielsteuerung">
-        <div class="mode-selector" role="group" aria-label="Spielmodus auswählen">
-          <button type="button" class="mode-option active" data-mode="learn" id="modeLearnBtn">
-            <strong>Lernmodus</strong>
+      <div class="mode-selector" role="group" aria-label="Spielmodus auswählen">
+        <button type="button" class="mode-option active" data-mode="learn" id="modeLearnBtn" aria-pressed="true" data-liquid-control data-liquid-swell="off">
+          <strong>Lernmodus</strong>
+        </button>
+        <button type="button" class="mode-option" data-mode="exam" id="modeExamBtn" aria-pressed="false" data-liquid-control data-liquid-swell="off">
+          <strong>Prüfungsmodus</strong>
+        </button>
+      </div>
 
-          </button>
-          <button type="button" class="mode-option" data-mode="exam" id="modeExamBtn">
-            <strong>Prüfungsmodus</strong>
-
-          </button>
-        </div>
-
-        <div class="score">
-              <span id="progress" class="progress">0 / 15 richtig</span>
+      <div class="score">
+        <span id="progress" class="progress">0 / 15 richtig</span>
         <div class="step-indicator" id="stepIndicator">Schritt 1 von 15</div>
         <div class="progress-track" aria-hidden="true">
           <div id="progressFill" class="progress-fill"></div>
         </div>
-        </div>
-            <div class="action-group">
-              <button data-liquid-control id="checkBtn">Prüfen</button>
-              <button data-liquid-control id="resetBtn">Neu starten</button>
-              <button data-liquid-control id="solveBtn" title="Lösung erst verfügbar, wenn alle Felder ausgefüllt sind.">Lösung anzeigen</button>
-            </div>
+      </div>
+      <div class="action-group">
+        <button data-liquid-control id="checkBtn">Prüfen</button>
+        <button data-liquid-control id="resetBtn">Neu starten</button>
+        <button data-liquid-control id="solveBtn" title="Lösung erst verfügbar, wenn alle Felder ausgefüllt sind.">Lösung anzeigen</button>
+      </div>
     </section>
     <div class="workspace">
       <section class="panel board-wrap" aria-labelledby="boardTitle">
         <header class="game-heading">
           <h2 id="boardTitle">Flussdiagramm</h2>
           <span class="pan-hint">↔ Verschieben</span>
-          <a href="#cardsTitle">Zu den Wortkarten</a>
+          <a class="deck-link" href="#cardsTitle">Zu den Wortkarten</a>
         </header>
       <div class="board-viewport" id="boardViewport">
       <div class="board" id="board">
@@ -3279,7 +3277,7 @@
     window.dispatchEvent(new CustomEvent("tarif-toni:request-state"));
   </script>
 
-  <script type="module" src="./glass-assets/original-glass.js?v=2026-12-09-spielfeld"></script>
+  <script type="module" src="./glass-assets/original-glass.js?v=2026-12-10-glasdetails"></script>
   <script>
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => navigator.serviceWorker.register("./service-worker.js").catch(() => {}));
