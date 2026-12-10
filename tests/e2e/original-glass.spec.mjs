@@ -39,3 +39,28 @@ test('native controls stay usable without WebGL2 and in forced colors', async ({
   await check.press('Enter');
   await expect(check).toBeFocused();
 });
+
+test('mode lenses keep native selection and the study controls remain reachable', async ({ page }) => {
+  await page.goto('./');
+  const learn = page.getByRole('button', { name: 'Lernmodus', exact: true });
+  const exam = page.getByRole('button', { name: 'Prüfungsmodus', exact: true });
+  await expect(learn).toHaveAttribute('aria-pressed', 'true');
+  await expect(learn.locator('canvas[aria-hidden="true"]')).toHaveCount(1);
+  await exam.focus();
+  await exam.press('Space');
+  await expect(exam).toBeFocused();
+  await expect(exam).toHaveAttribute('aria-pressed', 'true');
+  await expect(learn).toHaveAttribute('aria-pressed', 'false');
+  const jump = page.getByRole('link', { name: 'Zu den Wortkarten', exact: true });
+  await expect(jump).toBeVisible();
+  expect(await jump.evaluate(element => element.getBoundingClientRect().height)).toBeGreaterThanOrEqual(44);
+  await jump.click();
+  await expect(page).toHaveURL(/#cardsTitle$/);
+  const info = page.locator('.more-info summary');
+  await info.focus();
+  await info.press('Space');
+  await expect(page.locator('.more-info')).toHaveAttribute('open', '');
+  await page.emulateMedia({ forcedColors: 'active' });
+  await expect(exam.locator('canvas')).toHaveCount(0);
+  await expect(exam).toHaveAttribute('aria-pressed', 'true');
+});
