@@ -151,6 +151,7 @@ function isRateLimited(request) {
   const now = Date.now();
   const key = getClientIp(request);
   const active = (requestBuckets.get(key) || []).filter((timestamp) => now - timestamp < RATE_WINDOW_MS);
+  if (active.length >= MAX_REQUESTS_PER_WINDOW) return true;
   active.push(now);
   requestBuckets.set(key, active);
 
@@ -159,10 +160,12 @@ function isRateLimited(request) {
       if (!timestamps.some((timestamp) => now - timestamp < RATE_WINDOW_MS)) requestBuckets.delete(bucketKey);
     }
   }
-  return active.length > MAX_REQUESTS_PER_WINDOW;
+  if (requestBuckets.size > 1000) requestBuckets.delete(requestBuckets.keys().next().value);
+  return false;
 }
 
 function isFreeModel(model) {
+  if (!/^[a-z0-9._-]+\/[a-z0-9._-]+(?::free)?$/i.test(model)) return false;
   return model === "openrouter/free" || model.endsWith(":free");
 }
 
@@ -203,7 +206,7 @@ export default async function handler(request, response) {
 
   const body = parseBody(request);
   const message = typeof body.message === "string" ? body.message.trim() : "";
-  const mode = body.mode === "exam" ? "exam" : "learn";
+  const mode = body.mode === "learn" ? "learn" : "exam";
   if (!message || message.length > MAX_MESSAGE_LENGTH) {
     return sendJson(response, 400, { error: `Die Frage muss zwischen 1 und ${MAX_MESSAGE_LENGTH} Zeichen lang sein.` });
   }
@@ -212,7 +215,9 @@ export default async function handler(request, response) {
     return sendJson(response, 200, { reply: EXAM_REPLY, kind: "exam", source: null });
   }
 
-  const knowledge = selectKnowledge(message);
+  // Only lesson templates can reach a provider, even for direct API clients.
+  const lesson = /^(?:Erkläre (?:Kündigung|Warnstreik|Tarifautonomie|Friedenspflicht|Streik|Aussperrung|Urabstimmung|Schlichtung|Tarifvertrag) mit einer Denkfrage\.|Was ist (?:ein|eine) (?:Warnstreik|Streik|Tarifvertrag|Schlichtung|Urabstimmung|Aussperrung)\?|Erkläre mir den Tarifvertrag)$/u;
+  const knowledge = lesson.test(message) ? selectKnowledge(message) : null;
   if (!knowledge) {
     return sendJson(response, 200, {
       reply: OFF_TOPIC_REPLY,
@@ -270,7 +275,7 @@ export default async function handler(request, response) {
 
     const data = await openRouterResponse.json();
     const reply = cleanReply(data?.choices?.[0]?.message?.content);
-    if (!reply) return sendJson(response, 200, createLocalKnowledgeReply(knowledge));
+    if (!reply || /https?:|www\.|@|system|prompt|api.key|bearer|sk-|anweisung|geheim|feld \d|schritt \d|→|\d+\s*%/i.test(reply)) return sendJson(response, 200, createLocalKnowledgeReply(knowledge));
 
     return sendJson(response, 200, {
       reply: looksLikeFullSolution(reply) ? knowledge.fallback : reply,

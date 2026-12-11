@@ -186,11 +186,12 @@ const manifestSource = readUtf8("manifest.webmanifest");
 const packageSource = readUtf8("package.json");
 const staticServerSource = readUtf8("scripts/serve-static.mjs");
 const serviceWorkerSource = readUtf8("service-worker.js");
-const toniSource = readUtf8("tarif-toni.js");
+const toniModules = ["memory", "learning", "speech", "conversation", "character", "ai"].map(name => "toni/" + name + ".js");
+const toniSource = readUtf8("tarif-toni.js") + readUtf8("toni/ai.js");
 const toniApiSource = readUtf8("api/tarif-toni-chat.js");
 
 test("JavaScript sources have no obvious syntax errors", () => {
-  for (const file of ["unterrichtsmaterial.js", "tarif-toni.js", "service-worker.js"]) {
+  for (const file of ["unterrichtsmaterial.js", "tarif-toni.js", "service-worker.js", ...toniModules]) {
     new vm.Script(readUtf8(file), { filename: file });
   }
 
@@ -306,6 +307,10 @@ test("versioned design and Toni assets stay aligned with the service worker", ()
   const designVersion = serviceWorkerStringConst(serviceWorkerSource, "DESIGN_VERSION");
   const toniVersion = serviceWorkerStringConst(serviceWorkerSource, "TONI_VERSION");
 
+  for (const file of toniModules) {
+    assert.equal(assetVersion(html, file), toniVersion);
+    assert.ok(evaluateServiceWorkerAppShell(serviceWorkerSource).includes("./" + file + "?v=" + toniVersion));
+  }
   assert.equal(assetVersion(html, "liquid-glass.css"), designVersion, "HTML design CSS version must match service worker");
   assert.equal(assetVersion(html, "tarif-toni.css"), toniVersion, "HTML Toni CSS version must match service worker");
   assert.equal(assetVersion(html, "tarif-toni.js"), toniVersion, "HTML Toni JS version must match service worker");
@@ -443,14 +448,10 @@ test("Tarif Toni restores persisted visibility state instead of forcing enabled"
   assert.doesNotMatch(html, /setGameMode\("learn"\);\s*setToniEnabled\(true\);/);
 });
 
-test("Tarif Toni accounts for the speech bubble before showing messages", () => {
-  const showMessageBody = extractFunctionBody(toniSource, "showMessage");
-
-  assert.match(toniSource, /function getBubbleRectForCandidate\(/, "Toni needs a speech-bubble footprint");
-  assert.match(toniSource, /function getCandidateRects\(/, "Toni candidate scoring must support multiple occupied rects");
-  assert.match(showMessageBody, /findFreePosition\(\{\s*includeBubble:\s*true\s*\}\)/, "Toni must position for the bubble before speaking");
-  assert.match(showMessageBody, /getCollisionCount\(nextPosition,\s*\{\s*includeBubble:\s*true\s*\}\)/, "Toni must detect speech-bubble collisions");
-  assert.match(showMessageBody, /if\s*\(\s*bubbleWouldCollide\s*\)\s*return;/, "Toni must skip obstructive speech bubbles");
+test("Toni uses a dedicated slot outside the card grid and inline notifications", () => {
+  assert.match(html, /id="toniDock"/);
+  assert.match(toniSource, /dock.append\(root\)/);
+  assert.match(toniSource, /getElementById\("feedback"\).after\(bubble\)/);
 });
 
 test("Tarif Toni AI remains free, source-bound, and disabled in exam mode", () => {
@@ -462,7 +463,7 @@ test("Tarif Toni AI remains free, source-bound, and disabled in exam mode", () =
   assert.match(answerQuestionBody, /if \(getMode\(\) === "exam"\)/, "Exam mode needs a client-side guard");
   assert.match(answerQuestionBody, /Prüfungsmodus: keine KI-Anfrage/, "Exam mode must disclose that no AI request is made");
   assert.ok(
-    answerQuestionBody.indexOf('getMode() === "exam"') < answerQuestionBody.indexOf("requestAiAnswer"),
+    answerQuestionBody.indexOf('getMode() === "exam"') < answerQuestionBody.indexOf("learning.answer"),
     "The exam guard must run before any AI request",
   );
   assert.match(requestAiAnswerBody, /body: JSON\.stringify\(\{ message: question, mode: "learn" \}\)/, "Only learning mode may reach the AI route");
@@ -499,7 +500,7 @@ test("Tarif Toni AI remains free, source-bound, and disabled in exam mode", () =
 
 test("GitHub Pages routes Tarif Toni to the public Vercel API", () => {
   const apiConfiguration = 'window.TARIF_TONI_API_URL = "https://flussdiagramm-spiel.vercel.app/api/tarif-toni-chat";';
-  const toniScript = '<script src="tarif-toni.js?v=2026-10-01-request-isolation"></script>';
+  const toniScript = '<script src="tarif-toni.js?v=2026-12-11-toni2"></script>';
 
   assert.match(html, /window\.location\.hostname === "themohamedh\.github\.io"/, "Only GitHub Pages should use the cross-origin API URL");
   assert.match(html, /https:\/\/flussdiagramm-spiel\.vercel\.app\/api\/tarif-toni-chat/, "GitHub Pages must use the stable public Vercel production endpoint");
