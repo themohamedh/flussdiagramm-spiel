@@ -2,6 +2,15 @@
 
 Interaktives webbasiertes Lernspiel mit Flussdiagramm und Einsetz-Puzzle zum Thema Tarifrunde, Streik und Arbeitsrecht.
 
+## Tarifverhandlungs-Simulator 1.0
+
+Öffne über die Startseite den [Simulator](simulator.html). Wähle eine Branche und starte als Arbeitnehmer, Gewerkschaftsvertreter oder Arbeitgeber. Setze vor jeder Entscheidung ein Ziel. Tarif Toni erklärt die Folgen und zeigt auf Wunsch Hintergrundwissen. Vergleiche nach dem Fachcheck zwei Verläufe aus unterschiedlichen Rollen.
+
+- Die Simulation läuft lokal und deterministisch. Sie benötigt keine KI, kein Konto und keinen API-Schlüssel. Die optionale Online-Hilfe stellt nur eine vorgegebene Fachfrage über dieselbe kostenlose Route wie der Lernmodus.
+- Der Browser speichert eine Runde unter `tarif-simulator:1`. Ein Rollenwechsel ersetzt sie nach Bestätigung. Auf gemeinsam genutzten Geräten nach dem Spielen „Zur Auswahl“ und „Runde löschen“ wählen.
+- Für die Offline-Nutzung die Seite einmal online über HTTPS oder localhost öffnen und die Installation des Service Workers abwarten. Der native Build bündelt die Dateien direkt.
+- [Spielmodell, Quellen und Testbericht](docs/simulator/README.md) · [Rollenauswahl](docs/simulator/rollen.webp) · [Mobile Ansicht](docs/simulator/mobil.webp) · [Urabstimmung](docs/simulator/votum.webp) · [Auswertung](docs/simulator/ergebnis.webp)
+
 ## Web-App
 
 - `index.html` enthält die statische Hauptanwendung und die Spiellogik.
