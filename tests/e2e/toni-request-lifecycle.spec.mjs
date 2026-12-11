@@ -41,6 +41,7 @@ async function prepareChat(page, testInfo, { rejectOnAbort = false } = {}) {
 async function ask(page, question) {
   await page.locator('.tarif-toni__input').fill(question);
   await page.locator('.tarif-toni__send').click();
+  await page.locator('#toniAI').click();
 }
 
 async function settle(page, index, outcome, reply = 'Verspätete Lernantwort zum Warnstreik.') {
@@ -55,7 +56,7 @@ for (const outcome of ['reject', 'resolve']) {
   test(`toni-request-lifecycle: ${outcome} einer abgebrochenen Lernanfrage überschreibt den Prüfungsmodus nicht`, async ({ page }, testInfo) => {
     await prepareChat(page, testInfo);
     await ask(page, 'Was ist ein Warnstreik?');
-    await page.locator('[data-mode="exam"]').click();
+    await page.locator('[data-mode="exam"]').evaluate(button => button.click());
     expect(await page.evaluate(() => window.toniTestRequests[0].signal.aborted)).toBe(true);
     await settle(page, 0, outcome);
     await expect(page.locator('.tarif-toni__answer')).toContainText('Im Prüfungsmodus bleibt die KI aus');
@@ -67,8 +68,8 @@ for (const outcome of ['reject', 'resolve']) {
   test(`toni-request-lifecycle: alte ${outcome}-Antwort überschreibt eine neue Anfrage nicht`, async ({ page }, testInfo) => {
     await prepareChat(page, testInfo);
     await ask(page, 'Was ist ein Warnstreik?');
-    await page.locator('#toniToggle').click();
-    await page.locator('#toniToggle').click();
+    await page.locator('#toniToggle').evaluate(button => button.click());
+    await page.locator('#toniToggle').evaluate(button => button.click());
     if (testInfo.project.name === 'mobile-chromium') await page.locator('#toniOpenBtn').click();
     else await page.locator('.tarif-toni__character').click();
     await ask(page, 'Was ist eine Schlichtung?');

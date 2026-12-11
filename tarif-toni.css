@@ -83,7 +83,7 @@
 .tarif-toni__lid {
   transform-box: fill-box;
   transform-origin: center;
-  animation: toni-blink 7s ease-in-out infinite;
+  animation: toni-blink 9.7s ease-in-out infinite;
 }
 
 .tarif-toni__arm-left,
@@ -94,28 +94,7 @@
   transform-origin: top center;
 }
 
-.tarif-toni__arm-left { animation: toni-wave 8s ease-in-out infinite; }
-
-.tarif-toni[data-motion="walk"] .tarif-toni__arm-left,
-.tarif-toni[data-motion="hustle"] .tarif-toni__arm-left,
-.tarif-toni[data-motion="walk"] .tarif-toni__leg-right,
-.tarif-toni[data-motion="hustle"] .tarif-toni__leg-right {
-  animation: toni-limb-forward .46s ease-in-out infinite alternate;
-}
-
-.tarif-toni[data-motion="walk"] .tarif-toni__arm-right,
-.tarif-toni[data-motion="hustle"] .tarif-toni__arm-right,
-.tarif-toni[data-motion="walk"] .tarif-toni__leg-left,
-.tarif-toni[data-motion="hustle"] .tarif-toni__leg-left {
-  animation: toni-limb-back .46s ease-in-out infinite alternate;
-}
-
-.tarif-toni[data-motion="hustle"] .tarif-toni__arm-left,
-.tarif-toni[data-motion="hustle"] .tarif-toni__arm-right,
-.tarif-toni[data-motion="hustle"] .tarif-toni__leg-left,
-.tarif-toni[data-motion="hustle"] .tarif-toni__leg-right {
-  animation-duration: .25s;
-}
+.tarif-toni__arm-left { animation: toni-wave 12s ease-in-out 1; }
 
 .tarif-toni[data-motion="thinking"] .tarif-toni__character {
   animation: toni-think 1.8s ease-in-out;
@@ -131,58 +110,6 @@
 
 .tarif-toni[data-motion="celebrate"] .tarif-toni__arm-right {
   animation: toni-arms-up-right .72s ease-in-out 2;
-}
-
-.tarif-toni__bubble {
-  position: absolute;
-  right: 114px;
-  bottom: 142px;
-  width: min(270px, calc(100vw - 34px));
-  padding: 12px 14px;
-  border: 1px solid rgba(80, 212, 255, .7);
-  border-radius: 16px 16px 4px 16px;
-  background: linear-gradient(145deg, rgba(7, 25, 55, .96), rgba(10, 53, 91, .94));
-  color: #eafcff;
-  box-shadow: 0 14px 34px rgba(4, 25, 58, .3), inset 0 0 20px rgba(26, 205, 255, .1);
-  font: 600 .82rem/1.42 "Inter", "Segoe UI", sans-serif;
-  opacity: 0;
-  visibility: hidden;
-  transform: translateY(8px) scale(.96);
-  transform-origin: right bottom;
-  transition: opacity .22s ease, transform .22s ease, visibility .22s;
-  pointer-events: none;
-}
-
-.tarif-toni__bubble::after {
-  content: "";
-  position: absolute;
-  right: -7px;
-  bottom: 12px;
-  width: 14px;
-  height: 14px;
-  background: #0a355b;
-  border-right: 1px solid rgba(80, 212, 255, .7);
-  border-bottom: 1px solid rgba(80, 212, 255, .7);
-  transform: rotate(-45deg);
-}
-
-.tarif-toni[data-side="left"] .tarif-toni__bubble {
-  right: auto;
-  left: 114px;
-  border-radius: 16px 16px 16px 4px;
-  transform-origin: left bottom;
-}
-
-.tarif-toni[data-side="left"] .tarif-toni__bubble::after {
-  right: auto;
-  left: -7px;
-  transform: rotate(135deg);
-}
-
-.tarif-toni__bubble.open {
-  opacity: 1;
-  visibility: visible;
-  transform: translateY(0) scale(1);
 }
 
 .tarif-toni__ask {
@@ -201,12 +128,6 @@
   max-height: min(430px, calc(100dvh - 104px));
   overflow: auto;
   overscroll-behavior: contain;
-}
-
-.tarif-toni[data-side="left"] .tarif-toni__ask {
-  right: auto;
-  left: 114px;
-  border-radius: 18px 18px 18px 5px;
 }
 
 .tarif-toni__answer {
@@ -286,15 +207,6 @@
 .tarif-toni__source:hover,
 .tarif-toni__source:focus-visible {
   text-decoration: underline;
-}
-
-.tarif-toni__label {
-  display: block;
-  margin-bottom: 3px;
-  color: #59e5ff;
-  font-size: .7rem;
-  letter-spacing: .08em;
-  text-transform: uppercase;
 }
 
 .tarif-toni__tools {
@@ -421,8 +333,8 @@
 }
 
 @keyframes toni-blink {
-  0%, 44%, 48%, 100% { transform: scaleY(1); }
-  46% { transform: scaleY(.08); }
+  0%, 31%, 34%, 91%, 94%, 100% { transform: scaleY(1); }
+  32%, 93% { transform: scaleY(.08); }
 }
 
 @keyframes toni-wave {
@@ -430,16 +342,6 @@
   82% { transform: rotate(25deg); }
   88% { transform: rotate(-8deg); }
   94% { transform: rotate(22deg); }
-}
-
-@keyframes toni-limb-forward {
-  from { transform: rotate(-18deg); }
-  to { transform: rotate(20deg); }
-}
-
-@keyframes toni-limb-back {
-  from { transform: rotate(20deg); }
-  to { transform: rotate(-18deg); }
 }
 
 @keyframes toni-think {
@@ -463,51 +365,6 @@
   35%, 70% { transform: rotate(-52deg); }
 }
 
-@media (max-width: 720px) {
-  .tarif-toni {
-    width: 96px;
-    height: 124px;
-  }
-
-  .tarif-toni__tools {
-    top: -2px;
-    right: -2px;
-    flex-direction: column;
-    gap: 4px;
-  }
-
-  .tarif-toni__bubble {
-    right: 66px;
-    bottom: 82px;
-    width: min(205px, calc(100vw - 24px));
-    font-size: .75rem;
-  }
-
-  .tarif-toni[data-side="left"] .tarif-toni__bubble {
-    left: 66px;
-  }
-
-  .tarif-toni__ask {
-    right: 66px;
-    bottom: 36px;
-    width: min(245px, calc(100vw - 24px));
-    font-size: .75rem;
-    max-height: min(320px, 54dvh);
-  }
-
-  .tarif-toni[data-side="left"] .tarif-toni__ask {
-    left: 66px;
-  }
-
-  .tarif-toni__form {
-    grid-template-columns: 1fr;
-  }
-
-  .tarif-toni__send {
-    width: 100%;
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   .tarif-toni { transition: none !important; }
 
@@ -522,3 +379,128 @@
     transition-duration: .01ms !important;
   }
 }
+
+/* Toni 2 · The dock reserves space in normal flow, including while chatting. */
+#toniDock { display:flex; align-items:center; justify-content:center; min-height:50px; min-width:52px; }
+#toniDock .tarif-toni:not(.is-asking), #toniDock .tarif-toni__restore {
+  position:relative; inset:auto; transform:none; width:52px; height:50px; pointer-events:auto; filter:none;
+}
+#toniDock .tarif-toni__tools {
+  position:absolute; inset:0 auto auto -48px; gap:4px;
+  padding:4px; background:#e6faf6; border-radius:30px; z-index:2;
+  visibility:hidden;
+}
+#toniDock .tarif-toni:is(:hover,:focus-within) .tarif-toni__tools {visibility:visible}
+#toniDock .tarif-toni__character { z-index:3; }
+
+#toniDock .tarif-toni.is-minimized .tarif-toni__character { scale:.72; }
+#toniDock .tarif-toni__restore {font-size:16px}
+body .toni-nudge.tarif-toni__bubble {
+  display:block; position:static; transform:none; opacity:1; visibility:visible;
+  width:auto; padding:9px; color:#115c50; font-size:14px; box-shadow:none;
+}
+.toni-nudge::after {display:none}
+.tarif-toni [hidden], body .toni-nudge[hidden] {display:none!important}
+body .tarif-toni.is-asking {
+  position:fixed; z-index:100; inset:auto 18px 18px auto;
+  width:min(418px,96vw); height:min(606px,95dvh); transform:none; filter:none;
+  pointer-events:auto; will-change:auto;
+}
+body .tarif-toni.is-asking .tarif-toni__character {inset:9px auto auto 12px; width:50px; height:54px; z-index:3}
+body .tarif-toni.is-asking .tarif-toni__ask {
+  inset:0; width:100%; height:100%; max-height:none; border-radius:28px; padding:14px;
+  display:flex; flex-direction:column; gap:9px; color:#102f42;
+  background:linear-gradient(145deg,#f6fffff7,#dcf4f4ed 55%,#e0f9eeed);
+  border:1px solid #fff; backdrop-filter:blur(24px) saturate(135%); -webkit-backdrop-filter:blur(24px) saturate(135%);
+  box-shadow:inset 0 1px 3px white,0 16px 54px #07365240,0 0 0 1px #13486030;
+  font:500 15px/1.44 system-ui,sans-serif;
+}
+.tarif-toni.is-asking header {display:flex;align-items:center;gap:6px;padding-left:52px;min-height:44px}
+.tarif-toni.is-asking header div {margin-right:auto}
+.tarif-toni.is-asking header strong {font-size:18px;letter-spacing:-.03em}
+.tarif-toni.is-asking small {display:block;font-size:12px;color:#245969}
+.tarif-toni.is-asking small:empty {display:none}
+.tarif-toni.is-asking .tarif-toni__ask :is(button,select) {
+  background:#ffffffc9; min-height:40px; padding:6px 11px; color:#11495b; border:1px solid #95c7c9;
+  box-shadow:0 2px 3px #174e6410; border-radius:17px; font:650 13px/1.2 system-ui; cursor:pointer;
+}
+.tarif-toni.is-asking .tarif-toni__ask :is(button:hover,button:focus-visible) {background:#bbede6}
+.tarif-toni.is-asking .tarif-toni__ask :focus-visible {outline:3px solid #0861a2;outline-offset:1px}
+.tarif-toni.is-asking #toniClose {min-width:42px;font-size:21px}
+#toniOptions {position:absolute;inset:72px 8px 8px;z-index:4;padding:16px;overflow:auto;background:#f5fcfc;border-radius:20px;overscroll-behavior:contain}
+#toniOptions label,#toniOptions strong {display:flex;align-items:center;gap:8px;margin:12px 0;flex-wrap:wrap}
+#toniOptions select {max-width:100%}
+#toniOptions input[type=checkbox]{width:20px;height:20px}
+#toniStats {font-size:14px}
+#toniStream {flex:1;min-height:105px;overflow:auto;overscroll-behavior:contain;padding:7px 4px;overflow-wrap:anywhere;scrollbar-width:thin}
+#toniStream > div {width:fit-content;max-width:93%;margin:0 0 11px;padding:12px 15px;border-radius:19px 19px 19px 5px;background:#fff;box-shadow:0 2px 8px #0e526018}
+#toniStream .toni-question {margin-left:auto;background:#075e61;color:white;border-radius:19px 19px 5px 19px}
+#toniStream p {margin:0}
+#toniStream a:not(:empty) {display:block;margin-top:8px;padding:7px 9px;border-radius:10px;background:#e5f6ef;color:#135343;font:650 12px/1.35 system-ui;text-decoration:underline}
+#toniActions {display:flex;flex-wrap:wrap;gap:5px}
+#toniSuggestions {display:contents}
+.tarif-toni.is-asking .tarif-toni__notice {background:transparent;color:#34535c;border:none;margin:0;padding:0 4px;font:500 12px/1.35 system-ui}
+.tarif-toni.is-asking .tarif-toni__form {display:flex;gap:5px}
+.tarif-toni.is-asking .tarif-toni__form input {flex:1;height:46px;color:#102f42;background:white;font-size:16px;border:1px solid #75aaac;border-radius:17px}
+.tarif-toni.is-asking .tarif-toni__form .tarif-toni__send, .tarif-toni.is-asking #toniAI {background:#07615f;color:#fff}
+@media(max-width:720px) {
+  #toniDock {display:none}
+  body .tarif-toni.is-asking {inset:var(--toni-top,0px) 0 auto;width:100%;height:var(--toni-height,100dvh)}
+  body .tarif-toni.is-asking .tarif-toni__ask {border-radius:0;padding:max(12px,env(safe-area-inset-top)) 10px max(12px,env(safe-area-inset-bottom))}
+  .tarif-toni.is-asking .tarif-toni__ask button {min-height:44px}
+}
+@media(max-height:500px){
+  #toniActions {flex-wrap:nowrap;overflow-x:auto;min-height:46px}
+  #toniActions button {white-space:nowrap}
+  .tarif-toni.is-asking .tarif-toni__form {position:sticky;bottom:0}
+}
+.tarif-toni :is(.toni-mouth,.tarif-toni__svg,.tarif-toni__eye) {transform-box:fill-box;transform-origin:center;transition:scale .35s,rotate .4s,translate .35s,transform .18s}
+.tarif-toni[data-state=thinking] .tarif-toni__eye {translate:1px -5px}
+.tarif-toni[data-state=attentive] .tarif-toni__svg {rotate:-4deg}
+.tarif-toni[data-state=listening] .tarif-toni__svg {rotate:9deg;scale:1.07}
+.tarif-toni[data-state=encouraging] .tarif-toni__svg {rotate:-8deg}
+.tarif-toni[data-state=delighted] .toni-mouth {scale:1.12}
+.tarif-toni[data-state=sleeping] .tarif-toni__eye {scale:1 .1}
+.tarif-toni:is([data-state=waiting],[data-state=thinking]) .toni-mouth {scale:.8 .56}
+@media(prefers-reduced-motion:no-preference) {
+  .tarif-toni.is-asking .tarif-toni__ask {animation:toni-open .26s ease-out}
+  .tarif-toni:not(.is-paused):is([data-state=speaking],[data-state=explaining]) .toni-mouth {animation:toni-talk .64s infinite}
+  .tarif-toni[data-state=thinking] #toniLog {animation:toni-wait 1.4s infinite alternate}
+}
+@keyframes toni-talk {25%,80%{scale:1 .52}55%{scale:.95 1.1}}
+@keyframes toni-wait {to{background:#b3ece2}}
+@keyframes toni-open {from{opacity:0;translate:0 10px;scale:.98}}
+
+body .tarif-toni .tarif-toni__character {padding:0!important;min-height:0;min-width:0}
+body .tarif-toni .tarif-toni__form button {width:auto;flex:none;height:46px}
+body .tarif-toni .tarif-toni__form input {width:0}
+
+#toniDock .tarif-toni__tools button:first-child {margin-right:52px}
+#toniDock .tarif-toni__tools button {flex:none}
+body .tarif-toni.is-asking .tarif-toni__ask:has(#toniOptions:not([hidden])) > :not(header,#toniOptions) {display:none!important}
+@media (prefers-reduced-motion:no-preference) {
+  @starting-style {body .tarif-toni:not(.is-asking) {opacity:0}}
+  body .tarif-toni:not(.is-asking) {transition:opacity .2s ease-out}
+}
+
+@media (min-width:960px) {
+  body.toni-open {padding-right:444px}
+  html[data-game-view] body.toni-open .workspace {grid-template-columns:minmax(0,1fr)}
+  html[data-game-view] body.toni-open .gamebar .action-group {flex:1 0 100%;justify-content:center}
+}
+@media (max-width:720px) {
+  body.toni-open {overflow:hidden}
+}
+@media (prefers-reduced-motion:reduce) {
+  .tarif-toni * {transition:none!important;animation:none!important}
+}
+.tarif-toni.is-paused * {animation-play-state:paused!important;transition:none!important}
+.tarif-toni[data-state=sleeping] * {animation-play-state:paused}
+
+@media (min-width:721px) and (max-width:959px) {
+  body.toni-open {overflow:hidden}
+  body .tarif-toni.is-asking {inset:var(--toni-top,0px) 0 auto;width:100%;height:var(--toni-height,100dvh)}
+  body .tarif-toni.is-asking .tarif-toni__ask {border-radius:0;padding:20px 10vw}
+  body .tarif-toni.is-asking .tarif-toni__character {left:10vw;top:15px}
+}
+#toniLog a:not([href]) {text-decoration:none}

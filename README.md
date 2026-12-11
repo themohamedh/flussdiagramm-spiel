@@ -10,11 +10,17 @@ Interaktives webbasiertes Lernspiel mit Flussdiagramm und Einsetz-Puzzle zum The
 - `manifest.webmanifest` und `service-worker.js` stellen die PWA-Basis bereit.
 - `liquid-glass.css` enthält das visuelle Grunddesign.
 
+## Tarif Toni 2.0
+
+Öffne „Toni fragen“ oder klicke die Figur neben „Wortkarten“ an. Probiere nach einer falschen Zuordnung „Warum ist das falsch?“, danach „Einfacher“, „Beispiel“ und „Übungsfrage“. Unter „Optionen“ kannst du die Erklärungstiefe und Impulse einstellen, Sprache einschalten und deinen Lernstand einsehen oder löschen. Auf gemeinsam genutzten Geräten empfiehlt sich vor dem Wechsel der Lernenden ein Zurücksetzen des Lerngedächtnisses.
+
+[Architektur und Prüfungsgrenzen](docs/toni/README.md) · [Testbericht mit Bildschirmfotos](docs/toni/tests.md)
+
 ## Kostenlose KI für Tarif Toni
 
-Tarif Toni kann im Lernmodus eine kurze, quellengebundene Antwort über OpenRouter erzeugen. Die Serverfunktion akzeptiert ausschließlich `openrouter/free` oder eine konkrete Modellkennung mit der Endung `:free`. Eine versehentlich eingetragene kostenpflichtige Modellkennung wird abgelehnt. Im Prüfungsmodus wird keine KI-Anfrage gesendet. Wenn die kostenlose KI nicht verfügbar ist, erscheint automatisch der vorhandene lokale bpb-Quellentipp.
+Toni beantwortet Freitext lokal. Nur „KI fragen“ sendet im Lernmodus für unterstützte Themen eine vorformulierte Fachfrage über die Serverfunktion an OpenRouter. Die Serverfunktion akzeptiert ausschließlich `openrouter/free` oder eine konkrete Modellkennung mit der Endung `:free`. Eine versehentlich eingetragene kostenpflichtige Modellkennung wird abgelehnt. Im Prüfungsmodus wird keine KI-Anfrage gesendet. Wenn die kostenlose KI nicht verfügbar ist, erscheint automatisch der vorhandene lokale Quellentipp.
 
-Der OpenRouter Free Tarif umfasst aktuell 50 kostenlose Anfragen pro Tag. Verfügbarkeit, Geschwindigkeit und das vom kostenlosen Router ausgewählte Modell können wechseln. Siehe [OpenRouter Free Models Router](https://openrouter.ai/docs/guides/routing/routers/free-router) und [OpenRouter Preise](https://openrouter.ai/pricing).
+Für OpenRouter Free gelten anbieterabhängige Kontingente. Verfügbarkeit, Geschwindigkeit und das vom kostenlosen Router ausgewählte Modell können wechseln. Siehe [OpenRouter Free Models Router](https://openrouter.ai/docs/guides/routing/routers/free-router) und [OpenRouter Preise](https://openrouter.ai/pricing).
 
 ### Einrichtung auf Vercel
 

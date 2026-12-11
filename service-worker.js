@@ -1,7 +1,7 @@
 const CACHE_PREFIX = "flussdiagramm-spiel-";
-const CACHE_NAME = `${CACHE_PREFIX}v36`;
-const CONTENT_VERSION = "2026-12-07-fehlererklaerungen";
-const TONI_VERSION = "2026-10-01-request-isolation";
+const CACHE_NAME = `${CACHE_PREFIX}v37`;
+const CONTENT_VERSION = "2026-12-11-lernen";
+const TONI_VERSION = "2026-12-11-toni2";
 const DESIGN_VERSION = "2026-12-10-glasdetails";
 const REQUIRED_APP_SHELL = [
   "./",
@@ -13,6 +13,12 @@ const REQUIRED_APP_SHELL = [
   `./liquid-glass.css?v=${DESIGN_VERSION}`,
   `./unterrichtsmaterial.js?v=${CONTENT_VERSION}`,
   `./tarif-toni.css?v=${TONI_VERSION}`,
+  `./toni/memory.js?v=${TONI_VERSION}`,
+  `./toni/learning.js?v=${TONI_VERSION}`,
+  `./toni/speech.js?v=${TONI_VERSION}`,
+  `./toni/conversation.js?v=${TONI_VERSION}`,
+  `./toni/character.js?v=${TONI_VERSION}`,
+  `./toni/ai.js?v=${TONI_VERSION}`,
   `./tarif-toni.js?v=${TONI_VERSION}`,
   "./manifest.webmanifest",
   "./streik-arbeitsrecht.jpg",

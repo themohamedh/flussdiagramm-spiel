@@ -142,6 +142,24 @@ window.TARIFF_FLOW_ERROR_FEEDBACK = {
   s15: { source: feedbackSources.agreement, reason: "Am Ende steht der schriftliche Tarifvertrag. Eine mündliche Einigung oder ein Abstimmungsergebnis ersetzt ihn nicht." }
 };
 
+// Short prompts are deliberately distinct from the direct placement feedback.
+window.TONI_TOPICS = {
+  s1: ["Kündigung|Kündigen|Frist", "Eine Seite kündigt den alten Vertrag. Bis zum Ende kann er noch gelten.", "Was muss mit dem alten Vertrag geschehen, wenn eine Seite neue Regeln will?"],
+  s2: ["Warnstreik|Kurzstreik", "Beschäftigte legen kurz die Arbeit nieder. Damit zeigen sie, wie wichtig ihnen ihre Forderungen sind.", "Geht es um ein kurzes Signal oder um einen längeren Konflikt?"],
+  s3: ["Tarifverhandlung|Verhandlung|Gewerkschaft|Arbeitgeber|Gehalt|Lohn|Tarifautonomie|Forderung", "Gewerkschaft und Arbeitgeberseite verhandeln selbst über Lohn und Arbeitsbedingungen. Das gehört zur Tarifautonomie.", "Wo stellen die beiden Seiten ihre Wünsche und Angebote vor?"],
+  s4: ["Friedenspflicht|Streikbeginn", "Solange die Friedenspflicht gilt, dürfen die Tarifparteien um die geregelten Themen keinen Arbeitskampf führen. Ein gescheitertes Gespräch beendet diese Pflicht nicht.", "Reicht ein gescheitertes Gespräch schon aus, um Druck mit einem Arbeitskampf zu machen?"],
+  s5: ["frühe Einigung|Einigung", "Beide Seiten finden früh einen Kompromiss. Ein langer Konflikt lässt sich so vermeiden.", "Gibt es einen kurzen Weg, wenn beide Seiten schon zustimmen?"],
+  s6: ["Streik|Arbeitskampf|Arbeitsniederlegung", "Beim Streik legen Beschäftigte gemeinsam die Arbeit nieder, um Druck aufzubauen.", "Wer legt die Arbeit nieder und wen soll das unter Druck setzen?"],
+  s7: ["Aussperrung|aussperren", "Die Arbeitgeberseite schließt Beschäftigte zeitweise von der Arbeit aus. Dafür gelten enge Grenzen.", "Welche Seite kann den Zugang zur Arbeit verwehren?"],
+  s8: ["zweite Runde|zweite Verhandlungsrunde", "Auch im Arbeitskampf können die Seiten weiter miteinander reden.", "Wie kommen die Parteien nach einer Eskalation wieder ins Gespräch?"],
+  s9: ["Ergebnis|Verhandlungsergebnis", "Ein Vorschlag liegt auf dem Tisch. Er kann noch eine Zustimmung brauchen.", "Was liegt den Mitgliedern zur Entscheidung vor?"],
+  s10: ["Urabstimmung|Abstimmung|Mehrheit|Mitglieder", "Die betroffenen Mitglieder stimmen selbst ab. Die Regeln dafür legt die Gewerkschaft fest.", "Wer darf über den ausgehandelten Vorschlag entscheiden?"],
+  s11: ["Schlichtung|Schlichter|Vermittlung", "Eine neutrale Person hilft beiden Seiten, einen Kompromiss zu finden.", "Wer könnte von außen dabei helfen, den Konflikt zu lösen?"],
+  s12: ["dritte Runde|dritte Verhandlungsrunde", "Beide Seiten besprechen einen neuen Vorschlag. Die Zahl der Runden ist nur ein Spielmodell.", "Wer muss den Vorschlag der Vermittlung besprechen?"],
+  s13: ["späte Einigung", "Auch nach einem langen Streit können beide Seiten noch einen Kompromiss finden.", "Wo treffen sich die Interessen nach dem längeren Weg?"],
+  s14: ["Abstimmungsergebnis|Ergebnis der Urabstimmung", "Die Stimmen sind ausgezählt. Jetzt zeigt sich, ob der Vorschlag genug Unterstützung hat.", "Was wissen die Beteiligten erst nach dem Auszählen?"],
+  s15: ["Tarifvertrag|Nachwirkung|Tarifbindung|neuer TV", "Der Tarifvertrag regelt zum Beispiel Löhne und Arbeitszeiten. Er muss schriftlich abgeschlossen werden.", "Wie werden die ausgehandelten Regeln schriftlich festgehalten?"]
+};
 window.TARIFF_TONI_KNOWLEDGE = [
   {
     id: "tarifverhandlungen",

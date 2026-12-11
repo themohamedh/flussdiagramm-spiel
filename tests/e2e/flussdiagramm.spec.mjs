@@ -117,7 +117,7 @@ test("Prüfungsmodus wertet vollständige richtige Lösung erst nach Prüfen aus
   await fillCorrectSolution(page);
 
   await expect(page.locator("#progress")).toHaveText("15 / 15 belegt");
-  await expect(page.locator("#solveBtn")).toBeEnabled();
+  await expect(page.locator("#solveBtn")).toBeDisabled();
   await expect.poll(() => countClasses(page)).toEqual({ correct: 0, wrong: 0 });
 
   await page.locator("#checkBtn").click();
@@ -178,6 +178,8 @@ test("Lösung anzeigen ersetzt vollständig mit Musterlösung und öffnet kein E
     await placeCard(page, `c${index}`, `s${index}`);
   }
 
+  await expect(page.locator("#solveBtn")).toBeDisabled();
+  await page.locator("#checkBtn").click();
   await page.locator("#solveBtn").click();
   await expect(page.locator("#finalOverlay")).not.toHaveClass(/open/);
   await expect(page.locator("#status")).toHaveText("Lösung wird angezeigt.");
@@ -265,6 +267,8 @@ test("toni-ai-mode: Prüfungsmodus bleibt lokal, Lernmodus darf die KI-Route nut
   await page.locator('[data-mode="learn"]').click();
   await page.locator(".tarif-toni__input").fill("Was ist ein Warnstreik?");
   await page.locator(".tarif-toni__send").click();
+  expect(apiRequests).toBe(0);
+  await page.locator("#toniAI").click();
   await expect(page.locator(".tarif-toni__answer")).toHaveText("Ein Warnstreik ist ein kurzes Drucksignal im Tarifkonflikt.");
   await expect(page.locator(".tarif-toni__source")).toContainText("KI-Antwort auf Basis von");
   expect(apiRequests).toBe(1);

@@ -64,10 +64,15 @@ test('mode lenses keep native selection and the study controls remain reachable'
   expect(await jump.evaluate(element => element.getBoundingClientRect().height)).toBeGreaterThanOrEqual(44);
   await jump.click();
   await expect(page).toHaveURL(/#cardsTitle$/);
+  await expect(page.locator('.more-info')).toBeHidden();
+  await learn.click();
   const info = page.locator('.more-info summary');
   await info.focus();
   await info.press('Space');
   await expect(page.locator('.more-info')).toHaveAttribute('open', '');
+  await exam.click();
+  await expect(page.locator('.more-info')).toBeHidden();
+  await expect(page.locator('.more-info')).not.toHaveAttribute('open', '');
   await page.emulateMedia({ forcedColors: 'active' });
   await expect(exam.locator('canvas')).toHaveCount(0);
   await expect(exam).toHaveAttribute('aria-pressed', 'true');

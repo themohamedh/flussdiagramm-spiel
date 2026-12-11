@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Flussdiagramm-Spiel: Tarifrunde & Streik</title>
-  <link rel="stylesheet" href="tarif-toni.css?v=2026-10-01-request-isolation" />
+  <link rel="stylesheet" href="tarif-toni.css?v=2026-12-11-toni2" />
   <style>
     :root {
       --bg-soft-1: #eaf2fb;
@@ -1556,6 +1556,7 @@
       <section class="panel cards-panel" aria-labelledby="cardsTitle">
         <header class="game-heading">
           <h2 id="cardsTitle" tabindex="-1">Wortkarten</h2>
+          <div id="toniDock"></div>
           <span id="remaining"></span>
         </header>
         <div id="cards" class="cards"></div>
@@ -1597,7 +1598,7 @@
           <div class="teaching-note">
             <strong>Vorschlag für den Unterricht:</strong> Erst allein oder zu zweit zuordnen, danach für drei ausgewählte Kästchen das Praxisbeispiel lesen und die Denkfrage besprechen. Zum Abschluss vergleichen Gruppen ihre Begründungen.
           </div>
-          <p>Das Diagramm zeigt einen vereinfachten möglichen Ablauf. Reale Tarifrunden können anders verlaufen. Warnstreiks sind erst nach Ablauf der Friedenspflicht zulässig; ein längerer Streik setzt üblicherweise gescheiterte Verhandlungen und eine Urabstimmung nach den Regeln der Gewerkschaft voraus.</p>
+          <p>Das Diagramm zeigt einen vereinfachten möglichen Ablauf. Reale Tarifrunden können anders verlaufen. Warnstreiks sind erst nach Ablauf der Friedenspflicht zulässig; eine Urabstimmung richtet sich nach den Regeln der jeweiligen Gewerkschaft und ist keine allgemeine gesetzliche Streikvoraussetzung.</p>
           <ul class="source-links">
             <li><a href="https://www.bpb.de/kurz-knapp/hintergrund-aktuell/547428/faq-was-ist-ein-streik/" target="_blank" rel="noopener noreferrer">bpb: Was ist ein Streik?</a></li>
             <li><a href="https://www.bpb.de/themen/arbeit/arbeitsmarktpolitik/316978/grundlagen-der-lohnpolitik/" target="_blank" rel="noopener noreferrer">bpb: Tarifverhandlungen und Arbeitskampf</a></li>
@@ -1730,13 +1731,19 @@
     </div>
   </div>
 
-  <script src="./unterrichtsmaterial.js?v=2026-12-07-fehlererklaerungen"></script>
+  <script src="./unterrichtsmaterial.js?v=2026-12-11-lernen"></script>
   <script>
     if (window.location.hostname === "themohamedh.github.io") {
       window.TARIF_TONI_API_URL = "https://flussdiagramm-spiel.vercel.app/api/tarif-toni-chat";
     }
   </script>
-  <script src="tarif-toni.js?v=2026-10-01-request-isolation"></script>
+  <script src="toni/memory.js?v=2026-12-11-toni2"></script>
+  <script src="toni/learning.js?v=2026-12-11-toni2"></script>
+  <script src="toni/speech.js?v=2026-12-11-toni2"></script>
+  <script src="toni/conversation.js?v=2026-12-11-toni2"></script>
+  <script src="toni/character.js?v=2026-12-11-toni2"></script>
+  <script src="toni/ai.js?v=2026-12-11-toni2"></script>
+  <script src="tarif-toni.js?v=2026-12-11-toni2"></script>
 
   <script>
     // Alle Karten für die aktuell sichtbaren Felder im Diagramm
@@ -1827,7 +1834,7 @@
       lastFocusedElement = document.activeElement;
       activeDialog = dialog;
       // Both overlays are direct body children, as are the modern Toni controls.
-      for (const element of document.body.children) {
+      for (const element of new Set([...document.body.children, document.querySelector(".tarif-toni")])) {
         if (!(element instanceof HTMLElement) || element === dialog) continue;
         dialogBackgroundState.set(element, element.inert);
         element.inert = true;
@@ -1980,6 +1987,9 @@
     gridObserver.observe(boardEl);
 
     function updateLearningButtons() {
+      const more = document.querySelector(".more-info");
+      more.hidden = currentMode === "exam" && !examEvaluated;
+      if (more.hidden) more.open = false;
       infoButtons.forEach((button) => {
         button.hidden = currentMode === "exam" && !didComplete && !solutionWasShown;
       });
@@ -2012,6 +2022,8 @@
     }
 
     function openLearningPopup(key) {
+      if (currentMode === "exam" && !examEvaluated) return;
+      notifyTarifToni("hint", key);
       const entry = LEARNING_MATERIAL[key];
       if (!entry) return;
       infoTextEl.replaceChildren();
@@ -2112,8 +2124,15 @@
       tarifToniEl.classList.remove("is-talking", "is-moving");
     }
 
-    function notifyTarifToni(type, message) {
-      window.dispatchEvent(new CustomEvent("tarif-toni:react", { detail: { type, message } }));
+    function notifyTarifToni(type, key, cardId) {
+      // No task, card or correctness crosses the exam boundary.
+      if (currentMode === "exam" && type !== "reset") return;
+      const detail = currentMode === "exam" ? { mode: "exam", type } : {
+        mode: "learn", type, key, cardId, focus: getCurrentFocusKey(),
+        score: STEP_ORDER.filter(id => placed[id] === SOLUTION[id]).length,
+        total: STEP_ORDER.length, attempts, errors: wrongAttempts
+      };
+      window.dispatchEvent(new CustomEvent("tarif-toni:context", { detail }));
     }
 
     function isToniMovementPaused() {
@@ -2404,6 +2423,7 @@
 
     function selectCard(id) {
       selectedCardId = id;
+      notifyTarifToni("select", null, id);
       for (const card of cardsEl.children) {
         const selected = card.dataset.cardId === id;
         card.classList.toggle("selected", selected);
@@ -2656,6 +2676,7 @@
     }
 
     function openInfoPopup(infoKey) {
+      if (currentMode === "exam" && !examEvaluated) return;
       const text = WHY_IMPORTANT_TEXT[infoKey];
       if (!text) return;
       infoTextEl.replaceChildren();
@@ -2679,6 +2700,8 @@
     function markGameEdited() {
       if (currentMode === "exam") {
         examEvaluated = false;
+        solutionWasShown = false;
+        clearTryAgainAnimation();
         rightDecisions = 0;
         wrongDecisions = 0;
         wrongAttempts = 0;
@@ -2749,7 +2772,7 @@
       finalOverlayEl.setAttribute("aria-hidden", "false");
       triggerSuccessCelebration();
       showToniMessage(chooseToniMessage(TONI_SUCCESS), 6500);
-      notifyTarifToni("complete", chooseToniMessage(TONI_SUCCESS));
+      notifyTarifToni("complete");
       updateLearningButtons();
       activateDialog(finalOverlayEl, finalRestartBtnEl);
     }
@@ -2814,6 +2837,7 @@
       markGameEdited();
       playClickSound();
       delete placed[key];
+      notifyTarifToni("remove");
       slot.classList.remove("correct", "wrong");
       setSlotText(slot);
       selectedCardId = null;
@@ -2864,7 +2888,7 @@
           setStatusState("positive", "Richtige Zuordnung gesetzt.");
           setFeedbackState("positive", `Richtig! „${card.label}“. ${SLOT_CONFIRMATIONS[key]} Öffne jetzt das Fragezeichen am Kästchen.`);
           showToniMessage(chooseToniMessage(TONI_CORRECT));
-          notifyTarifToni("correct");
+          notifyTarifToni("correct", key, cardId);
         } else {
           setStatusState(null, "Zuordnung gespeichert.");
           setFeedbackState(null, "Zuordnung gespeichert.");
@@ -2881,7 +2905,7 @@
           setFeedbackState("negative", "Nicht korrekt.");
           appendPlacementExplanations([key]);
           showToniMessage(chooseToniMessage(TONI_WRONG), 5200);
-          notifyTarifToni("wrong");
+          notifyTarifToni("wrong", key, cardId);
         } else {
           setStatusState(null, "Zuordnung gespeichert.");
           setFeedbackState(null, "Zuordnung gespeichert.");
@@ -2932,12 +2956,13 @@
     }
 
     function updateSolveButtonState() {
-      const isComplete = allSlotsFilled();
+      const locked = currentMode === "exam" && !examEvaluated;
+      const isComplete = allSlotsFilled() && !locked;
       solveBtnEl.disabled = !isComplete;
       solveBtnEl.setAttribute("aria-disabled", String(!isComplete));
-      solveBtnEl.title = isComplete ? "Lösung anzeigen" : SOLVE_LOCK_HINT;
       solveHintEl.hidden = isComplete;
-      if (!isComplete) solveHintEl.textContent = SOLVE_LOCK_HINT;
+      if (!isComplete) solveHintEl.textContent = locked ? "Erst alle Felder belegen und mit „Prüfen“ abgeben." : SOLVE_LOCK_HINT;
+      solveBtnEl.title = isComplete ? "Lösung anzeigen" : solveHintEl.textContent;
     }
 
     function checkAll() {
@@ -3040,6 +3065,11 @@
       didComplete = false;
       solutionWasShown = false;
       examEvaluated = false;
+      notifyTarifToni("reset");
+      infoTextEl.replaceChildren();
+      learningSummaryEl.replaceChildren();
+      finalStatsEl.replaceChildren();
+      if (activeDialog === infoPopupEl) closeInfoPopup();
       deck = shuffle(CARD_ITEMS);
       slots.forEach((slot) => {
         slot.classList.remove("correct", "wrong", "drag-over");
@@ -3067,6 +3097,8 @@
 
     function solveAll() {
       if (!allSlotsFilled()) return;
+      if (currentMode === "exam" && !examEvaluated) return;
+      notifyTarifToni("solution");
       solutionWasShown = true;
       placed = {};
       slots.forEach((slot) => {
@@ -3178,7 +3210,7 @@
     toniOpenBtnEl.addEventListener("click", () => {
       registerInteraction();
       playClickSound();
-      if (!toniEnabled) setToniEnabled(true);
+      setToniEnabled(true);
       const modernToniButton = document.querySelector(".tarif-toni__character");
       if (modernToniButton) {
         modernToniButton.click();
