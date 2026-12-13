@@ -34,7 +34,16 @@ Der Katalog enthält fest formulierte Antworten und prüft Begriffe und ausgewä
 
 ## Prüfungsmodus
 
-Ein Moduswechsel beginnt einen neuen Versuch und löscht Frage, Entwurf, Antwort, Quellen und Kartenauswahl. Im Prüfungsmodus zeigt Toni nur neutrale Ermutigung. Eine vollständige Abgabe liefert eine Gesamtwertung. Einzelfarben, Hinweise, Fehlerlisten, Markierungen falscher Felder und die Musterlösung bleiben gesperrt. Die Prüfung läuft lokal im Browser. Sie bietet keinen Manipulationsschutz gegen Einsicht in den ausgelieferten Quellcode.
+Ein Moduswechsel beginnt einen neuen Versuch und löscht Frage, Entwurf, Antwort, Quellen und Kartenauswahl. Toni erhält im Prüfungsmodus keine Zuordnungen. Auch nach dem Prüfen oder Anzeigen der Musterlösung bleiben Fachfragen, Fortschrittsmeldungen, Kartenhinweise und Quellen bei Toni gesperrt.
+
+Das Spiel wertet den Versuch unabhängig von Toni aus.
+
+- Solange ein Feld leer ist, meldet „Prüfen“ nur die Zahl der offenen Felder. „Lösung anzeigen“ bleibt gesperrt.
+- Sind alle 15 Felder belegt, markiert „Prüfen“ die richtigen und falschen Zuordnungen. Bei Fehlern lassen sich die Begründungen mit Quellen aufklappen. Beim Bearbeiten verschwinden die Markierungen wieder.
+- Nach einem vollständig richtigen Versuch zeigt das Spiel die Abschlussauswertung. Die Info- und Fragezeichen-Schaltflächen öffnen dann die Erklärungen.
+- Sobald alle Felder belegt sind, lässt sich die Musterlösung auch ohne vorheriges Prüfen einblenden. Sie ersetzt die Zuordnungen und gibt die Erklärungen frei. Das Spiel zählt sie nicht als selbstständigen Erfolg.
+
+Die Prüfung läuft lokal im Browser. Sie bietet keinen Manipulationsschutz gegen Einsicht in den ausgelieferten Quellcode.
 
 ## Nachprüfen
 

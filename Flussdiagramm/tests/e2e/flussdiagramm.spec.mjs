@@ -91,14 +91,14 @@ test("Prüfungsmodus wertet vollständige richtige Lösung erst nach Prüfen aus
   await fillCorrectSolution(page);
 
   await expect(page.locator("#progress")).toHaveText("15 / 15 belegt");
-  await expect(page.locator("#solveBtn")).toBeDisabled();
+  await expect(page.locator("#solveBtn")).toBeEnabled();
   await expect.poll(() => countClasses(page)).toEqual({ correct: 0, wrong: 0 });
 
   await page.locator("#checkBtn").click();
   await expect(page.locator("#finalOverlay")).toHaveClass(/open/);
   await expect(page.locator("#finalStats")).toContainText("Trefferquote: 100%");
-  await expect.poll(() => countClasses(page)).toEqual({ correct: 0, wrong: 0 });
-  await expect.poll(() => visibleLearningButtons(page)).toBe(0);
+  await expect.poll(() => countClasses(page)).toEqual({ correct: 15, wrong: 0 });
+  await expect.poll(() => visibleLearningButtons(page)).toBe(15);
 
   await page.keyboard.press("Escape");
   await expect(page.locator("#finalOverlay")).not.toHaveClass(/open/);
@@ -109,7 +109,7 @@ test("Prüfungsmodus wertet vollständige richtige Lösung erst nach Prüfen aus
   await expectCleanRuntime(runtime);
 });
 
-test("Prüfungsmodus bewertet vollständige falsche Lösung ohne Erfolgs-Overlay", async ({ page }, testInfo) => {
+test("Prüfungsmodus markiert vollständige falsche Lösung ohne Erfolgs-Overlay", async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== "desktop-chromium", "Gameplay-Smokes laufen im Desktop-Projekt; Mobile Layout hat einen eigenen Test.");
   const runtime = await gotoFresh(page, "exam-failure");
 
@@ -127,10 +127,7 @@ test("Prüfungsmodus bewertet vollständige falsche Lösung ohne Erfolgs-Overlay
   await expect(page.locator("#finalOverlay")).not.toHaveClass(/open/);
   await expect(page.locator("#status")).toContainText("13 von 15 korrekt");
   await expect(page.locator("#feedback")).toContainText("13 richtige und 2 falsche");
-  await expect.poll(() => countClasses(page)).toEqual({ correct: 0, wrong: 0 });
-  await page.evaluate(() => window.solveAll());
-  await expect(page.locator("#solveBtn")).toBeDisabled();
-  await expect(page.locator(".slot.correct, .slot.wrong, .slot.try-again-shake")).toHaveCount(0);
+  await expect.poll(() => countClasses(page)).toEqual({ correct: 13, wrong: 2 });
   await expect(page.locator("#tryAgainLayer")).toHaveClass(/active/);
 
   await expectCleanRuntime(runtime);
@@ -140,7 +137,7 @@ test("Lösung anzeigen ersetzt vollständig mit Musterlösung und öffnet kein E
   test.skip(testInfo.project.name !== "desktop-chromium", "Gameplay-Smokes laufen im Desktop-Projekt; Mobile Layout hat einen eigenen Test.");
   const runtime = await gotoFresh(page, "solve-all");
 
-  await page.locator('[data-mode="learn"]').click();
+  await page.locator('[data-mode="exam"]').click();
   await placeCard(page, "c2", "s1");
   await placeCard(page, "c1", "s2");
   for (let index = 3; index <= 15; index += 1) {

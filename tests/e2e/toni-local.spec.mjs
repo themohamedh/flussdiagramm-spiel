@@ -1,12 +1,17 @@
 import { test, expect } from "@playwright/test";
 
+function trackUnexpectedRequests(page) {
+  const requests = [];
+  page.on("request", request => {
+    if (request.method() !== "GET" || ["xhr", "fetch"].includes(request.resourceType()) ||
+        !request.url().startsWith("http://127.0.0.1:4173/")) requests.push(request.url());
+  });
+  return requests;
+}
+
 for (const path of ["/", "/Flussdiagramm/"]) {
   test("Lokale Fragen, Auswahl und Prüfungsgrenze " + path, async ({ page, isMobile }) => {
-    const requests = [];
-    page.on("request", request => {
-      if (request.method() !== "GET" || ["xhr", "fetch"].includes(request.resourceType()) ||
-          !request.url().startsWith("http://127.0.0.1:4173/")) requests.push(request.url());
-    });
+    const requests = trackUnexpectedRequests(page);
     await page.goto(path);
     const open = page.locator("#toniOpenBtn:visible, .t-open-chat:visible");
     if (isMobile) await open.tap();
@@ -65,6 +70,76 @@ for (const path of ["/", "/Flussdiagramm/"]) {
     await page.locator("#modeLearnBtn").click();
     await expect(answer).not.toContainText(/Entwurf|Nachwirkung/);
     expect(requests).toEqual([]);
+  });
+
+  test("Spielauswertung und Musterlösung lassen Toni in der Prüfung gesperrt " + path, async ({ page }) => {
+    const requests = trackUnexpectedRequests(page);
+    await page.goto(path);
+    await page.locator("#modeExamBtn").click();
+    await page.locator("#toniOpenBtn:visible, .t-open-chat:visible").click();
+    const dock = page.locator("#toniDock");
+    const checkToni = async () => {
+      // Exercise the guards even if the hidden controls are triggered directly.
+      expect(await dock.evaluate(el => {
+        el.querySelector(".tarif-toni__input").value = "Was ist ein Warnstreik?";
+        el.querySelector("form").requestSubmit();
+        el.querySelectorAll(".t-actions button").forEach(button => button.click());
+        return window.getToniRound();
+      })).toBeNull();
+      await expect(dock.locator(".t-actions, form").filter({ visible: true })).toHaveCount(0);
+      await expect(dock.locator("option, a, .t-choices button")).toHaveCount(0);
+      await expect(dock.locator(".t-question")).toBeEmpty();
+      await expect(dock.locator(".tarif-toni__answer")).toContainText("Im Prüfungsmodus");
+      await expect(dock.locator(".tarif-toni__bubble")).toContainText("bleibe ich neutral");
+      expect(requests).toEqual([]);
+    };
+    const fill = (first, last, swap) => page.evaluate(({ first, last, swap }) => {
+      for (let i = first; i <= last; i++) {
+        const card = swap && i <= 2 ? 3 - i : i;
+        document.querySelector('[data-card-id="c' + card + '"]').click();
+        document.querySelector('[data-key="s' + i + '"]').click();
+      }
+    }, { first, last, swap });
+    const explanations = ".slot-learning-btn:not([hidden]), [data-info-key]:not([hidden])";
+    const prematureFeedback = page.locator(
+      ".slot.correct, .slot.wrong, .slot.try-again-shake, .connector.correct, #feedback details, " + explanations
+    );
+    await fill(1, 14, true);
+    await page.locator("#checkBtn").click();
+    await expect(page.locator("#solveBtn")).toBeDisabled();
+    await expect(prematureFeedback).toHaveCount(0);
+    await checkToni();
+
+    await fill(15, 15, false);
+    await expect(page.locator("#solveBtn")).toBeEnabled();
+    await expect(prematureFeedback).toHaveCount(0);
+    await checkToni();
+    await page.locator("#checkBtn").click();
+    await expect(page.locator(".slot.wrong")).toHaveCount(2);
+    await expect(page.locator(".slot.correct")).toHaveCount(13);
+    await expect(page.locator("#feedback details li")).toHaveCount(2);
+    await expect(page.locator(explanations)).toHaveCount(0);
+    await checkToni();
+
+    await page.locator("#solveBtn").click();
+    await expect(page.locator(".slot.correct")).toHaveCount(15);
+    await expect(page.locator(".connector.correct").first()).toBeAttached();
+    await expect(page.locator("#finalOverlay")).toBeHidden();
+    for (const selector of ['[data-slot-key="s1"]', '[data-info-key="streik"]']) {
+      await page.locator(selector).click();
+      await expect(page.locator("#infoPopup")).toBeVisible();
+      await page.locator("#closeInfoBtn").click();
+    }
+    await checkToni();
+
+    await page.locator("#resetBtn").click();
+    await fill(1, 15, false);
+    await page.locator("#checkBtn").click();
+    await expect(page.locator("#learningSummary")).toContainText("alle Zuordnungen korrekt");
+    await expect(page.locator("#mistakeAnalysis")).toContainText("Keine fehlerhaften Stationen");
+    await page.keyboard.press("Escape");
+    await expect(page.locator(".slot-learning-btn:not([hidden])")).toHaveCount(15);
+    await checkToni();
   });
 
   test("Alle 15 Karten jeweils passend und unpassend " + path, async ({ page }) => {

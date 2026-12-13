@@ -357,7 +357,6 @@ test("solution reveal remains gated and statically updates the solved board", ()
   const solveAllBody = extractFunctionBody(html, "solveAll");
   const updateSolveButtonStateBody = extractFunctionBody(html, "updateSolveButtonState");
 
-  assert.match(solveAllBody, /if \(currentMode !== "learn"\) return;/);
   assert.match(solveAllBody, /if\s*\(\s*!allSlotsFilled\(\)\s*\)\s*return;/, "solveAll must require filled slots");
   assert.match(solveAllBody, /solutionWasShown\s*=\s*true;/, "solveAll must mark the solution as shown");
   assert.match(solveAllBody, /placed\s*=\s*{\s*};/, "solveAll must rebuild placed cards from the solution");
@@ -381,8 +380,8 @@ test("exam evaluation reveals and clears correctness at the right times", () => 
 
   assert.match(
     checkAllBody,
-    /const revealCorrectness\s*=\s*currentMode\s*===\s*"learn";/,
-    "Only learning mode may reveal individual placements",
+    /const revealCorrectness\s*=\s*currentMode\s*===\s*"learn"\s*\|\|\s*\(\s*currentMode\s*===\s*"exam"\s*&&\s*empty\s*===\s*0\s*\);/,
+    "Exam mode must reveal correctness only after every field is filled",
   );
   assert.match(
     checkAllBody,

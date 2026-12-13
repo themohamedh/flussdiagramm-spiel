@@ -23,7 +23,7 @@ Interaktives webbasiertes Lernspiel mit Flussdiagramm und Einsetz-Puzzle zum The
 
 Im Lernmodus die Figur oder „Toni fragen“ öffnen. „Warum passt das (nicht)?“ erklärt die letzte Zuordnung. Über das Auswahlfeld lassen sich frühere Karten prüfen. Fragen wie „Was bedeutet Nachwirkung?“ oder „Wer darf einen Tarifvertrag abschließen?“ führen zu kurzen, redaktionell hinterlegten Antworten. Bei unklaren Fragen bietet Toni eine Auswahl an.
 
-Die Web-App und der Simulator verwenden den [lokalen Themenkatalog](toni-wissen.js). Es gibt keine Serverfunktion für Fragen und keine Schlüssel einzurichten. Die Links öffnen die Quellen erst beim Anklicken. Im Prüfungsmodus bleibt die Fachhilfe gesperrt. Eine vollständige Abgabe zeigt die Gesamtwertung.
+Die Web-App und der Simulator verwenden den [lokalen Themenkatalog](toni-wissen.js). Es gibt keine Serverfunktion für Fragen und keine Schlüssel einzurichten. Die Links öffnen die Quellen erst beim Anklicken. Im Prüfungsmodus bleibt Toni auch nach der Abgabe neutral. Sobald alle Felder belegt sind, kannst du mit „Prüfen“ die Zuordnungen auswerten oder mit „Lösung anzeigen“ die Musterlösung einblenden.
 
 ## Tests
 

@@ -1661,13 +1661,13 @@
     function updateLearningButtons() {
       positionLearningButtons();
       infoButtons.forEach((button) => {
-        button.hidden = currentMode === "exam";
+        button.hidden = currentMode === "exam" && !didComplete && !solutionWasShown;
       });
       learningButtons.forEach((button) => {
         const key = button.dataset.slotKey;
         const canShow = Boolean(LEARNING_MATERIAL[key])
           && placed[key] === SOLUTION[key]
-          && (currentMode === "learn");
+          && (currentMode === "learn" || didComplete || solutionWasShown);
         button.hidden = !canShow;
       });
     }
@@ -1693,7 +1693,7 @@
     }
 
     function openLearningPopup(key) {
-      if (currentMode !== "learn") return;
+      if (currentMode !== "learn" && !solutionWasShown && !didComplete) return;
       const entry = LEARNING_MATERIAL[key];
       if (!entry) return;
       infoTextEl.replaceChildren();
@@ -1856,7 +1856,7 @@
       tryAgainLayerEl.appendChild(message);
 
       slots
-        .filter((slot) => currentMode === "learn" && placed[slot.dataset.key] !== SOLUTION[slot.dataset.key])
+        .filter((slot) => placed[slot.dataset.key] !== SOLUTION[slot.dataset.key])
         .forEach((slot) => slot.classList.add("try-again-shake"));
 
       if (!reducedMotion.matches) {
@@ -2009,7 +2009,7 @@
 
         const hasPlaced = relatedKeys.some((key) => placed[key]);
         const isCorrect = relatedKeys.some((key) => placed[key] && placed[key] === SOLUTION[key]);
-        const showCorrectness = currentMode === "learn";
+        const showCorrectness = currentMode === "learn" || didComplete || solutionWasShown;
         const isRevealed = showCorrectness ? isCorrect : hasPlaced;
 
         connector.classList.toggle("revealed", isRevealed);
@@ -2055,7 +2055,6 @@
     }
 
     function appendPlacementExplanations(keys, collapsible = false) {
-      if (currentMode !== "learn") return;
       const items = keys.map((key) => buildPlacementExplanation(key, placed[key])).filter(Boolean);
       if (!items.length) return;
       const list = document.createElement("ul");
@@ -2106,7 +2105,7 @@
     }
 
     function openInfoPopup(infoKey) {
-      if (currentMode !== "learn") return;
+      if (currentMode !== "learn" && !solutionWasShown && !didComplete) return;
       const text = WHY_IMPORTANT_TEXT[infoKey];
       if (!text) return;
       infoTextEl.replaceChildren();
@@ -2199,10 +2198,8 @@
       updateFinalStats();
       const ratingText = currentMode === "learn" ? getRating() : "Prüfungsmodus abgeschlossen";
       finalStatsEl.innerHTML = `Bewertung: <strong>${ratingText}</strong> · Trefferquote: <strong>${Math.round((rightDecisions / Math.max(1, rightDecisions + wrongDecisions)) * 100)}%</strong> · Versuche: <strong>${attempts}</strong>`;
-      if (currentMode === "learn") {
-        learningSummaryEl.textContent = buildLearningSummary();
-        renderMistakeAnalysis();
-      }
+      learningSummaryEl.textContent = buildLearningSummary();
+      renderMistakeAnalysis();
       finalOverlayEl.classList.add("open");
       finalOverlayEl.setAttribute("aria-hidden", "false");
       triggerSuccessCelebration();
@@ -2389,15 +2386,12 @@
     }
 
     function updateSolveButtonState() {
-      const isComplete = currentMode === "learn" && allSlotsFilled();
+      const isComplete = allSlotsFilled();
       solveBtnEl.disabled = !isComplete;
       solveBtnEl.setAttribute("aria-disabled", String(!isComplete));
       solveBtnEl.title = isComplete ? "Lösung anzeigen" : SOLVE_LOCK_HINT;
       solveHintEl.hidden = isComplete;
-      if (!isComplete) {
-        solveHintEl.textContent = currentMode === "exam" ? "Die Musterlösung gibt es nur im Lernmodus." : SOLVE_LOCK_HINT;
-        solveBtnEl.title = solveHintEl.textContent;
-      }
+      if (!isComplete) solveHintEl.textContent = SOLVE_LOCK_HINT;
     }
 
     function checkAll() {
@@ -2426,7 +2420,7 @@
         }
       });
 
-      const revealCorrectness = currentMode === "learn";
+      const revealCorrectness = currentMode === "learn" || (currentMode === "exam" && empty === 0);
       if (revealCorrectness) {
         slots.forEach((slot) => {
           const key = slot.dataset.key;
@@ -2531,7 +2525,6 @@
     }
 
     function solveAll() {
-      if (currentMode !== "learn") return;
       if (!allSlotsFilled()) return;
       solutionWasShown = true;
       placed = {};
