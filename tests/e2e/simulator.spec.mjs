@@ -75,6 +75,7 @@ test("Alle Entscheidungspfade enden, sind reproduzierbar und halten die Spielreg
       ])
         assert.ok(seen.has(name), name);
     }
+  assert.equal(paths, 1284);
   console.log(paths + " vollständige Simulatorpfade");
   for (const bad of [
     "<script>",
@@ -127,6 +128,8 @@ test("Glas-Einstieg, Drehung und reduzierte Bewegung", async ({ page }) => {
     await link.evaluate((el) => el.scrollWidth <= el.clientWidth + 1),
   ).toBe(true);
   await link.press("Enter");
+  await page.locator("aside img").evaluate(img => img.decode());
+  await expect(page.locator('#toniDock, script[src*="tarif-toni.js"]')).toHaveCount(0);
   for (const view of ["intro", "game", "result"]) {
     if (view === "game")
       await page.locator("[data-role]").first().press("Enter");

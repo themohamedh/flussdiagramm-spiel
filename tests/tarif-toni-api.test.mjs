@@ -224,3 +224,14 @@ test("provider failures return a source-bound local reply without exposing diagn
   assert.equal(Object.hasOwn(response.body, "providerStatus"), false);
   assert.doesNotMatch(JSON.stringify(response.body), /test-key-not-secret/);
 });
+
+test("missing or unknown modes never forward a prompt or return a learning source", async () => {
+  let forwarded = false;
+  global.fetch = async () => { forwarded = true; throw new Error("Unexpected provider call"); };
+  for (const mode of [undefined, null, "EXAM", "learn ", ["learn"]]) {
+    const response = await callApi({ message: "Was ist ein Streik?", mode });
+    assert.equal(response.body.kind, "exam");
+    assert.equal(response.body.source, null);
+    assert.equal(forwarded, false);
+  }
+});

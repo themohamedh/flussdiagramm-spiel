@@ -83,7 +83,7 @@ const icons = [
   '<rect x="4" y="13" width="40" height="28" rx="5"/><path d="M16 13V7h16v6M4 23q20 9 40 0M24 24v7"/>',
 ];
 function toni(message, tip) {
-  return `<aside class="${state?.stage === "deal" ? "celebrate" : state?.stage === "failed" ? "reflect" : ""}"><img src="./simulator/toni.svg" alt="" width="68" height="81">
+  return `<aside class="${state?.stage === "deal" ? "celebrate" : state?.stage === "failed" ? "reflect" : ""}"><img src="./simulator/toni.svg" alt="" width="88" height="88">
     <div><b>Tarif Toni</b><p>${message}</p>
     ${
       tip

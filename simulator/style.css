@@ -218,6 +218,10 @@ summary {
   color: var(--sea);
 }
 aside img {
+  flex: none;
+  background: radial-gradient(ellipse, #254770 10%, #102546 65%, #387497);
+  border-radius: 32%;
+  box-shadow: inset 0 1px 2px #99e9ff, 0 4px 12px #17396a29;
   animation: hello 0.55s ease-out;
 }
 aside div {
@@ -395,7 +399,7 @@ ol li {
     margin-bottom: 16px;
   }
   aside img {
-    width: 42px;
+    width: clamp(48px, 15vw, 68px);
     height: auto;
   }
   aside {

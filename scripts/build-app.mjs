@@ -15,6 +15,7 @@ const appFiles = [
   "unterrichtsmaterial.js",
   "tarif-toni.css",
   "tarif-toni.js",
+  "tarif-toni-robot.js",
   "manifest.webmanifest",
   "app-icon.svg",
   "streik-arbeitsrecht.jpg",
