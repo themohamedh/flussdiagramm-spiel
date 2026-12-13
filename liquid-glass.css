@@ -1250,42 +1250,6 @@ button:not(.slot):not(.card):disabled {
   border-color: var(--premium-stroke);
 }
 
-.tarif-toni {
-  filter: drop-shadow(0 18px 24px rgba(0, 0, 0, 0.34));
-}
-
-.tarif-toni__bubble,
-.tarif-toni__ask {
-  color: var(--premium-text);
-  background: #eefbf7;
-  border-color: #629e90;
-  box-shadow: var(--premium-shadow-soft);
-}
-
-.tarif-toni__bubble::after {
-  background: #eefbf7;
-  border-color: rgba(34, 211, 238, 0.42);
-}
-
-.tarif-toni__label,
-.tarif-toni__source {
-  color: #135f52;
-}
-
-.tarif-toni__input {
-  color: var(--premium-text);
-  background: white;
-  border-color: var(--premium-stroke);
-}
-
-.tarif-toni__send,
-.tarif-toni__tool,
-.tarif-toni__restore {
-  color: #06120c;
-  background: linear-gradient(135deg, var(--premium-emerald), #a7f3bd);
-  border-color: rgba(190, 242, 100, 0.42);
-}
-
 @media (max-width: 1100px) {
   .hero-panel,
   .top-grid {
@@ -1480,27 +1444,6 @@ button:not(.slot):not(.card):disabled {
   color: #04110a !important;
 }
 
-.tarif-toni:not(.is-asking) {
-  --toni-scale: 1;
-  left: auto;
-  top: auto;
-  right: 14px;
-  bottom: 14px;
-  width: 72px;
-  height: 88px;
-  transform: none;
-  opacity: 0.9;
-  filter: drop-shadow(0 14px 20px rgba(0, 0, 0, 0.34));
-}
-
-.tarif-toni:not(.is-asking) .tarif-toni__character {
-  inset: 0;
-}
-
-.tarif-toni:not(.is-asking) .tarif-toni__bubble {
-  display: none;
-}
-
 @media (max-width: 720px) {
   .hero-panel {
     min-height: auto;
@@ -1553,9 +1496,6 @@ button:not(.slot):not(.card):disabled {
     font-size: 1.55rem;
   }
 
-  .tarif-toni:not(.is-asking) {
-    display: none;
-  }
 }
 
 @media (max-width: 420px) {
@@ -1742,8 +1682,6 @@ button:not(.slot):not(.card):disabled {
 }
 .board-wrap .hero-pill { color: #124a60; background: white; border-color: #7496a4; }
 .flow.focus-active .connector { opacity: .8; }
-.tarif-toni__notice { color: #644719; background: #fff2c9; }
-.tarif-toni__input::placeholder { color: #506874; }
 
 /* Device layouts retain the same DOM and game state when the window changes. */
 .app, .panel, .board-viewport { min-width: 0; }
@@ -2020,4 +1958,11 @@ button[data-liquid-control] {
     background-image: none;
     color: #103c47;
   }
+}
+
+/* The opaque illustration and nearly opaque toolbar sit beside the moving
+   mascot. Sample glass on their actual lenses only, not the entire rows. */
+.app .hero-panel, .app .gamebar {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
 }

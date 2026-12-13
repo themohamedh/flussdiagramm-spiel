@@ -39,8 +39,9 @@ const linkTargets = links.map(source => {
   return { source, target }
 })
 
+let slowGlass = false
 function render() {
-  const enabled = !preference.matches
+  const enabled = !preference.matches && !slowGlass
   root.render(enabled ? <>
     {buttons.filter(button => !button.disabled).map(button => <NativeButtonGlass key={button.id} button={button} />)}
     {linkTargets.filter(({ source }) => source !== document.activeElement).map(({ source, target }) =>
@@ -53,3 +54,33 @@ for (const button of buttons) states.observe(button, { attributes: true, attribu
 for (const source of links) source.addEventListener('blur', render)
 preference.addEventListener('change', render)
 render()
+
+// Software WebGL can stall the whole page while the chat opens. Take one short
+// sample per opening and release the optional lenses after four stalls over 67 ms.
+// The underlying controls, focus and CSS presentation are independent of React.
+const chat = document.getElementById('toniPanel')
+if (chat) {
+  let frame = 0
+  function measureOpening() {
+    cancelAnimationFrame(frame)
+    if (slowGlass || preference.matches || document.hidden || chat?.hidden) return
+    let previous = performance.now()
+    let count = 0
+    let slow = 0
+    function sample(now: number) {
+      if (document.hidden || chat?.hidden || preference.matches) return
+      if (now - previous > 1000 / 15) slow++
+      previous = now
+      if (slow >= 4 && document.querySelector('[data-glass-ready]')) {
+        slowGlass = true
+        document.documentElement.dataset.glassPerformance = 'fallback'
+        render()
+      } else if (++count < 60) {
+        frame = requestAnimationFrame(sample)
+      }
+    }
+    frame = requestAnimationFrame(sample)
+  }
+  new MutationObserver(measureOpening).observe(chat, { attributeFilter: ['hidden'] })
+  document.addEventListener('visibilitychange', () => cancelAnimationFrame(frame))
+}

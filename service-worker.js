@@ -1,8 +1,8 @@
 const CACHE_PREFIX = "flussdiagramm-spiel-";
-const CACHE_NAME = `${CACHE_PREFIX}v36`;
+const CACHE_NAME = `${CACHE_PREFIX}v37`;
 const CONTENT_VERSION = "2026-12-07-fehlererklaerungen";
-const TONI_VERSION = "2026-10-01-request-isolation";
-const DESIGN_VERSION = "2026-12-10-glasdetails";
+const TONI_VERSION = "2026-12-13-glass-toni";
+const DESIGN_VERSION = "2026-12-13-glasdetails";
 const REQUIRED_APP_SHELL = [
   "./",
   "./index.html",
@@ -13,6 +13,7 @@ const REQUIRED_APP_SHELL = [
   `./liquid-glass.css?v=${DESIGN_VERSION}`,
   `./unterrichtsmaterial.js?v=${CONTENT_VERSION}`,
   `./tarif-toni.css?v=${TONI_VERSION}`,
+  `./tarif-toni-robot.js?v=${TONI_VERSION}`,
   `./tarif-toni.js?v=${TONI_VERSION}`,
   "./manifest.webmanifest",
   "./streik-arbeitsrecht.jpg",
@@ -43,7 +44,7 @@ self.addEventListener("activate", (event) => {
     caches.keys()
       .then((keys) => Promise.all(
         keys
-          .filter((key) => key.startsWith(CACHE_PREFIX) && key !== CACHE_NAME)
+          .filter((key) => key.startsWith(CACHE_PREFIX) && key !== CACHE_NAME && !key.startsWith("flussdiagramm-spiel-sub-"))
           .map((key) => caches.delete(key))
       ))
       .then(() => self.clients.claim())
@@ -52,6 +53,8 @@ self.addEventListener("activate", (event) => {
 
 self.addEventListener("fetch", (event) => {
   if (event.request.method !== "GET" || new URL(event.request.url).origin !== self.location.origin) return;
+  // The nested standalone edition owns its own cache and navigation fallback.
+  if (event.request.url.startsWith(new URL("./Flussdiagramm/", self.location.href).href)) return;
   const isNavigation = event.request.mode === "navigate";
   const isStaticAsset = isAppShellRequest(event.request);
 
