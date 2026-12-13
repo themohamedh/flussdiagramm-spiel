@@ -77,6 +77,22 @@ export const phases = [
   "Konflikt",
   "Ergebnis",
 ];
+
+export function phaseQuestion(stage) {
+  const topic = {
+    expiry: "Friedenspflicht",
+    demand: "Tarifforderung",
+    round: "Tarifverhandlung",
+    counter: "Tarifvertrag",
+    conflict: "Warnstreik",
+    warning: "Warnstreik",
+    vote: "Urabstimmung",
+    strike: "Streik",
+    mediation: "Schlichtung",
+  }[stage];
+  return `Was bedeutet ${topic}?`;
+}
+
 export function start(sector, role) {
   if (
     !Number.isInteger(sector) ||

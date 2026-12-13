@@ -9,6 +9,7 @@ import {
   scene,
   decide,
   questions,
+  phaseQuestion,
   aligned,
   encode,
   decode,
@@ -225,17 +226,6 @@ async function ask(button) {
   button.disabled = true;
   reply.textContent = "Toni prüft die Quellen …";
   try {
-    const topic = {
-      expiry: "Friedenspflicht",
-      demand: "Tarifforderung",
-      round: "Tarifverhandlung",
-      counter: "Tarifvertrag",
-      conflict: "Warnstreik",
-      warning: "Warnstreik",
-      vote: "Urabstimmung",
-      strike: "Streik",
-      mediation: "Schlichtung",
-    }[state.stage];
     const endpoint =
       location.hostname === "themohamedh.github.io"
         ? "https://flussdiagramm-spiel.vercel.app/api/tarif-toni-chat"
@@ -245,7 +235,7 @@ async function ask(button) {
       headers: { "Content-Type": "application/json" },
       signal: controller.signal,
       body: JSON.stringify({
-        message: "Was bedeutet " + topic + " in einer Tarifrunde?",
+        message: phaseQuestion(state.stage),
         mode: "learn",
       }),
     });

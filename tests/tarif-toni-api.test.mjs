@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import handler from "../api/tarif-toni-chat.js";
+import { phaseQuestion } from "../simulator/model.js";
 
 const originalEnvironment = {
   ALLOWED_ORIGINS: process.env.ALLOWED_ORIGINS,
@@ -95,6 +96,41 @@ test("learning mode uses only the free router and vetted source context", async 
   assert.match(requestBody.messages[1].content, /Verbindliche Quelle/);
   assert.match(requestBody.messages[1].content, /Warnstreiks sind zeitlich begrenzte Arbeitsniederlegungen/);
   assert.equal(requestBody.messages[2].content, "Was ist ein Warnstreik?");
+});
+
+test("simulator questions select the phase-specific facts and fallback", async (t) => {
+  // Friedenspflicht and Tarifautonomie share a URL, so check the actual content too.
+  const tariff = ["grundlagen-der-lohnpolitik", /Gewerkschaften und Arbeitgeber/];
+  const warning = ["faq-was-ist-ein-streik", /Warnstreik/];
+  const expected = {
+    expiry: ["grundlagen-der-lohnpolitik", /Friedenspflicht/],
+    demand: tariff,
+    round: tariff,
+    counter: tariff,
+    conflict: warning,
+    warning,
+    vote: ["urabstimmung", /Urabstimmung/],
+    strike: ["arbeitskampf", /Streik und Aussperrung/],
+    mediation: ["tarifpolitik-tarifautonomie", /Schlichtung/]
+  };
+
+  for (const [stage, [slug, topic]] of Object.entries(expected)) {
+    await t.test(stage, async () => {
+      let context;
+      global.fetch = async (_url, options) => {
+        context = JSON.parse(options.body).messages[1].content;
+        // Empty provider output exercises the API's real local fallback.
+        return { ok: true, json: async () => ({ choices: [] }) };
+      };
+      const message = phaseQuestion(stage);
+      const { statusCode, body } = await callApi({ message, mode: "learn" });
+      assert.equal(statusCode, 200);
+      assert.equal(body.kind, "local");
+      assert.ok(body.source.url.endsWith(`/${slug}/`), message);
+      assert.match(context, topic, message);
+      assert.match(body.reply, topic, message);
+    });
+  }
 });
 
 test("a strict ZDR 404 falls back locally without a non-ZDR retry", async () => {

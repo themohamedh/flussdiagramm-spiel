@@ -178,7 +178,7 @@ test("Lokale Hilfe bleibt bei KI-Ausfall, KI nur auf Klick", async ({
   await page.locator("[data-action=ai]").click();
   await expect(page.locator("#reply")).toContainText("Testantwort");
   expect(sent[1]).toEqual({
-    message: "Was bedeutet Friedenspflicht in einer Tarifrunde?",
+    message: "Was bedeutet Friedenspflicht?",
     mode: "learn",
   });
 });
