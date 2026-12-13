@@ -20,7 +20,7 @@ const mimeTypes = new Map([
 
 function requestPath(requestUrl = "/") {
   const url = new URL(requestUrl, `http://${host}:${port}`);
-  const pathname = decodeURIComponent(url.pathname === "/" ? "/index.html" : url.pathname);
+  const pathname = decodeURIComponent(url.pathname.endsWith("/") ? url.pathname + "index.html" : url.pathname);
   const target = path.resolve(root, `.${pathname.replace(/\\/g, "/")}`);
   const relative = path.relative(root, target);
 

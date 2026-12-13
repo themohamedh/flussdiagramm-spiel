@@ -400,12 +400,11 @@ test("exam evaluation reveals and clears correctness at the right times", () => 
   );
 });
 
-test("Tarif Toni accounts for the speech bubble before showing messages", () => {
-  const showMessageBody = extractFunctionBody(toniSource, "showMessage");
-
-  assert.match(toniSource, /function getBubbleRectForCandidate\(/, "Toni needs a speech-bubble footprint");
-  assert.match(toniSource, /function getCandidateRects\(/, "Toni candidate scoring must support multiple occupied rects");
-  assert.match(showMessageBody, /findFreePosition\(\{\s*includeBubble:\s*true\s*\}\)/, "Toni must position for the bubble before speaking");
-  assert.match(showMessageBody, /getCollisionCount\(nextPosition,\s*\{\s*includeBubble:\s*true\s*\}\)/, "Toni must detect speech-bubble collisions");
-  assert.match(showMessageBody, /if\s*\(\s*bubbleWouldCollide\s*\)\s*return;/, "Toni must skip obstructive speech bubbles");
+test("Toni reserves space outside the board and uses matching offline artwork", () => {
+  const version = serviceWorkerStringConst(serviceWorkerSource, "TONI_VERSION");
+  assert.equal(assetVersion(html, "tarif-toni-robot.js"), version);
+  assert.ok(serviceWorkerSource.includes("./tarif-toni-robot.js?v=${TONI_VERSION}"));
+  assert.match(html, /<div id="toniDock" data-local-only><\/div>/);
+  assert.doesNotMatch(html, /legacy-tarif-toni|toniChatForm/);
+  assert.doesNotMatch(readUtf8("tarif-toni.css"), /position:\s*fixed/);
 });

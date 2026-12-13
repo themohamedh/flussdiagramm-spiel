@@ -1,0 +1,7 @@
+{
+  "git": {
+    "deploymentEnabled": {
+      "codex/tarif-toni-glass-2": false
+    }
+  }
+}

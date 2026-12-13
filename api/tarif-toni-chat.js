@@ -201,9 +201,9 @@ export default async function handler(request, response) {
   if (request.method !== "POST") return sendJson(response, 405, { error: "Nur POST ist erlaubt." });
   if (isRateLimited(request)) return sendJson(response, 429, { error: "Zu viele Fragen. Warte bitte kurz." });
 
-  const body = parseBody(request);
+  const body = parseBody(request) ?? {};
   const message = typeof body.message === "string" ? body.message.trim() : "";
-  const mode = body.mode === "exam" ? "exam" : "learn";
+  const mode = body.mode === "learn" ? "learn" : "exam";
   if (!message || message.length > MAX_MESSAGE_LENGTH) {
     return sendJson(response, 400, { error: `Die Frage muss zwischen 1 und ${MAX_MESSAGE_LENGTH} Zeichen lang sein.` });
   }
