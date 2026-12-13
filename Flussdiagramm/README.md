@@ -45,7 +45,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts\check-static.ps1
 
 Die Prüfungen validieren unter anderem Karten, Slots, Lösungszuordnung, Lernmaterial, Lösungssperre, Prüfungsmodus-Markierungen, Toni-Positionierung, lokale Asset-Referenzen, Manifest-Icons und Service-Worker-Cacheeinträge. Die E2E-Smokes decken Startzustand, Lernmodus, richtige und falsche Prüfungsabgabe, Lösung anzeigen und mobile Layout-Stabilität ab.
 
-Tarif Toni 2.0 steht zwischen Spielsteuerung und Spielfeld. Die Farben und Einstellungen bleiben lokal gespeichert, der Chatverlauf bleibt nur im Arbeitsspeicher. Diese eigenständige Ausgabe beantwortet Fragen ausschließlich mit lokalem Unterrichtsmaterial.
+Tarif Toni 2.0 steht zwischen Spielsteuerung und Spielfeld. Die Farben und Einstellungen bleiben lokal gespeichert, der Chatverlauf bleibt nur im Arbeitsspeicher. Der lokale Katalog in `toni-wissen.js` beantwortet Fachfragen. „Warum passt das (nicht)?“ erklärt gesetzte Karten. Externe Quellenlinks brauchen Internet. Im Prüfungsmodus ist die Fachhilfe gesperrt.
 
 ## iOS-App
 

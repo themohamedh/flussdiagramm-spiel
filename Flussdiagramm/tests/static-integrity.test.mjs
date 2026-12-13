@@ -357,6 +357,7 @@ test("solution reveal remains gated and statically updates the solved board", ()
   const solveAllBody = extractFunctionBody(html, "solveAll");
   const updateSolveButtonStateBody = extractFunctionBody(html, "updateSolveButtonState");
 
+  assert.match(solveAllBody, /if \(currentMode !== "learn"\) return;/);
   assert.match(solveAllBody, /if\s*\(\s*!allSlotsFilled\(\)\s*\)\s*return;/, "solveAll must require filled slots");
   assert.match(solveAllBody, /solutionWasShown\s*=\s*true;/, "solveAll must mark the solution as shown");
   assert.match(solveAllBody, /placed\s*=\s*{\s*};/, "solveAll must rebuild placed cards from the solution");
@@ -380,8 +381,8 @@ test("exam evaluation reveals and clears correctness at the right times", () => 
 
   assert.match(
     checkAllBody,
-    /const revealCorrectness\s*=\s*currentMode\s*===\s*"learn"\s*\|\|\s*\(\s*currentMode\s*===\s*"exam"\s*&&\s*empty\s*===\s*0\s*\);/,
-    "Exam mode must reveal correctness only after every field is filled",
+    /const revealCorrectness\s*=\s*currentMode\s*===\s*"learn";/,
+    "Only learning mode may reveal individual placements",
   );
   assert.match(
     checkAllBody,
@@ -407,4 +408,11 @@ test("Toni reserves space outside the board and uses matching offline artwork", 
   assert.match(html, /<div id="toniDock" data-local-only><\/div>/);
   assert.doesNotMatch(html, /legacy-tarif-toni|toniChatForm/);
   assert.doesNotMatch(readUtf8("tarif-toni.css"), /position:\s*fixed/);
+});
+
+test("Toni and its offline catalogue have no provider or request path", () => {
+  const knowledge = readUtf8("toni-wissen.js");
+  assert.doesNotMatch(toniSource + knowledge + html, /TARIF_TONI_API|OpenRouter|tarif-toni-chat|fetch\s*\(|XMLHttpRequest|sendBeacon/i);
+  assert.equal(assetVersion(html, "toni-wissen.js"), serviceWorkerStringConst(serviceWorkerSource, "TONI_VERSION"));
+  assert.ok(evaluateServiceWorkerAppShell(serviceWorkerSource).includes("./toni-wissen.js?v=" + assetVersion(html, "toni-wissen.js")));
 });

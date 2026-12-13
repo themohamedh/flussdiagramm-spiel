@@ -158,29 +158,28 @@ test("Glas-Einstieg, Drehung und reduzierte Bewegung", async ({ page }) => {
   }
 });
 
-test("Lokale Hilfe bleibt bei KI-Ausfall, KI nur auf Klick", async ({
-  page,
-}) => {
-  const sent = [];
-  await page.route("**/api/tarif-toni-chat", (route) => {
-    sent.push(route.request().postDataJSON());
-    return sent.length === 1
-      ? route.abort()
-      : route.fulfill({ json: { reply: "Testantwort", kind: "ai" } });
+test("Toni öffnet die lokale Hilfe über den Spieleinstieg", async ({ page }) => {
+  const requests = [];
+  page.on("request", request => {
+    if (["fetch", "xhr"].includes(request.resourceType()) || request.method() !== "GET")
+      requests.push(request.url());
   });
-  await page.goto("/simulator.html");
+  await page.goto("/");
+  await page.getByRole("link", { name: /Tarifverhandlungs-Simulator/ }).click();
   await page.locator("[data-role]").first().click();
-  await page.locator("aside summary").click();
-  expect(sent).toEqual([]);
-  await page.locator("[data-action=ai]").click();
-  await expect(page.locator("#reply")).toContainText("nicht erreichbar");
+  await page.locator("aside summary").press("Enter");
   await expect(page.locator("aside")).toContainText("Nachwirkung");
-  await page.locator("[data-action=ai]").click();
-  await expect(page.locator("#reply")).toContainText("Testantwort");
-  expect(sent[1]).toEqual({
-    message: "Was bedeutet Friedenspflicht?",
-    mode: "learn",
-  });
+  await page.locator("[data-question]").click();
+  await expect(page.locator("#reply")).toContainText("relative Friedenspflicht");
+  await expect(page.locator(".toni-links a")).toHaveAttribute("href", /1-AZR-160-14/);
+  await page.fill("#toniInput", "Wetter morgen?");
+  await page.press("#toniInput", "Enter");
+  await expect(page.locator(".toni-links a")).toHaveCount(0);
+  await page.getByRole("button", { name: "Schlichtung", exact: true }).click();
+  await expect(page.locator("#reply")).toContainText("neutrale Person");
+  await page.press("#toniInput", "Escape");
+  await expect(page.locator("aside summary")).toBeFocused();
+  expect(requests).toEqual([]);
 });
 
 test.describe("Simulator offline", () => {

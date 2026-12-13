@@ -183,10 +183,6 @@ html[data-game-mode="exam"] .more-info[open]::after { content:"Fachliche Hinweis
 [data-motion="explaining"] .t-right .t-elbow { transform:rotate(-22deg); }
 [data-motion="attention"] .t-head { transform:translateY(-4px) rotate(-5deg) scale(1.04); }
 [data-motion="attention"] .t-gaze { transform:translate(6px,-2px); }
-[data-motion="thinking"] .t-core { animation:t-pulse 1.4s ease-in-out infinite; }
-[data-motion="thinking"] .t-head { transform:rotate(9deg); }
-[data-motion="thinking"] .t-gaze { transform:translate(7px,-8px); }
-[data-motion="thinking"] .t-right .t-elbow { transform:rotate(-72deg); }
 [data-motion="error"] .tarif-toni__svg { --beam:#ffad59; }
 [data-motion="error"] .t-head { transform:rotate(-9deg) translateY(6px); }
 [data-motion="error"] .t-left { transform:rotate(26deg); }
@@ -201,8 +197,20 @@ html[data-game-mode="exam"] .more-info[open]::after { content:"Fachliche Hinweis
 @keyframes t-hover { 50% { transform:translate3d(0,-5px,0); } }
 @keyframes t-blink { 0%,47%,51%,100% { transform:scaleY(1); } 49% { transform:scaleY(.05); } }
 @keyframes t-wave { 50% { transform:rotate(-48deg); } }
-@keyframes t-pulse { 50% { opacity:.35; } }
 @keyframes t-cheer { from { transform:translateY(30px); opacity:0; } 45% { opacity:1; } to { transform:translateY(-10px); opacity:0; } }
 @media (prefers-reduced-motion:reduce) {
   #toniDock *, .t-finale * { animation:none !important; transition:none !important; }
 }
+
+/* Local explanations and references stay in the flow of the game. */
+#toniDock .tarif-toni__ask { grid-template-columns:minmax(0,1fr); }
+#toniDock .tarif-toni__answer { white-space:pre-line; }
+#toniDock .tarif-toni__source, #toniDock .t-choices { display:flex; flex-wrap:wrap; gap:4px 14px; }
+#toniDock .tarif-toni__source a { color:var(--action); padding-block:6px; }
+#toniDock .tarif-toni__source:empty, #toniDock .t-choices:empty { display:none; }
+#toniDock .t-why { border-color:var(--action); color:var(--action); }
+#toniDock .t-placement {
+  flex:1 0 100%; width:100%; min-width:0; min-height:44px; font-size:16px;
+  border:1px solid #96bce680; background:#132139; color:white; border-radius:14px; padding:8px;
+}
+html[data-game-mode="exam"] :is(.simulator-link, [data-glass-host][href$="simulator.html"]) { display:none !important; }

@@ -2,6 +2,7 @@
   "git": {
     "deploymentEnabled": {
       "feature/tarif-simulator": false,
+      "codex/tarif-toni-quellen": false,
       "codex/tarif-toni-glass-2": false
     }
   }

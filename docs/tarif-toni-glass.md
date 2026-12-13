@@ -9,16 +9,32 @@ Direkt unter der Spielsteuerung öffnet die Figur oder „Toni fragen“ den Cha
 ## Integration und Grenzen
 
 - `tarif-toni-robot.js` erzeugt eine eigenständig gezeichnete SVG-Figur. Mehrere Verlaufsschichten modellieren Glas, Visier, Kanten, Gegenlicht und Gelenke. Die Tiefenwirkung ist illustriert. Es gibt weder eine physikalische Lichtsimulation noch ein zusätzliches WebGL- oder Audio-System für Toni.
-- `tarif-toni.js` verbindet Anfragen, Status, Fokus und Darstellungsoptionen. `tarif-toni.css` bewegt die Figur mit Transformationen und Deckkraft. Sichtbarkeit, Pause und reduzierte Bewegung stoppen die Animationen. Außerhalb des sichtbaren Bereichs entfällt der Leerlauf-Timer.
-- Begrüßung und Aufmerksamkeit reagieren auf Start und Interaktion. Nach 60 Sekunden im neutralen Zustand schläft Toni. Richtige Zuordnung, Fehler und Abschluss lösen Freude, Aufmunterung oder Jubel aus. Nur eine laufende Anfrage aktiviert Denken. Hilfetexte aktivieren Erklären.
+- `tarif-toni.js` verbindet lokale Antworten, Status, Fokus und Darstellungsoptionen. `tarif-toni.css` bewegt die Figur mit Transformationen und Deckkraft. Sichtbarkeit, Pause und reduzierte Bewegung stoppen die Animationen. Außerhalb des sichtbaren Bereichs entfällt der Leerlauf-Timer.
+- Begrüßung und Aufmerksamkeit reagieren auf Start und Interaktion. Nach 60 Sekunden im neutralen Zustand schläft Toni. Richtige Zuordnung, Fehler und Abschluss lösen Freude, Aufmunterung oder Jubel aus. Hilfetexte aktivieren Erklären.
 - Die originale Liquid-Glass-Integration behält die nativen Steuerelemente. Bei geöffneter Hilfe prüft sie höchstens 60 Frames. Vier Intervalle über 66,7 ms bei aktiven Linsen schalten die optionalen Linsen für diesen Seitenaufruf ab. Ein Neuladen erlaubt einen neuen Versuch. Die Spielfunktionen bleiben über CSS verfügbar.
-- Beide HTML-Einstiege laden identische Toni-Dateien. Die Ausgabe im Unterordner `Flussdiagramm/` bleibt rein lokal. Die Hauptausgabe behält die bestehende API und den Quellen-Fallback. Der native Web-Build nimmt die Figur mit und entfernt die Service-Worker-Registrierung. Das separate SwiftUI-Projekt enthält keinen Web-Chat.
+- Beide HTML-Einstiege laden die gleichen Dateien für Toni und das Unterrichtsmaterial. `npm test` vergleicht die Kopien. Der native Web-Build enthält den Katalog und die Figur. Das separate SwiftUI-Projekt enthält keinen Web-Chat.
+
+## Fragen, Zuordnungen und Quellen
+
+[Beispiel einer Kartenfrage am Desktop](toni-zuordnung.png) · [Fachfrage auf dem Smartphone](simulator/toni-mobil.png)
+
+„Warum passt das (nicht)?“ prüft eine gesetzte Karte. Das Auswahlfeld zeigt die belegten Stationen. Bei einer ausgewählten, noch nicht gesetzten Karte fragt Toni nach dem Ziel. Änderungen am Spielfeld verwerfen die vorherige Erklärung. Eine Eingabe wie „Warum passt das in Feld 3?“ bezieht sich auf die aktuelle Belegung. Die Feldnummer folgt der Reihenfolge des Diagramms.
+
+Die Prüfung verwendet die Zuordnungstabelle des jeweiligen Spiels und die Texte aus `unterrichtsmaterial.js`. Für Verwechslungen haben die vorhandenen direkten Gegenüberstellungen Vorrang. Sonst erläutert Toni bei einem Fehler sowohl die Funktion der Station als auch die der gesetzten Karte. Die Reihenfolge und die Verzweigungen sind Unterrichtsbeispiele.
+
+Der Katalog enthält fest formulierte Antworten und prüft Begriffe und ausgewählte Frageformen. Er hat keine freie Textgenerierung. Bei fehlender oder mehrdeutiger Abdeckung bittet Toni um eine engere Auswahl. Fragen verlassen das Gerät nicht. Die Quellenlinks öffnen externe Seiten erst auf ausdrückliche Auswahl. Die Antworten dienen dem Unterricht und ersetzen keine Einzelfallberatung.
+
+### Quellenabgleich vom 13. Dezember 2026
+
+- [Art. 9 Abs. 3 GG](https://www.gesetze-im-internet.de/gg/art_9.html) zur Koalitionsfreiheit. [§ 1 TVG](https://www.gesetze-im-internet.de/tvg/__1.html) und [§ 2 TVG](https://www.gesetze-im-internet.de/tvg/__2.html) zu Vertragsinhalt, Schriftform und Parteien.
+- [§ 3 TVG](https://www.gesetze-im-internet.de/tvg/__3.html), [§ 4 TVG](https://www.gesetze-im-internet.de/tvg/__4.html) und [§ 5 TVG](https://www.gesetze-im-internet.de/tvg/__5.html) zu Bindung, Wirkung, Nachwirkung und Allgemeinverbindlichkeit. Das [BMAS](https://www.bmas.de/DE/Arbeit/Arbeitsrecht/Tarifvertraege/Tarifregister/tarifregister.html) beschreibt die Registereinträge.
+- [§ 74 Abs. 2 BetrVG](https://www.gesetze-im-internet.de/betrvg/__74.html) zur Abgrenzung des Betriebsrats von den Tarifparteien. [BAG 1 AZR 160/14, S. 19–24](https://www.bundesarbeitsgericht.de/wp-content/uploads/2021/01/1-AZR-160-14.pdf#page=19) zur Reichweite der Friedenspflicht, ihrer Erweiterung im entschiedenen Fall und der Möglichkeit weiterer Gespräche.
+- Die [IG Metall](https://www.igmetall.de/tarif/wie-laufen-tarifverhandlungen-ab) beschreibt ihre Tarifpraxis einschließlich des Quorums für den Erzwingungsstreik. Die [Aussperrung](https://www.igmetall.de/tarif/tariflexikon/aussperrung-heiss) wird im Tariflexikon erläutert. Die bpb ergänzt das Material zu [Warnstreiks](https://www.bpb.de/kurz-knapp/hintergrund-aktuell/547428/faq-was-ist-ein-streik/), [Aussperrung](https://www.bpb.de/kurz-knapp/lexika/lexikon-der-wirtschaft/18739/aussperrung/) und [Schlichtung](https://www.bpb.de/kurz-knapp/lexika/recht-a-z/323996/schlichtung/).
+- Die sechs Werte und der Rechenweg zur simulierten Zustimmung stammen aus dem [Spielmodell](../simulator/model.js). Sie sind fiktiv.
 
 ## Prüfungsmodus
 
-Der Moduswechsel beginnt einen neuen Versuch. Er bricht laufende Anfragen ab, entfernt Entwürfe, Antworten, Links und lokale Denkfragen und setzt Gesten zurück. Der Chat sendet im Prüfungsmodus keine Nachricht. Rückmeldungen über Fehler, Erfolg und richtigen Fortschritt sind für Toni dann gesperrt. Der Server akzeptiert nur den expliziten Modus `learn` für die Weiterleitung. Fehlende oder unbekannte Modi erhalten keine Fachantwort.
-
-Die reguläre Spielauswertung bleibt erhalten. Erst ein vollständig belegter Versuch lässt sich auswerten oder ausdrücklich mit der Musterlösung vergleichen. Das Spiel zeigt nach der Abgabe seine Auswertung. Toni bleibt auch dann neutral. Die Modusprüfung schützt den normalen Spielablauf. Ein statisches Spiel mit lokal verfügbaren Lösungsdaten und einer API ohne serverseitige Prüfungssitzung kann einen manipulierten Client nicht kontrollieren.
+Ein Moduswechsel beginnt einen neuen Versuch und löscht Frage, Entwurf, Antwort, Quellen und Kartenauswahl. Im Prüfungsmodus zeigt Toni nur neutrale Ermutigung. Eine vollständige Abgabe liefert eine Gesamtwertung. Einzelfarben, Hinweise, Fehlerlisten, Markierungen falscher Felder und die Musterlösung bleiben gesperrt. Die Prüfung läuft lokal im Browser. Sie bietet keinen Manipulationsschutz gegen Einsicht in den ausgelieferten Quellcode.
 
 ## Nachprüfen
 
@@ -32,13 +48,13 @@ npx playwright test -c playwright.glass.config.mjs
 npm run build:app
 ```
 
-Die eigenständige Version separat mit `cd Flussdiagramm && npm run test:e2e -- --workers=2` prüfen. Währenddessen darf kein anderer Testserver auf Port 4173 laufen. Für eine lokale Vorschau im Hauptordner `node scripts/serve-static.mjs --port=4173` starten. Die Hauptausgabe liegt unter `http://127.0.0.1:4173/`, die lokale Variante unter `/Flussdiagramm/`. Der statische Testserver liefert keine Live-KI. In der Hauptausgabe den lokalen Fallback ausprobieren oder die simulierten Netzwerkantworten der Tests verwenden.
+Die eigenständige Version separat mit `cd Flussdiagramm && npm run test:e2e -- --workers=2` prüfen. Währenddessen darf kein anderer Testserver auf Port 4173 laufen. Für eine lokale Vorschau im Hauptordner `node scripts/serve-static.mjs --port=4173` starten. Die Hauptausgabe liegt unter `http://127.0.0.1:4173/`, die lokale Variante unter `/Flussdiagramm/`.
 
-Die Tests prüfen unter anderem verspätete Antworten und Fehler, Wechsel über das Spiel und per Funktion, Ablauf der Wartezeit, echte Fortschrittsänderungen, blockierten Speicher, Farbwahl nach Reload, Tastatur, Touch, reduzierte Bewegung sowie Offline-Nutzung mit beiden Cache-Bereichen. Das bisherige statische Prüfmuster für die Position einer frei schwebenden Sprechblase wurde durch Prüfungen der reservierten Fläche, der Cache-Assets und der tatsächlichen Geometrie ersetzt.
+Die Browserprüfungen protokollieren Netzwerkzugriffe während der lokalen Hilfe, prüfen die 15 Karten jeweils an passenden und unpassenden Stationen, die Moduswechsel, Tastatur, Touch und die Offline-Migration. Der Hauptcache wechselt von v38 auf v39, der eigenständige Cache von v20 auf v21. Spielstände behalten ihr bisheriges Format.
 
-## Bildzeiten
+## Frühere Messungen der Glass Edition
 
-Bei laufendem lokalem Server erfasst `node scripts/measure-toni.mjs` die Abstände zwischen `requestAnimationFrame`-Callbacks im geöffneten Chat. `TONI_WEBGL=1 node scripts/measure-toni.mjs` startet Chromium mit SwiftShader. Pro Zustand und Fenstergröße wird nach der Aufwärmphase vier Sekunden lang gemessen. Eine zurückgehaltene Testantwort hält den Denkzustand aktiv. Median und 95. Perzentil sind in Millisekunden angegeben. Die FPS ergeben sich aus Intervallzahl und verstrichener Zeit.
+Die folgende Tabelle dokumentiert den früheren Stand mit einer laufenden Anfrage. Für neue Messungen erfasst `node scripts/measure-toni.mjs` bei laufendem Testserver den Leerlauf und das Erklären einer lokalen Antwort. Die historischen Werte sind keine Messung der lokalen Fragenoberfläche.
 
 Testumgebung für diese Änderung war Chromium 160.0.8195.19 headless unter Linux auf einem virtuellen AMD-EPYC-Host mit einem CPU-Kontingent von zwei Kernen. Die kleinen Fenster emulieren Touch. Das sind Messungen der Browser-Taktung. Sie erlauben keine Aussage über die physische Bildausgabe eines iPhone, iPad oder Desktop-Grafikchips.
 

@@ -125,13 +125,13 @@ window.TARIFF_FLOW_ERROR_FEEDBACK = {
   s1: { source: feedbackSources.igm, reason: "Dieser Startpunkt betrifft den bisherigen Tarifvertrag. Die Kündigung bereitet hier die neue Tarifrunde vor; sie beendet den Vertrag nicht sofort." },
   s2: { source: feedbackSources.igm, reason: "Dieses Feld steht für eine kurze Arbeitsniederlegung, die den Tarifforderungen Nachdruck gibt. Warnstreiks können laufende Verhandlungen nach Ende der Friedenspflicht begleiten.",
     contrasts: { c6: "Hier geht es um einen zeitlich begrenzten Warnstreik, nicht um den späteren Erzwingungsstreik im Modell. Ein Warnstreik kann Verhandlungen nach Ende der Friedenspflicht begleiten." } },
-  s3: { source: feedbackSources.strike, reason: "An dieser Station verhandeln Gewerkschaft und Arbeitgeberseite erstmals im Spiel über Forderungen und Angebote.",
+  s3: { source: feedbackSources.igm, extraSource: feedbackSources.strike, reason: "An dieser Station verhandeln Gewerkschaft und Arbeitgeberseite erstmals im Spiel über Forderungen und Angebote.",
     contrasts: { c2: "Ein Warnstreik ist kein Verhandlungstermin: Beschäftigte legen dabei kurz die Arbeit nieder. In diesem Feld sprechen die Tarifparteien über Forderungen und Angebote." } },
   s4: { source: feedbackSources.peace, reason: "Dieses Feld bündelt Bedingungen für den Streikzweig des Modells. Keine Einigung bedeutet nicht automatisch, dass die Friedenspflicht endet.",
     extraSource: feedbackSources.igm },
   s5: { source: feedbackSources.igm, reason: "Dieser Weg im Spiel führt zu einer frühen Einigung. Finden beide Seiten bereits einen Kompromiss, ist der hier gezeigte Umweg über einen längeren Streik nicht nötig." },
   s6: { source: feedbackSources.igm, reason: "Hier eskaliert der Konflikt im Modell: Die Gewerkschaft ruft zu einem Erzwingungsstreik auf. Das ist keine weitere Gesprächsrunde." },
-  s7: { source: feedbackSources.lockout, reason: "Diese optionale Station steht für eine Maßnahme der Arbeitgeberseite: Sie kann Beschäftigte unter bestimmten Voraussetzungen von der Arbeit ausschließen. Das ist nicht dasselbe wie ein Streik." },
+  s7: { source: feedbackSources.lockout, extraSource: { label: "IG Metall · Aussperrung", url: "https://www.igmetall.de/tarif/tariflexikon/aussperrung-heiss" }, reason: "Diese optionale Station steht für eine Maßnahme der Arbeitgeberseite: Sie kann Beschäftigte unter bestimmten Voraussetzungen von der Arbeit ausschließen. Das ist nicht dasselbe wie ein Streik." },
   s8: { source: feedbackSources.igm, reason: "Hier nehmen beide Seiten die Gespräche wieder auf. Im Modell ist es die zweite Runde; in der Praxis kann auch während eines Streiks weiterverhandelt werden." },
   s9: { source: feedbackSources.igm, reason: "Hier liegt ein ausgehandelter Vorschlag vor, über den entschieden werden kann. Ein Verhandlungsergebnis ist noch nicht der fertige Tarifvertrag." },
   s10: { source: feedbackSources.igm, reason: "An dieser Station stimmen im Modell die Gewerkschaftsmitglieder über den ausgehandelten Kompromiss ab. Das ist eine andere Entscheidung als die Abstimmung über den Streikbeginn." },
@@ -142,84 +142,6 @@ window.TARIFF_FLOW_ERROR_FEEDBACK = {
   s15: { source: feedbackSources.agreement, reason: "Am Ende steht der schriftliche Tarifvertrag. Eine mündliche Einigung oder ein Abstimmungsergebnis ersetzt ihn nicht." }
 };
 
-window.TARIFF_TONI_KNOWLEDGE = [
-  {
-    id: "tarifverhandlungen",
-    label: "bpb: Tarifverhandlungen und Arbeitskampf",
-    url: "https://www.bpb.de/themen/arbeit/arbeitsmarktpolitik/316978/grundlagen-der-lohnpolitik/",
-    keywords: ["tarif", "verhandlung", "lohn", "gehalt", "arbeitgeber", "gewerkschaft", "tarifautonomie", "tarifvertrag"],
-    tip: "Kleiner Tipp aus der bpb-Quelle: Achte darauf, dass hier Gewerkschaften und Arbeitgeber die Arbeits- und Einkommensbedingungen aushandeln. Der Staat soll diese Verhandlungen normalerweise nicht direkt steuern."
-  },
-  {
-    id: "friedenspflicht",
-    label: "bpb: Tarifverhandlungen und Arbeitskampf",
-    url: "https://www.bpb.de/themen/arbeit/arbeitsmarktpolitik/316978/grundlagen-der-lohnpolitik/",
-    keywords: ["friedenspflicht", "ablauf", "ende", "kündigung", "kuendigung"],
-    tip: "Kleiner Tipp aus der bpb-Quelle: Überlege, wann die Friedenspflicht endet. Erst danach kommen Arbeitskampfmaßnahmen als Druckmittel wirklich in Betracht."
-  },
-  {
-    id: "warnstreik",
-    label: "bpb: Was ist ein Streik?",
-    url: "https://www.bpb.de/kurz-knapp/hintergrund-aktuell/547428/faq-was-ist-ein-streik/",
-    keywords: ["warnstreik", "warnstreiks", "kurzstreik", "druck", "angebot"],
-    tip: "Kleiner Tipp aus der bpb-Quelle: Warnstreiks sind eher kurze Signale während oder zwischen Verhandlungen. Sie zeigen Entschlossenheit, ohne schon der große dauerhafte Streik zu sein."
-  },
-  {
-    id: "streik",
-    label: "bpb: Was ist ein Streik?",
-    url: "https://www.bpb.de/kurz-knapp/hintergrund-aktuell/547428/faq-was-ist-ein-streik/",
-    keywords: ["streik", "arbeitskampf", "arbeit niederlegen", "niederlegung", "streiken"],
-    tip: "Kleiner Tipp aus der bpb-Quelle: Ein Streik ist ein gewerkschaftlich organisierter Arbeitskampf. Frage dich also: Sind die Verhandlungen schon so festgefahren, dass dieses Druckmittel logisch wird?"
-  },
-  {
-    id: "aussperrung",
-    label: "bpb: Tarifverhandlungen und Arbeitskampf",
-    url: "https://www.bpb.de/themen/arbeit/arbeitsmarktpolitik/316978/grundlagen-der-lohnpolitik/",
-    keywords: ["aussperrung", "aussperren", "arbeitgeberseite"],
-    tip: "Kleiner Tipp aus der bpb-Quelle: Die Aussperrung ist die mögliche Reaktion der Arbeitgeberseite auf einen gewerkschaftlichen Streik. Sie gehört also nicht an den Anfang der Tarifrunde."
-  },
-  {
-    id: "schlichtung",
-    label: "bpb: Tarifverhandlungen und Arbeitskampf",
-    url: "https://www.bpb.de/themen/arbeit/arbeitsmarktpolitik/316978/grundlagen-der-lohnpolitik/",
-    keywords: ["schlichtung", "schlichter", "vermittlung", "kompromiss"],
-    tip: "Kleiner Tipp aus der bpb-Quelle: Eine Schlichtung passt besonders dann, wenn die Fronten verhärtet sind. Denke an eine neutrale Vermittlung, nicht an den ersten normalen Verhandlungsschritt."
-  },
-  {
-    id: "urabstimmung",
-    label: "bpb: Urabstimmung",
-    url: "https://www.bpb.de/kurz-knapp/lexika/politiklexikon/296518/urabstimmung/",
-    keywords: ["urabstimmung", "abstimmung", "mitglieder", "75", "mehrheit"],
-    tip: "Kleiner Tipp aus der bpb-Quelle: Bei einer Urabstimmung entscheiden die Mitglieder der Organisation. Im Tarifkonflikt geht es oft darum, ob ein Streik getragen oder ein Ergebnis angenommen wird."
-  },
-  {
-    id: "pruefungsmodus",
-    label: "bpb-Quellen im Spiel",
-    url: "https://www.bpb.de/",
-    keywords: ["lösung", "loesung", "antwort", "wohin", "welches feld", "reihenfolge"],
-    tip: "Ich gebe dir keinen fertigen Platz im Diagramm. Denk lieber an die Logik: Erst werden Forderungen verhandelt, dann steigt bei keiner Einigung der Druck, und am Ende braucht es ein tragfähiges Ergebnis."
-  }
-];
-
-(() => {
-  const legacyToni = document.getElementById("tarifToni");
-
-  if (legacyToni) {
-    legacyToni.hidden = true;
-    legacyToni.style.display = "none";
-    legacyToni.classList.remove("tarif-toni");
-    legacyToni.classList.add("legacy-tarif-toni");
-    legacyToni.setAttribute("aria-hidden", "true");
-  }
-
-  if (!document.querySelector('link[href^="tarif-toni.css"]')) {
-    const stylesheet = document.createElement("link");
-    stylesheet.rel = "stylesheet";
-    stylesheet.href = "tarif-toni.css";
-    document.head.appendChild(stylesheet);
-  }
-})();
-
   window.TARIFF_FLOW_SOURCES = [
     {
       title: "Tarifvertragsgesetz (TVG)",
@@ -228,8 +150,8 @@ window.TARIFF_TONI_KNOWLEDGE = [
     },
     {
       title: "Bundesministerium für Arbeit und Soziales: Tarifregister",
-      url: "https://www.bmas.de/DE/Arbeit/Arbeitsrecht/Tarifvertraege/Tarifregister/tarifregister-art.html",
-      note: "Überblick zu Tarifautonomie, Tarifparteien und tariflich geregelten Arbeitsbedingungen."
+      url: "https://www.bmas.de/DE/Arbeit/Arbeitsrecht/Tarifvertraege/Tarifregister/tarifregister.html",
+      note: "Eintragung von Tarifverträgen und Allgemeinverbindlichkeit."
     },
     {
       title: "Bundeszentrale für politische Bildung: Tarifpolitik und Tarifautonomie",
