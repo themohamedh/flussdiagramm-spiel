@@ -13,19 +13,13 @@ try {
     const page = await browser.newPage({
       viewport: { width, height }, hasTouch: width < 720, serviceWorkers: "block"
     });
-    let release;
-    const pending = new Promise(resolve => { release = resolve; });
-    await page.route("**/api/tarif-toni-chat", async route => {
-      await pending;
-      await route.fulfill({ json: { reply: "Testantwort", kind: "ai" } });
-    });
     await page.goto("http://127.0.0.1:4173/");
     await page.locator("#toniOpenBtn:visible, .t-open-chat:visible").click();
     await page.locator("#toniDock").evaluate(node => node.scrollIntoView({ block: "center" }));
     await page.waitForFunction(() => document.querySelector("#toniDock").dataset.motion === "neutral");
     await page.waitForTimeout(process.env.TONI_WEBGL === "1" ? 6500 : 1500);
-    for (const state of ["neutral", "thinking"]) {
-      if (state === "thinking") {
+    for (const state of ["neutral", "explaining"]) {
+      if (state === "explaining") {
         await page.locator(".tarif-toni__input").fill("Tarifvertrag?");
         await page.locator(".tarif-toni__send").click();
         await page.waitForTimeout(700);
@@ -36,7 +30,7 @@ try {
         const intervals = [];
         let previous = await frame();
         const start = previous;
-        while (previous - start < 4000) {
+        while (previous - start < 2300) {
           if (dock.dataset.motion !== expected || dock.classList.contains("is-still")) {
             throw new Error("Unexpected or hidden animation state");
           }
@@ -56,8 +50,6 @@ try {
       }, state);
       console.log(JSON.stringify({ browser: browser.version(), width, height, state, ...result }));
     }
-    release();
-    await page.getByText("Testantwort").waitFor();
     await page.close();
   }
 } finally {

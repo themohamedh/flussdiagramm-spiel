@@ -1312,7 +1312,7 @@
   <link rel="stylesheet" href="./glass-assets/original-glass.css?v=2026-12-13-glasdetails" />
   <link rel="stylesheet" href="./game.css?v=3" />
   <link rel="stylesheet" href="./drag.css?v=1" />
-  <link rel="stylesheet" href="tarif-toni.css?v=2026-12-13-glass-toni" />
+  <link rel="stylesheet" href="tarif-toni.css?v=2026-12-13-lokal" />
 </head>
 <body>
   <main class="app">
@@ -1559,14 +1559,10 @@
     </div>
   </div>
 
-  <script src="./unterrichtsmaterial.js?v=2026-12-07-fehlererklaerungen"></script>
-  <script>
-    if (window.location.hostname === "themohamedh.github.io") {
-      window.TARIF_TONI_API_URL = "https://flussdiagramm-spiel.vercel.app/api/tarif-toni-chat";
-    }
-  </script>
-  <script src="tarif-toni-robot.js?v=2026-12-13-glass-toni"></script>
-  <script src="tarif-toni.js?v=2026-12-13-glass-toni"></script>
+  <script src="./unterrichtsmaterial.js?v=2026-12-13-lokal"></script>
+  <script src="./toni-wissen.js?v=2026-12-13-lokal"></script>
+  <script src="tarif-toni-robot.js?v=2026-12-13-lokal"></script>
+  <script src="tarif-toni.js?v=2026-12-13-lokal"></script>
 
   <script>
     // Alle Karten für die aktuell sichtbaren Felder im Diagramm
@@ -1628,6 +1624,22 @@
     const LEARNING_MATERIAL = window.TARIFF_FLOW_LEARNING || {};
 
     let selectedCardId = null;
+    let lastPlacement = null;
+
+    // Read a fresh snapshot only on demand. Never send the solution table to Toni.
+    window.getToniRound = () => {
+      if (currentMode !== "learn") return null;
+      return {
+        selected: selectedCardId ? getCardById(selectedCardId)?.label : null,
+        lastPlacement,
+        items: STEP_ORDER.filter(key => placed[key]).map(key => ({
+          key, number: STEP_ORDER.indexOf(key) + 1,
+          label: getCardById(placed[key]).label,
+          card: placed[key], correct: placed[key] === SOLUTION[key],
+          origin: STEP_ORDER.find(step => SOLUTION[step] === placed[key])
+        }))
+      };
+    };
     let placed = {}; // slotKey -> cardId
     let rightDecisions = 0;
     let wrongDecisions = 0;
@@ -2082,6 +2094,7 @@
 
     function selectCard(id) {
       selectedCardId = id;
+      window.dispatchEvent(new Event("tarif-toni:selection"));
       for (const card of cardsEl.children) {
         const selected = card.dataset.cardId === id;
         card.classList.toggle("selected", selected);
@@ -2496,6 +2509,7 @@
       markGameEdited();
       playClickSound();
       delete placed[key];
+      lastPlacement = null;
       slot.classList.remove("correct", "wrong");
       setSlotText(slot);
       selectedCardId = null;
@@ -2532,6 +2546,7 @@
       }
 
       placed[key] = cardId;
+      lastPlacement = currentMode === "learn" ? key : null;
       setSlotText(slot, card.label);
       slot.classList.remove("correct", "wrong");
 
@@ -2716,6 +2731,7 @@
       learningSummaryEl.textContent = "";
       document.querySelector(".more-info").open = false;
       placed = {};
+      lastPlacement = null;
       selectedCardId = null;
       rightDecisions = 0;
       wrongDecisions = 0;
@@ -2754,6 +2770,7 @@
       if (!allSlotsFilled()) return;
       solutionWasShown = true;
       placed = {};
+      lastPlacement = null;
       slots.forEach((slot) => {
         const key = slot.dataset.key;
         const card = getCardById(SOLUTION[key]);

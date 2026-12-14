@@ -6,7 +6,7 @@ Interaktives webbasiertes Lernspiel mit Flussdiagramm und Einsetz-Puzzle zum The
 
 Öffne über die Startseite den [Simulator](simulator.html). Wähle eine Branche und starte als Arbeitnehmer, Gewerkschaftsvertreter oder Arbeitgeber. Setze vor jeder Entscheidung ein Ziel. Tarif Toni erklärt die Folgen und zeigt auf Wunsch Hintergrundwissen. Vergleiche nach dem Fachcheck zwei Verläufe aus unterschiedlichen Rollen.
 
-- Die Simulation läuft lokal und deterministisch. Sie benötigt keine KI, kein Konto und keinen API-Schlüssel. Die optionale Online-Hilfe stellt nur eine vorgegebene Fachfrage über dieselbe kostenlose Route wie der Lernmodus.
+- Im Simulator öffnet „Toni fragen“ die Hilfe zur Phase und ein Eingabefeld für eigene Fragen. Das funktioniert lokal und ohne Konto.
 - Der Browser speichert eine Runde unter `tarif-simulator:1`. Ein Rollenwechsel ersetzt sie nach Bestätigung. Auf gemeinsam genutzten Geräten nach dem Spielen „Zur Auswahl“ und „Runde löschen“ wählen.
 - Für die Offline-Nutzung die Seite einmal online über HTTPS oder localhost öffnen und die Installation des Service Workers abwarten. Der native Build bündelt die Dateien direkt.
 - [Spielmodell, Quellen und Testbericht](docs/simulator/README.md) · [Rollenauswahl](docs/simulator/rollen.webp) · [Mobile Ansicht](docs/simulator/mobil.webp) · [Urabstimmung](docs/simulator/votum.webp) · [Auswertung](docs/simulator/ergebnis.webp)
@@ -19,32 +19,11 @@ Interaktives webbasiertes Lernspiel mit Flussdiagramm und Einsetz-Puzzle zum The
 - `manifest.webmanifest` und `service-worker.js` stellen die PWA-Basis bereit.
 - `liquid-glass.css` enthält das visuelle Grunddesign.
 
-## Kostenlose KI für Tarif Toni
+## Tarif Toni offline nutzen
 
-Tarif Toni kann im Lernmodus eine kurze, quellengebundene Antwort über OpenRouter erzeugen. Die Serverfunktion akzeptiert ausschließlich `openrouter/free` oder eine konkrete Modellkennung mit der Endung `:free`. Eine versehentlich eingetragene kostenpflichtige Modellkennung wird abgelehnt. Im Prüfungsmodus wird keine KI-Anfrage gesendet. Wenn die kostenlose KI nicht verfügbar ist, erscheint automatisch der vorhandene lokale bpb-Quellentipp.
+Im Lernmodus die Figur oder „Toni fragen“ öffnen. „Warum passt das (nicht)?“ erklärt die letzte Zuordnung. Über das Auswahlfeld lassen sich frühere Karten prüfen. Fragen wie „Was bedeutet Nachwirkung?“ oder „Wer darf einen Tarifvertrag abschließen?“ führen zu kurzen, redaktionell hinterlegten Antworten. Bei unklaren Fragen bietet Toni eine Auswahl an.
 
-Der OpenRouter Free Tarif umfasst aktuell 50 kostenlose Anfragen pro Tag. Verfügbarkeit, Geschwindigkeit und das vom kostenlosen Router ausgewählte Modell können wechseln. Siehe [OpenRouter Free Models Router](https://openrouter.ai/docs/guides/routing/routers/free-router) und [OpenRouter Preise](https://openrouter.ai/pricing).
-
-### Einrichtung auf Vercel
-
-1. Das Repository als neues Vercel-Projekt importieren.
-2. Unter `Settings`, `Environment Variables` die geheime Variable `OPENROUTER_API_KEY` eintragen. Den Schlüssel niemals in eine Datei, einen Pull Request oder den Browsercode kopieren.
-3. Optional `OPENROUTER_MODEL=openrouter/free` setzen. Erlaubt sind nur `openrouter/free` und Kennungen mit `:free`.
-4. Für ein getrenntes GitHub-Pages-Frontend zusätzlich `ALLOWED_ORIGINS=https://themohamedh.github.io` setzen. Mehrere erlaubte Ursprünge werden mit Kommas getrennt.
-5. Optional `APP_URL` auf die öffentliche Spieladresse setzen.
-6. Neu bereitstellen und die Route `/api/tarif-toni-chat` im Lernmodus testen.
-
-Bei einer vollständigen Bereitstellung auf Vercel nutzt das Frontend automatisch die gleichnamige Route. Bleibt das Frontend auf GitHub Pages, muss vor `tarif-toni.js` die öffentliche Vercel-Adresse gesetzt werden:
-
-```html
-<script>
-  window.TARIF_TONI_API_URL = "https://DEIN-PROJEKT.vercel.app/api/tarif-toni-chat";
-</script>
-```
-
-Die Route begrenzt Eingaben, erzwingt kostenlose Modelle, fordert Provider ohne Datenspeicherung an und enthält ein einfaches Schutzlimit pro Instanz. Für ein verlässliches globales Limit zusätzlich in Vercel unter `Firewall`, `Configure` eine Rate-Limit-Regel für den Request Path `/api/tarif-toni-chat` und die Methode `POST` anlegen. Acht Anfragen pro Minute und IP sind für den Start sinnvoll. Vercel dokumentiert die Einrichtung unter [WAF Rate Limiting](https://vercel.com/docs/vercel-firewall/vercel-waf/rate-limiting).
-
-Die Hinweise zur Datenübertragung stehen in [`privacy.html`](privacy.html).
+Die Web-App und der Simulator verwenden den [lokalen Themenkatalog](toni-wissen.js). Es gibt keine Serverfunktion für Fragen und keine Schlüssel einzurichten. Die Links öffnen die Quellen erst beim Anklicken. Im Prüfungsmodus bleibt Toni auch nach der Abgabe neutral. Sobald alle Felder belegt sind, kannst du mit „Prüfen“ die Zuordnungen auswerten oder mit „Lösung anzeigen“ die Musterlösung einblenden.
 
 ## Tests
 
@@ -61,10 +40,10 @@ Statische Prüfung ohne Browser:
 npm run test:static
 ```
 
-Nur die Serverfunktion von Tarif Toni prüfen:
+Den lokalen Themenkatalog und alle Fragen der Simulatorphasen prüfen
 
 ```powershell
-npm run test:api
+npm run test:toni
 ```
 
 Browser-E2E-Smokes für Desktop und Handy:

@@ -188,7 +188,7 @@ const packageSource = readUtf8("package.json");
 const staticServerSource = readUtf8("scripts/serve-static.mjs");
 const serviceWorkerSource = readUtf8("service-worker.js");
 const toniSource = readUtf8("tarif-toni.js");
-const toniApiSource = readUtf8("api/tarif-toni-chat.js");
+
 
 test("JavaScript sources have no obvious syntax errors", () => {
   for (const file of ["unterrichtsmaterial.js", "tarif-toni.js", "service-worker.js"]) {
@@ -224,9 +224,9 @@ test("package scripts expose static and browser e2e suites", () => {
 
   assert.equal(packageJson.scripts["build:app"], "node scripts/build-app.mjs");
   assert.equal(packageJson.scripts.check, "npm test");
-  assert.equal(packageJson.scripts.test, "node --test tests/static-integrity.test.mjs tests/tarif-toni-api.test.mjs && node --test Flussdiagramm/tests/static-integrity.test.mjs");
+  assert.equal(packageJson.scripts.test, "node --test tests/static-integrity.test.mjs tests/toni-wissen.test.mjs && node --test Flussdiagramm/tests/static-integrity.test.mjs");
   assert.equal(packageJson.scripts["test:all"], "npm test && npm run test:e2e");
-  assert.equal(packageJson.scripts["test:api"], "node --test tests/tarif-toni-api.test.mjs");
+  assert.equal(packageJson.scripts["test:toni"], "node --test tests/toni-wissen.test.mjs");
   assert.equal(packageJson.scripts["test:static"], "node --test tests/static-integrity.test.mjs");
   assert.equal(packageJson.scripts["test:e2e"], "playwright test");
   assert.match(packageJson.devDependencies["@playwright/test"], /^\^1\./, "Playwright test runner should be a dev dependency");
@@ -249,7 +249,7 @@ test("Playwright e2e suite covers the core game flows", () => {
   assert.match(e2e, /solve-all/, "E2E suite should cover solution reveal");
   assert.match(e2e, /mode-isolation/, "E2E suite should cover mode-state isolation");
   assert.match(e2e, /toni-preferences/, "E2E suite should cover persisted Toni preferences");
-  assert.match(e2e, /toni-ai-mode/, "E2E suite should cover the Toni AI mode boundary");
+  assert.match(e2e, /toni-local-mode/, "E2E suite should cover the local Toni mode boundary");
   assert.match(e2e, /path-boundary/, "E2E suite should cover the local server path boundary");
   assert.match(e2e, /mobile-layout/, "E2E suite should cover mobile layout");
 });
@@ -453,76 +453,25 @@ test("Toni reserves space outside the board and uses matching offline artwork", 
   assert.doesNotMatch(readUtf8("tarif-toni.css"), /position:\s*fixed/);
 });
 
-test("Tarif Toni AI remains free, source-bound, and disabled in exam mode", () => {
-  const answerQuestionBody = extractFunctionBody(toniSource, "answerQuestion");
-  const requestAiAnswerBody = extractFunctionBody(toniSource, "requestAiAnswer");
-
-  assert.match(toniSource, /maxlength="240"/, "Toni questions need the server-aligned input limit");
-  assert.match(toniSource, /Sie kann Fehler machen\. Gib keine persönlichen Daten ein\./, "The AI disclosure must be visible in the chat");
-  assert.match(answerQuestionBody, /if \(getMode\(\) === "exam"\)/, "Exam mode needs a client-side guard");
-  assert.match(answerQuestionBody, /Prüfungsmodus: keine KI-Anfrage/, "Exam mode must disclose that no AI request is made");
-  assert.ok(
-    answerQuestionBody.indexOf('getMode() === "exam"') < answerQuestionBody.indexOf("requestAiAnswer"),
-    "The exam guard must run before any AI request",
-  );
-  assert.match(requestAiAnswerBody, /body: JSON\.stringify\(\{ message: question, mode: "learn" \}\)/, "Only learning mode may reach the AI route");
-  assert.match(
-    requestAiAnswerBody,
-    /catch\s*\{\s*(?:\/\/[^\n]*\n\s*)?if \(activeAiController !== controller\) return;\s*showLocalTip\(localResult,\s*"Die kostenlose KI ist gerade nicht erreichbar\."\);\s*\}/,
-    "AI timeouts must fall back to the local source tip",
-  );
-  assert.equal(
-    (requestAiAnswerBody.match(/if \(activeAiController !== controller\) return;/g) || []).length,
-    2,
-    "Both successful and failed stale requests must leave the current UI untouched",
-  );
-  assert.doesNotMatch(
-    requestAiAnswerBody,
-    /if\s*\(\s*!controller\.signal\.aborted\s*\)/,
-    "An aborted request must not suppress the local fallback",
-  );
-  assert.doesNotMatch(toniSource, /OPENROUTER_API_KEY|Authorization:\s*`Bearer/, "The browser code must not contain provider credentials");
-
-  assert.match(toniApiSource, /const DEFAULT_MODEL = "openrouter\/free";/, "The backend must default to the free router");
-  assert.match(toniApiSource, /model === "openrouter\/free" \|\| model\.endsWith\(":free"\)/, "The backend must reject paid model identifiers");
-  assert.match(toniApiSource, /data_collection: "deny"/, "Provider data collection must be denied");
-  assert.match(toniApiSource, /setTimeout\(\(\) => controller\.abort\(\), 22_000\)/, "The server must allow slow zero-data-retention providers enough time");
-  assert.match(toniSource, /window\.setTimeout\(\(\) => controller\.abort\(\), 25_000\)/, "The browser must wait slightly longer than the server");
-  assert.match(toniApiSource, /zdr: true/, "Only zero-data-retention providers should be used");
-  assert.doesNotMatch(
-    toniApiSource,
-    /if\s*\(\s*openRouterResponse\.status\s*===\s*404\s*\)/,
-    "A ZDR 404 must fall back locally instead of retrying without ZDR",
-  );
-  assert.match(toniApiSource, /if \(mode === "exam"\)/, "The backend needs its own exam guard");
-});
-
-test("GitHub Pages routes Tarif Toni to the public Vercel API", () => {
-  const apiConfiguration = 'window.TARIF_TONI_API_URL = "https://flussdiagramm-spiel.vercel.app/api/tarif-toni-chat";';
-  const toniScript = '<script src="tarif-toni.js?v=2026-12-13-glass-toni"></script>';
-
-  assert.match(html, /window\.location\.hostname === "themohamedh\.github\.io"/, "Only GitHub Pages should use the cross-origin API URL");
-  assert.match(html, /https:\/\/flussdiagramm-spiel\.vercel\.app\/api\/tarif-toni-chat/, "GitHub Pages must use the stable public Vercel production endpoint");
-  assert.ok(html.indexOf(apiConfiguration) < html.indexOf(toniScript), "The API URL must be configured before Tarif Toni starts");
-  assert.doesNotMatch(apiConfiguration, /OPENROUTER_API_KEY|sk-or-v1-/, "The browser configuration must never contain provider credentials");
-});
-
-test("Tarif Toni returns a source-bound local answer when the provider is unavailable", () => {
-  assert.match(toniApiSource, /createLocalKnowledgeReply\(knowledge\)/);
-  assert.match(toniApiSource, /return sendJson\(response, 200, createLocalKnowledgeReply\(knowledge\)\)/);
-  assert.doesNotMatch(toniApiSource, /X-Tarif-Toni-Upstream-(?:Status|Failure)/);
-});
-
 test("Both web entry points share the exact same Toni assets", () => {
-  for (const name of ["tarif-toni.js", "tarif-toni.css", "tarif-toni-robot.js"]) {
+  for (const name of ["tarif-toni.js", "tarif-toni.css", "tarif-toni-robot.js", "toni-wissen.js", "unterrichtsmaterial.js"]) {
     assert.equal(readUtf8(name), readUtf8("Flussdiagramm/" + name));
   }
 });
 
 test("Simulator ships the shared Glass robot and all offline assets", () => {
   assert.equal(readUtf8("simulator/toni.svg"), simulatorToni(), "Run npm run build:simulator-toni");
+  assert.doesNotMatch(readUtf8("simulator/app.js") + readUtf8("simulator.html"), /fetch\s*\(|XMLHttpRequest|sendBeacon|TARIF_TONI_API|OpenRouter|tarif-toni-chat/i);
+  assert.equal(assetVersion(readUtf8("simulator.html"), "toni-wissen.js"), assetVersion(html, "toni-wissen.js"));
   const worker = readUtf8("service-worker.js");
   for (const asset of ["simulator.html", "simulator/app.js", "simulator/model.js", "simulator/style.css", "simulator/toni.svg"]) {
     assert.ok(worker.includes(`"./${asset}"`), `Missing offline asset ${asset}`);
   }
+});
+
+test("Toni and its offline catalogue have no provider or request path", () => {
+  const knowledge = readUtf8("toni-wissen.js");
+  assert.doesNotMatch(toniSource + knowledge + html, /TARIF_TONI_API|OpenRouter|tarif-toni-chat|fetch\s*\(|XMLHttpRequest|sendBeacon/i);
+  assert.equal(assetVersion(html, "toni-wissen.js"), serviceWorkerStringConst(serviceWorkerSource, "TONI_VERSION"));
+  assert.ok(evaluateServiceWorkerAppShell(serviceWorkerSource).includes("./toni-wissen.js?v=" + assetVersion(html, "toni-wissen.js")));
 });

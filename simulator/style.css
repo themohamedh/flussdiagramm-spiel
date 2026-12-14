@@ -468,3 +468,42 @@ ol li {
     stroke: ButtonText;
   }
 }
+
+aside > div { min-width: 0; }
+.toni-help { margin-top: 10px; }
+.toni-help summary { text-decoration: underline; text-underline-offset: 4px; }
+.toni-help[open] { padding-bottom: 6px; }
+.toni-help form { margin: 16px 0 8px; }
+.toni-field, .toni-links, .toni-choices {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.toni-field input {
+  min-width: 0;
+  width: 100%;
+  flex: 1 1 175px;
+  min-height: 46px;
+  padding: 10px 14px;
+  font: inherit;
+  font-size: 16px;
+  color: var(--ink);
+  border-radius: 20px;
+  border: 1px solid #568197;
+  background: #ffffffdf;
+}
+.toni-links a { padding-block: 9px; }
+.toni-help button { max-width: 100%; }
+.toni-help #reply:not(:empty) {
+  padding: 14px;
+  background: #123457;
+  color: white;
+  border-radius: 18px 18px 18px 4px;
+}
+.toni-help small { display: block; margin-top: 12px; }
+@media (max-width: 530px) {
+  aside:has(.toni-help[open]) { display: block; }
+  aside:has(.toni-help[open]) img { float: left; margin: 0 12px 6px 0; }
+  .toni-help { clear: both; }
+}

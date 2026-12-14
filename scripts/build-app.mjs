@@ -14,6 +14,7 @@ const appFiles = [
   "glass-assets",
   "unterrichtsmaterial.js",
   "tarif-toni.css",
+  "toni-wissen.js",
   "tarif-toni.js",
   "tarif-toni-robot.js",
   "manifest.webmanifest",

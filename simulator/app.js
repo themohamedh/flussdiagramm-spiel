@@ -30,8 +30,7 @@ const goals = [
 let state,
   saved,
   sector = 0,
-  audio,
-  request;
+  audio;
 let enabled = false;
 
 try {
@@ -86,14 +85,21 @@ const icons = [
 function toni(message, tip) {
   return `<aside class="${state?.stage === "deal" ? "celebrate" : state?.stage === "failed" ? "reflect" : ""}"><img src="./simulator/toni.svg" alt="" width="88" height="88">
     <div><b>Tarif Toni</b><p>${message}</p>
-    ${
-      tip
-        ? `<details><summary>Denkanstoß & Fachwissen</summary><p>${tip}</p>
-      <button data-action="ai">Kostenlose KI fragen · online</button>
-      <small>Sendet nur die Fachfrage zur Phase an die konfigurierte KI. <a href="./privacy.html">Datenschutz</a></small>
-      <p id="reply" role="status"></p></details>`
-        : ""
-    }</div></aside>`;
+    <details class="toni-help">
+      <summary>Toni fragen</summary>
+      ${tip ? `<p>${tip}</p><button type="button" data-question>${phaseQuestion(state.stage)}</button>` : ""}
+      <form id="toniForm">
+        <label for="toniInput">Deine Frage</label>
+        <div class="toni-field">
+          <input id="toniInput" maxlength="240" autocomplete="off" placeholder="Was ist eine Schlichtung?" aria-describedby="toniNotice" required>
+          <button type="submit" class="primary">Fragen</button>
+        </div>
+      </form>
+      <p id="reply" role="status" aria-atomic="true"></p>
+      <div class="toni-links"></div>
+      <div class="toni-choices"></div>
+      <small id="toniNotice">Fragen bleiben auf diesem Gerät. Externe Quellen brauchen Internet. Keine Rechtsberatung.</small>
+    </details></div></aside>`;
 }
 
 function intro() {
@@ -212,46 +218,39 @@ function game() {
     ${journal()}`;
 }
 function render(focus = "h1") {
-  request?.abort();
+
   main.innerHTML = state ? game() : intro();
   if (focus) main.querySelector(focus).focus({ preventScroll: true });
   if (focus === "h1") window.scrollTo(0, 0);
 }
 
-async function ask(button) {
-  const reply = document.querySelector("#reply");
-  const controller = new AbortController();
-  request = controller;
-  const timer = setTimeout(() => controller.abort(), 15000);
-  button.disabled = true;
-  reply.textContent = "Toni prüft die Quellen …";
-  try {
-    const endpoint =
-      location.hostname === "themohamedh.github.io"
-        ? "https://flussdiagramm-spiel.vercel.app/api/tarif-toni-chat"
-        : "/api/tarif-toni-chat";
-    const response = await fetch(window.TARIF_TONI_API_URL || endpoint, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      signal: controller.signal,
-      body: JSON.stringify({
-        message: phaseQuestion(state.stage),
-        mode: "learn",
-      }),
-    });
-    const data = await response.json();
-    if (!response.ok || !data.reply?.trim()) throw Error();
-    reply.textContent =
-      (data.kind === "ai" ? "KI-Antwort · " : "Quellentipp · ") +
-      data.reply.slice(0, 900);
-  } catch {
-    reply.textContent =
-      "KI nicht erreichbar. Der lokale Denkanstoß oben bleibt verfügbar.";
-  } finally {
-    clearTimeout(timer);
-    button.disabled = false;
-  }
+function ask(question) {
+  const reply = main.querySelector("#reply");
+  const input = main.querySelector("#toniInput");
+  window.ToniWissen.display(
+    window.ToniWissen.answer(question, true),
+    reply,
+    main.querySelector(".toni-links"),
+    main.querySelector(".toni-choices"),
+    ask,
+  );
+  input.value = "";
+  input.focus({ preventScroll: true });
+  reply.scrollIntoView({ block: "nearest" });
 }
+
+main.addEventListener("submit", event => {
+  if (event.target.id !== "toniForm") return;
+  event.preventDefault();
+  ask(main.querySelector("#toniInput").value);
+});
+main.addEventListener("keydown", event => {
+  const help = event.target.closest(".toni-help");
+  if (event.key === "Escape" && help?.open) {
+    help.open = false;
+    help.querySelector("summary").focus();
+  }
+});
 main.onchange = (event) => {
   if (event.target.id === "goal") {
     for (const button of main.querySelectorAll("[data-index]"))
@@ -262,7 +261,7 @@ main.onclick = (event) => {
   const button = event.target.closest("button");
   if (!button || button.disabled) return;
   const d = button.dataset;
-  if (d.action === "ai") return ask(button);
+  if (d.question !== undefined) return ask(button.textContent);
   if (d.sector !== undefined) {
     sector = +d.sector;
     return render('[data-sector="' + sector + '"]');
