@@ -55,3 +55,5 @@ Eine native SwiftUI-Version liegt im Ordner [`ios`](ios/README.md).
 ## Designreferenz
 
 Siehe [`APPLE_WEB_DESIGN_SYSTEM.md`](APPLE_WEB_DESIGN_SYSTEM.md) für die Apple-inspirierte UI-Spezifikation.
+
+Im Lernmodus öffnet „Karte üben“ eine Übung zur Auswahl. „Feld üben“ bezieht sich auf die besetzte Station. „Wiederholen“ greift offene Fehler der Runde auf. Unter „Lerneinstellungen“ lässt sich das Übungsformat auf diesem Gerät speichern und wieder löschen.

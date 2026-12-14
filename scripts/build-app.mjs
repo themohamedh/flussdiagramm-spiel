@@ -15,6 +15,7 @@ const appFiles = [
   "unterrichtsmaterial.js",
   "tarif-toni.css",
   "toni-wissen.js",
+  "toni-lernen.js",
   "tarif-toni.js",
   "tarif-toni-robot.js",
   "manifest.webmanifest",

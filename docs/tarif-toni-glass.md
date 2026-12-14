@@ -32,6 +32,16 @@ Der Katalog enthält fest formulierte Antworten und prüft Begriffe und ausgewä
 - Die [IG Metall](https://www.igmetall.de/tarif/wie-laufen-tarifverhandlungen-ab) beschreibt ihre Tarifpraxis einschließlich des Quorums für den Erzwingungsstreik. Die [Aussperrung](https://www.igmetall.de/tarif/tariflexikon/aussperrung-heiss) wird im Tariflexikon erläutert. Die bpb ergänzt das Material zu [Warnstreiks](https://www.bpb.de/kurz-knapp/hintergrund-aktuell/547428/faq-was-ist-ein-streik/), [Aussperrung](https://www.bpb.de/kurz-knapp/lexika/lexikon-der-wirtschaft/18739/aussperrung/) und [Schlichtung](https://www.bpb.de/kurz-knapp/lexika/recht-a-z/323996/schlichtung/).
 - Die sechs Werte und der Rechenweg zur simulierten Zustimmung stammen aus dem [Spielmodell](../simulator/model.js). Sie sind fiktiv.
 
+## Übungen im Lernmodus
+
+„Karte üben“ bezieht sich auf die gewählte Wortkarte. Bei einer belegten Station wechselt die Beschriftung zu „Feld üben“. Dann geht es um die Funktion der Station, auch wenn die gesetzte Karte noch nicht passt. Die Auswahl im Menü hat Vorrang. Ist der Bezug unklar, bittet Toni um eine Karte oder ein Thema.
+
+Bei passenden Fachfragen und Erklärungen bieten „Einfacher“, „Beispiel“, „Hintergrund“ und „Übungsfrage“ verschiedene Zugänge zum selben Thema. Die Übung fragt nach der passenden Karte zu einem Unterrichtsbeispiel. Sie verändert weder das Diagramm noch die Bewertung.
+
+„Wiederholen“ greift die Station mit den meisten offenen Fehlern der Runde auf. Eine richtige Zuordnung oder Übungsantwort baut jeweils einen Fehler ab. Im automatischen Format erscheint zu einer offenen Station zuerst ein Beispiel. Ansonsten beginnt die Übung mit einer Frage. Neustart und Moduswechsel verwerfen die Fehlerzählung.
+
+Unter „Lerneinstellungen“ lässt sich für den offenen Chat ein Format wählen. Erst „Format speichern“ merkt es auf dem Gerät. „Lerndaten löschen“ löscht den Lernstand einschließlich früherer Versionen. Die Einstellungen für Farbe und Figur bleiben erhalten. [Technische Details und Grenzen](toni/README.md)
+
 ## Prüfungsmodus
 
 Ein Moduswechsel beginnt einen neuen Versuch und löscht Frage, Entwurf, Antwort, Quellen und Kartenauswahl. Toni erhält im Prüfungsmodus keine Zuordnungen. Auch nach dem Prüfen oder Anzeigen der Musterlösung bleiben Fachfragen, Fortschrittsmeldungen, Kartenhinweise und Quellen bei Toni gesperrt.
@@ -59,7 +69,7 @@ npm run build:app
 
 Die eigenständige Version separat mit `cd Flussdiagramm && npm run test:e2e -- --workers=2` prüfen. Währenddessen darf kein anderer Testserver auf Port 4173 laufen. Für eine lokale Vorschau im Hauptordner `node scripts/serve-static.mjs --port=4173` starten. Die Hauptausgabe liegt unter `http://127.0.0.1:4173/`, die lokale Variante unter `/Flussdiagramm/`.
 
-Die Browserprüfungen protokollieren Netzwerkzugriffe während der lokalen Hilfe, prüfen die 15 Karten jeweils an passenden und unpassenden Stationen, die Moduswechsel, Tastatur, Touch und die Offline-Migration. Der Hauptcache wechselt von v38 auf v39, der eigenständige Cache von v20 auf v21. Spielstände behalten ihr bisheriges Format.
+Die Browserprüfungen protokollieren Netzwerkzugriffe während der lokalen Hilfe, prüfen die 15 Karten jeweils an passenden und unpassenden Stationen, die Moduswechsel, Tastatur, Touch und die Offline-Migration. Der Hauptcache wechselt von v38 oder v39 auf v40, der eigenständige Cache von v20 oder v21 auf v22. Spielstände behalten ihr bisheriges Format.
 
 ## Frühere Messungen der Glass Edition
 

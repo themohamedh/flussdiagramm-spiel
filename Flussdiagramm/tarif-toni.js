@@ -41,12 +41,15 @@
           ).join("")}
         </div>
         <p class="t-question" hidden></p>
-        <p class="tarif-toni__answer" role="status" aria-atomic="true"></p>
+        <p tabindex="-1" class="tarif-toni__answer" role="status" aria-atomic="true"></p>
         <div class="tarif-toni__source"></div>
         <div class="t-choices"></div>
+        <div class="t-follow" role="group" aria-label="Zum Thema weiterlernen"></div>
         <div class="t-actions">
           <select class="t-placement" aria-label="Gesetzte Karte erklären" hidden></select>
           <button type="button" class="t-why">Warum passt das (nicht)?</button>
+          <button type="button" class="t-practice">Karte üben</button>
+          <button type="button" class="t-retry" hidden>Wiederholen</button>
           <button type="button" class="t-hint">Denkfrage zum Schritt</button>
           <button type="button" class="t-review">Mein Fortschritt</button>
         </div>
@@ -54,6 +57,7 @@
           <input class="tarif-toni__input" type="text" maxlength="240" autocomplete="off" placeholder="Was ist ein Warnstreik?" aria-label="Kurze Frage an Tarif Toni" aria-describedby="toniNotice" required>
           <button class="tarif-toni__send" type="submit">Fragen</button>
         </form>
+        <details class="t-profile" hidden></details>
         <p class="tarif-toni__notice" id="toniNotice">Antworten bleiben auf diesem Gerät. Externe Quellen brauchen Internet. Keine Rechtsberatung.</p>
       </section>
     </aside>`;
@@ -138,9 +142,24 @@
   const choices = find(".t-choices");
   const notice = find(".tarif-toni__notice");
   const intro = "Frage nach einem Begriff oder wähle eine gesetzte Karte aus.";
+  const practice = find(".t-practice");
   let placementAnswer = false;
 
+  function updatePracticeLabel() {
+    practice.textContent = placement.value ? "Feld üben" : "Karte üben";
+  }
+
+  const learning = window.createToniLearning(askPanel, () => getMode() === "learn", result => {
+    if (!result) {
+      inputEl.value = "";
+      clearAnswer(intro);
+      return;
+    }
+    displayAnswer(result);
+  });
+
   function clearAnswer(text) {
+    learning.clear();
     questionEl.textContent = "";
     questionEl.hidden = true;
     sourceEl.replaceChildren();
@@ -155,8 +174,10 @@
     find(".t-actions").hidden = exam;
     formEl.hidden = exam;
     notice.hidden = exam;
+    learning.reset(exam, resetProgress);
     placement.replaceChildren();
     placement.hidden = true;
+    updatePracticeLabel();
     if (exam) {
       clearAnswer("Im Prüfungsmodus bleiben die Lernhilfen geschlossen. Nimm dir Zeit!");
       bubble.textContent = "Du schaffst das. Im Prüfungsmodus bleibe ich neutral.";
@@ -179,7 +200,8 @@
     }
     placement.hidden = !round.items.length;
     placement.value = round.selected ? "" : round.lastPlacement || "";
-    if (placementAnswer || previous !== placement.value) clearAnswer(intro);
+    updatePracticeLabel();
+    if (placementAnswer || round.selected || previous !== placement.value) clearAnswer(intro);
   }
 
   function explain(text = "") {
@@ -210,6 +232,7 @@
         "Setze zuerst eine Wortkarte ins Diagramm oder wähle eine belegte Station aus." };
     }
     placement.value = item.key;
+    updatePracticeLabel();
     const notes = window.TARIFF_FLOW_ERROR_FEEDBACK;
     const target = notes[item.key];
     const card = notes[item.origin];
@@ -218,7 +241,7 @@
       `\n\n„${item.label}“ hat eine andere Funktion. ${window.TARIFF_FLOW_LEARNING[item.origin].why}`;
     const evidence = item.correct ? [target] : [target, card];
     return {
-      kind: "Spielmodell",
+      kind: "Spielmodell", lesson: item.key,
       text: `Feld ${item.number} · „${item.label}“ passt${item.correct ? "" : " nicht"}. ${reason}${contrast}`,
       sources: [...new Set(evidence.flatMap(note => [note.source, note.extraSource]).filter(Boolean))]
     };
@@ -228,17 +251,26 @@
     if (getMode() !== "learn" || askPanel.hidden) return;
     const text = question.trim();
     if (!text) return;
-    placementAnswer = action === "why" || action === "question" && /\b(passt|passen|zuordnung|zugeordnet|falsch|richtig|feld|station|karte|wortkarte|schritt)\b/i.test(text);
+    if (action === "question" && learning.handle(text)) return;
+    const asksPlacement = action === "why" || action === "question" && /\b(passt|passen|zuordnung|zugeordnet|falsch|richtig|feld|station|karte|wortkarte|schritt)\b/i.test(text);
     let result;
     if (action === "hint") {
       const key = document.querySelector(".slot.is-focus-target")?.dataset.key;
-      result = { text: window.TARIFF_FLOW_LEARNING[key]?.question || "Alle Stationen sind belegt." };
+      result = { lesson: key, text: window.TARIFF_FLOW_LEARNING[key]?.question || "Alle Stationen sind belegt." };
     } else if (action === "review") result = { text: bubble.textContent };
-    else if (placementAnswer) result = explain(action === "why" ? "" : text);
+    else if (asksPlacement) result = explain(action === "why" ? "" : text);
     else result = window.ToniWissen.answer(text);
     if (!result) return;
+    displayAnswer(result, text);
+  }
+
+  function displayAnswer(result, text = "") {
+    if (getMode() !== "learn" || askPanel.hidden) return;
     questionEl.textContent = text;
-    questionEl.hidden = false;
+    questionEl.hidden = !text;
+    const lesson = result.lesson || learning.topic(result.title);
+    learning.offer(lesson);
+    placementAnswer = Boolean(lesson || result.exercise);
     window.ToniWissen.display(result, answerEl, sourceEl, choices, title => {
       answerQuestion(title);
       inputEl.focus({ preventScroll: true });
@@ -247,8 +279,17 @@
     answerEl.scrollIntoView({ block: "nearest" });
   }
 
+  for (const control of [practice, find(".t-retry")]) {
+    control.addEventListener("click", () => {
+      if (getMode() !== "learn" || askPanel.hidden) return;
+      learning.handle(control === practice ? "Karte üben" : "Wiederholen");
+      answerEl.focus({ preventScroll: true });
+    });
+  }
   placement.addEventListener("change", () => {
-    if (getMode() === "learn") clearAnswer(intro);
+    if (getMode() !== "learn") return;
+    updatePracticeLabel();
+    clearAnswer(intro);
   });
   window.addEventListener("tarif-toni:selection", syncPlacement);
 
@@ -375,8 +416,14 @@
     showProgress(event.detail);
   });
   window.addEventListener("tarif-toni:react", event => {
-    if (getMode() !== "learn" || preferences.hidden || preferences.minimized) return;
+    if (getMode() !== "learn") return;
     const type = event.detail?.type;
+    if (type === "correct" || type === "wrong") {
+      const round = window.getToniRound?.();
+      const item = round?.items.find(entry => entry.key === round.lastPlacement);
+      if (item && item.correct === (type === "correct")) learning.record(item.key, item.correct);
+    }
+    if (preferences.hidden || preferences.minimized) return;
     if (type === "correct") setMotion("joy");
     if (type === "wrong") setMotion("error", 2500);
     if (type === "complete" && robot && document.querySelector("#finalOverlay.open")) {

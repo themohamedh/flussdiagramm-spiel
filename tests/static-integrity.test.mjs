@@ -454,7 +454,7 @@ test("Toni reserves space outside the board and uses matching offline artwork", 
 });
 
 test("Both web entry points share the exact same Toni assets", () => {
-  for (const name of ["tarif-toni.js", "tarif-toni.css", "tarif-toni-robot.js", "toni-wissen.js", "unterrichtsmaterial.js"]) {
+  for (const name of ["tarif-toni.js", "tarif-toni.css", "tarif-toni-robot.js", "toni-wissen.js", "toni-lernen.js", "unterrichtsmaterial.js"]) {
     assert.equal(readUtf8(name), readUtf8("Flussdiagramm/" + name));
   }
 });
@@ -470,7 +470,11 @@ test("Simulator ships the shared Glass robot and all offline assets", () => {
 });
 
 test("Toni and its offline catalogue have no provider or request path", () => {
-  const knowledge = readUtf8("toni-wissen.js");
+  const knowledge = readUtf8("toni-wissen.js") + readUtf8("toni-lernen.js");
+  assert.doesNotMatch(knowledge + toniSource, /speechSynthesis|SpeechRecognition|getUserMedia|WebSocket/i);
+  assert.equal(assetVersion(html, "toni-lernen.js"), serviceWorkerStringConst(serviceWorkerSource, "TONI_VERSION"));
+  assert.ok(evaluateServiceWorkerAppShell(serviceWorkerSource).includes("./toni-lernen.js?v=" + assetVersion(html, "toni-lernen.js")));
+  assert.ok(readUtf8("scripts/build-app.mjs").includes('"toni-lernen.js"'));
   assert.doesNotMatch(toniSource + knowledge + html, /TARIF_TONI_API|OpenRouter|tarif-toni-chat|fetch\s*\(|XMLHttpRequest|sendBeacon/i);
   assert.equal(assetVersion(html, "toni-wissen.js"), serviceWorkerStringConst(serviceWorkerSource, "TONI_VERSION"));
   assert.ok(evaluateServiceWorkerAppShell(serviceWorkerSource).includes("./toni-wissen.js?v=" + assetVersion(html, "toni-wissen.js")));

@@ -102,12 +102,12 @@ test("Local answers, progress and comparison follow game events", async ({ page 
 
 test.describe("PWA update", () => {
   test.use({ serviceWorkers: "allow" });
-  test("v38 to v39 preserves the simulator save and both offline editions", async ({ page, context }) => {
+  test("v38/v39 to v40 preserves the simulator save and both offline editions", async ({ page, context }) => {
     await page.goto("/support.html");
     await page.evaluate(async () => {
       // A v38 round after the first decision, stored in the original wire format.
       localStorage.setItem("tarif-simulator:1", "[0,0,[[1,5]],[]]");
-      for (const key of ["flussdiagramm-spiel-v38", "flussdiagramm-spiel-v19", "flussdiagramm-spiel-sub-v20", "other-app"]) {
+      for (const key of ["flussdiagramm-spiel-v38", "flussdiagramm-spiel-v39", "flussdiagramm-spiel-sub-v21", "flussdiagramm-spiel-v19", "flussdiagramm-spiel-sub-v20", "other-app"]) {
         const cache = await caches.open(key);
         await cache.put("./index.html", new Response("stale"));
       }
@@ -121,7 +121,7 @@ test.describe("PWA update", () => {
       }), { timeout: 12000 }).toBe(true);
     }
     expect((await page.evaluate(() => caches.keys())).sort()).toEqual([
-      "flussdiagramm-spiel-sub-v21", "flussdiagramm-spiel-v39", "other-app"
+      "flussdiagramm-spiel-sub-v22", "flussdiagramm-spiel-v40", "other-app"
     ]);
     await context.setOffline(true);
     for (const path of ["/Flussdiagramm/", "/"]) {
@@ -131,6 +131,10 @@ test.describe("PWA update", () => {
       await page.locator(".tarif-toni__input").fill("Was bedeutet Nachwirkung?");
       await page.locator(".tarif-toni__input").press("Enter");
       await expect(page.locator(".tarif-toni__answer")).toContainText("Rechtsnormen");
+      await page.locator(".tarif-toni__input").fill("Warnstreik");
+      await page.locator(".tarif-toni__input").press("Enter");
+      await page.locator(".t-follow").getByText("Beispiel").click();
+      await expect(page.locator(".tarif-toni__answer")).toContainText("Verkehrsbetrieb");
       await page.locator(".t-hint").click();
       await expect(page.locator(".tarif-toni__answer")).toContainText("Warum verhandeln");
     }

@@ -1312,7 +1312,7 @@
   <link rel="stylesheet" href="./glass-assets/original-glass.css?v=2026-12-13-glasdetails" />
   <link rel="stylesheet" href="./game.css?v=3" />
   <link rel="stylesheet" href="./drag.css?v=1" />
-  <link rel="stylesheet" href="tarif-toni.css?v=2026-12-13-lokal" />
+  <link rel="stylesheet" href="tarif-toni.css?v=2026-12-14-lernen" />
 </head>
 <body>
   <main class="app">
@@ -1559,10 +1559,11 @@
     </div>
   </div>
 
-  <script src="./unterrichtsmaterial.js?v=2026-12-13-lokal"></script>
-  <script src="./toni-wissen.js?v=2026-12-13-lokal"></script>
-  <script src="tarif-toni-robot.js?v=2026-12-13-lokal"></script>
-  <script src="tarif-toni.js?v=2026-12-13-lokal"></script>
+  <script src="./unterrichtsmaterial.js?v=2026-12-14-lernen"></script>
+  <script src="./toni-wissen.js?v=2026-12-14-lernen"></script>
+  <script src="tarif-toni-robot.js?v=2026-12-14-lernen"></script>
+  <script src="toni-lernen.js?v=2026-12-14-lernen"></script>
+  <script src="tarif-toni.js?v=2026-12-14-lernen"></script>
 
   <script>
     // Alle Karten für die aktuell sichtbaren Felder im Diagramm
@@ -1631,6 +1632,7 @@
       if (currentMode !== "learn") return null;
       return {
         selected: selectedCardId ? getCardById(selectedCardId)?.label : null,
+        selectedKey: selectedCardId ? STEP_ORDER.find(step => SOLUTION[step] === selectedCardId) : null,
         lastPlacement,
         items: STEP_ORDER.filter(key => placed[key]).map(key => ({
           key, number: STEP_ORDER.indexOf(key) + 1,

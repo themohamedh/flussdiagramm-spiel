@@ -214,3 +214,16 @@ html[data-game-mode="exam"] .more-info[open]::after { content:"Fachliche Hinweis
   border:1px solid #96bce680; background:#132139; color:white; border-radius:14px; padding:8px;
 }
 html[data-game-mode="exam"] :is(.simulator-link, [data-glass-host][href$="simulator.html"]) { display:none !important; }
+
+#toniDock .t-follow { display:flex; flex-wrap:wrap; gap:8px; }
+#toniDock .t-follow:empty { display:none; }
+#toniDock .t-follow button { color:var(--action); font-size:14px; overflow-wrap:anywhere; min-width:0; }
+#toniDock .t-profile { color:#e2efff; text-align:left; min-width:0; }
+#toniDock .t-profile summary { cursor:pointer; color:var(--action); padding:12px 0; min-height:44px; }
+#toniDock .t-profile label { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+#toniDock .t-profile select {
+  color:white; background:#132139; border:1px solid #96bce680; border-radius:12px;
+  font-size:16px; padding:8px; min-height:44px; max-width:100%;
+}
+#toniDock .t-profile p { font-size:14px; margin:8px 0; }
+#toniDock .t-profile button { margin-top:4px; }

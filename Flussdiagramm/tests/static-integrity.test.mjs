@@ -410,7 +410,10 @@ test("Toni reserves space outside the board and uses matching offline artwork", 
 });
 
 test("Toni and its offline catalogue have no provider or request path", () => {
-  const knowledge = readUtf8("toni-wissen.js");
+  const knowledge = readUtf8("toni-wissen.js") + readUtf8("toni-lernen.js");
+  assert.doesNotMatch(knowledge + toniSource, /speechSynthesis|SpeechRecognition|getUserMedia|WebSocket/i);
+  assert.equal(assetVersion(html, "toni-lernen.js"), serviceWorkerStringConst(serviceWorkerSource, "TONI_VERSION"));
+  assert.ok(evaluateServiceWorkerAppShell(serviceWorkerSource).includes("./toni-lernen.js?v=" + assetVersion(html, "toni-lernen.js")));
   assert.doesNotMatch(toniSource + knowledge + html, /TARIF_TONI_API|OpenRouter|tarif-toni-chat|fetch\s*\(|XMLHttpRequest|sendBeacon/i);
   assert.equal(assetVersion(html, "toni-wissen.js"), serviceWorkerStringConst(serviceWorkerSource, "TONI_VERSION"));
   assert.ok(evaluateServiceWorkerAppShell(serviceWorkerSource).includes("./toni-wissen.js?v=" + assetVersion(html, "toni-wissen.js")));
