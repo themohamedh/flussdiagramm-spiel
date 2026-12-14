@@ -20,14 +20,13 @@ test("Themes survive reload, keyboard close returns focus and the chat reserves 
   await openChat(page);
   for (const width of [320, 390, 768, 1024, 1440]) {
     await page.setViewportSize({ width, height: 700 });
-    const result = await page.evaluate(() => {
+    await expect.poll(() => page.evaluate(() => {
       const rect = selector => document.querySelector(selector).getBoundingClientRect();
       const panel = rect("#toniDock");
       return panel.top >= rect(".gamebar").bottom && panel.bottom <= rect(".workspace").top
         && document.documentElement.scrollWidth <= innerWidth + 1
         && rect(".tarif-toni__send").right <= panel.right;
-    });
-    expect(result, String(width)).toBe(true);
+    }), String(width)).toBe(true);
   }
   await page.keyboard.press("Escape");
   await expect(page.locator("#toniPanel")).toBeHidden();
@@ -53,17 +52,12 @@ test("Unavailable storage and reduced motion still allow touch or keyboard help"
 });
 
 test("Programmatic exam change purges drafts, prior replies, tips, links and learning events", async ({ page }) => {
-  let calls = 0;
-  await page.route("**/api/tarif-toni-chat", route => {
-    calls++;
-    return route.fulfill({ json: { kind: "ai", reply: "LERNANTWORT", source: { url: "https://www.bpb.de/", label: "LERNQUELLE" } } });
-  });
   await page.goto("/");
   await openChat(page);
   const input = page.locator(".tarif-toni__input");
-  await input.fill("LERNFRAGE");
+  await input.fill("Was ist eine Schlichtung?");
   await input.press("Enter");
-  await expect(page.locator(".tarif-toni__answer")).toHaveText("LERNANTWORT");
+  await expect(page.locator(".tarif-toni__answer")).toContainText("neutrale Person");
   await input.fill("ENTWURF");
   await page.evaluate(() => {
     window.setGameMode("exam");
@@ -74,31 +68,21 @@ test("Programmatic exam change purges drafts, prior replies, tips, links and lea
     document.querySelector(".t-hint").click();
   });
   await expect(input).toHaveValue("");
-  await expect(dock(page)).not.toContainText(/LERN|ENTWURF|VERTRAULICH/);
+  await expect(dock(page)).not.toContainText(/Schlichtung|neutrale Person|ENTWURF|VERTRAULICH/);
   await expect(dock(page).locator("a[href], .t-actions:visible")).toHaveCount(0);
   await expect(page.locator(".more-info p, #infoPopup.open, .is-focus-card, .is-focus-target").filter({ visible: true })).toHaveCount(0);
-  await input.fill("Warnstreik");
-  await input.press("Enter");
-  await expect(dock(page)).not.toContainText("Warnstreik");
+  await expect(input).toBeHidden();
+  await expect(dock(page).locator("option, a, .t-choices button")).toHaveCount(0);
   await page.locator("#modeLearnBtn").click();
-  await expect(dock(page)).not.toContainText(/LERN|ENTWURF|VERTRAULICH/);
-  expect(calls).toBe(1);
+  await expect(dock(page)).not.toContainText(/Schlichtung|neutrale Person|ENTWURF|VERTRAULICH/);
 });
 
-test("Only a pending request thinks, progress follows placements and a comparison never earns a celebration", async ({ page }) => {
-  await page.addInitScript(() => {
-    window.fetch = () => new Promise(resolve => {
-      window.finish = () => resolve(new Response(JSON.stringify({ kind: "ai", reply: "Testantwort" })));
-    });
-  });
+test("Local answers, progress and comparison follow game events", async ({ page }) => {
   await page.goto("/");
   await openChat(page);
   await page.locator(".tarif-toni__input").fill("Streik?");
   await page.locator(".tarif-toni__send").click();
-  await page.waitForTimeout(1800);
-  await expect(dock(page)).toHaveAttribute("data-motion", "thinking");
-  await expect(page.locator(".tarif-toni__answer")).toHaveAttribute("role", "status");
-  await page.evaluate(() => window.finish());
+  await expect(page.locator(".tarif-toni__answer")).toContainText("Beschäftigte");
   await expect(dock(page)).toHaveAttribute("data-motion", "explaining");
   await page.locator('[data-card-id="c1"]').click();
   await page.locator('[data-key="s1"]').click();
@@ -118,15 +102,17 @@ test("Only a pending request thinks, progress follows placements and a compariso
 
 test.describe("PWA update", () => {
   test.use({ serviceWorkers: "allow" });
-  test("Upgrade removes stale shells, preserves the other scope and works offline", async ({ page, context }) => {
+  test("v38 to v39 preserves the simulator save and both offline editions", async ({ page, context }) => {
     await page.goto("/support.html");
     await page.evaluate(async () => {
-      for (const key of ["flussdiagramm-spiel-v36", "flussdiagramm-spiel-v19", "other-app"]) {
+      // A v38 round after the first decision, stored in the original wire format.
+      localStorage.setItem("tarif-simulator:1", "[0,0,[[1,5]],[]]");
+      for (const key of ["flussdiagramm-spiel-v38", "flussdiagramm-spiel-v19", "flussdiagramm-spiel-sub-v20", "other-app"]) {
         const cache = await caches.open(key);
         await cache.put("./index.html", new Response("stale"));
       }
     });
-    for (const path of ["/", "/Flussdiagramm/"]) {
+    for (const path of ["/Flussdiagramm/", "/"]) {
       await page.goto(path);
       await expect.poll(() => page.evaluate(async () => {
         const registration = await navigator.serviceWorker.getRegistration();
@@ -135,16 +121,38 @@ test.describe("PWA update", () => {
       }), { timeout: 12000 }).toBe(true);
     }
     expect((await page.evaluate(() => caches.keys())).sort()).toEqual([
-      "flussdiagramm-spiel-sub-v20", "flussdiagramm-spiel-v37", "other-app"
+      "flussdiagramm-spiel-sub-v21", "flussdiagramm-spiel-v39", "other-app"
     ]);
     await context.setOffline(true);
     for (const path of ["/Flussdiagramm/", "/"]) {
       await page.goto(path);
       await openChat(page);
       await expect(page.locator(".tarif-toni__svg")).toBeVisible();
+      await page.locator(".tarif-toni__input").fill("Was bedeutet Nachwirkung?");
+      await page.locator(".tarif-toni__input").press("Enter");
+      await expect(page.locator(".tarif-toni__answer")).toContainText("Rechtsnormen");
       await page.locator(".t-hint").click();
       await expect(page.locator(".tarif-toni__answer")).toContainText("Warum verhandeln");
     }
+    await page.getByRole("link", { name: /Tarifverhandlungs-Simulator/ }).click();
+    await page.getByRole("button", { name: "Fortsetzen" }).click();
+    await expect(page.locator("h1")).toHaveText("Was zählt beim Lohn?");
+    await page.locator("aside img").evaluate(img => img.decode());
+    await page.locator("aside summary").click();
+    await expect(page.locator("aside summary + p")).toBeVisible();
+    await page.locator("[data-question]").click();
+    await expect(page.locator("#reply")).toContainText("Tarifkommissionen");
+    await page.selectOption("#goal", "5");
+    await page.locator("[data-index='0']").click();
+    const nextScene = "Erste Verhandlungsrunde";
+    await expect(page.locator("h1")).toHaveText(nextScene);
+    await page.reload();
+    await page.getByRole("button", { name: "Fortsetzen" }).click();
+    await expect(page.locator("h1")).toHaveText(nextScene);
+    await page.getByRole("link", { name: /Flussdiagramm/ }).click();
+    await page.locator("#modeExamBtn").click();
+    await expect(page.locator(".tarif-toni__answer")).toContainText("Prüfungsmodus");
+    await expect(page.locator(".t-hint")).toBeHidden();
   });
 });
 

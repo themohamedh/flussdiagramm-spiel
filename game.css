@@ -20,7 +20,8 @@ html[data-game-view] .app .hero-copy {
 }
 .app .hero-copy h1 { font-size:clamp(26px,3vw,42px); letter-spacing:-.043em; line-height:1.04; margin:0; }
 .app .hero-copy .subtitle { margin:0 auto; max-width:44ch; font-size:16px; line-height:1.35; }
-.app .hero-actions { margin:3px 0 0; gap:0; }
+.app .hero-actions { margin:3px 0 0; gap:8px; }
+.app .hero-actions .simulator-link { grid-column:1 / -1; white-space:normal; padding:8px 12px; font-size:15px; }
 .app .hero-actions .hero-pill-primary { font-size:15px; padding:8px 20px; font-weight:700; }
 .app .gamebar, .app .extras, .game-heading, .gamebar .action-group, .extras .meta-group {
   display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;
