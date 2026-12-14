@@ -400,12 +400,21 @@ test("exam evaluation reveals and clears correctness at the right times", () => 
   );
 });
 
-test("Tarif Toni accounts for the speech bubble before showing messages", () => {
-  const showMessageBody = extractFunctionBody(toniSource, "showMessage");
+test("Toni reserves space outside the board and uses matching offline artwork", () => {
+  const version = serviceWorkerStringConst(serviceWorkerSource, "TONI_VERSION");
+  assert.equal(assetVersion(html, "tarif-toni-robot.js"), version);
+  assert.ok(serviceWorkerSource.includes("./tarif-toni-robot.js?v=${TONI_VERSION}"));
+  assert.match(html, /<div id="toniDock" data-local-only><\/div>/);
+  assert.doesNotMatch(html, /legacy-tarif-toni|toniChatForm/);
+  assert.doesNotMatch(readUtf8("tarif-toni.css"), /position:\s*fixed/);
+});
 
-  assert.match(toniSource, /function getBubbleRectForCandidate\(/, "Toni needs a speech-bubble footprint");
-  assert.match(toniSource, /function getCandidateRects\(/, "Toni candidate scoring must support multiple occupied rects");
-  assert.match(showMessageBody, /findFreePosition\(\{\s*includeBubble:\s*true\s*\}\)/, "Toni must position for the bubble before speaking");
-  assert.match(showMessageBody, /getCollisionCount\(nextPosition,\s*\{\s*includeBubble:\s*true\s*\}\)/, "Toni must detect speech-bubble collisions");
-  assert.match(showMessageBody, /if\s*\(\s*bubbleWouldCollide\s*\)\s*return;/, "Toni must skip obstructive speech bubbles");
+test("Toni and its offline catalogue have no provider or request path", () => {
+  const knowledge = readUtf8("toni-wissen.js") + readUtf8("toni-lernen.js");
+  assert.doesNotMatch(knowledge + toniSource, /speechSynthesis|SpeechRecognition|getUserMedia|WebSocket/i);
+  assert.equal(assetVersion(html, "toni-lernen.js"), serviceWorkerStringConst(serviceWorkerSource, "TONI_VERSION"));
+  assert.ok(evaluateServiceWorkerAppShell(serviceWorkerSource).includes("./toni-lernen.js?v=" + assetVersion(html, "toni-lernen.js")));
+  assert.doesNotMatch(toniSource + knowledge + html, /TARIF_TONI_API|OpenRouter|tarif-toni-chat|fetch\s*\(|XMLHttpRequest|sendBeacon/i);
+  assert.equal(assetVersion(html, "toni-wissen.js"), serviceWorkerStringConst(serviceWorkerSource, "TONI_VERSION"));
+  assert.ok(evaluateServiceWorkerAppShell(serviceWorkerSource).includes("./toni-wissen.js?v=" + assetVersion(html, "toni-wissen.js")));
 });

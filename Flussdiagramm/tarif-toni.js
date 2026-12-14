@@ -5,672 +5,464 @@
   window.__tarifToniLoaded = true;
 
   const STORAGE_KEY = "tarif-toni-preferences";
-  const DEFAULT_SOURCE_URL = "https://www.bpb.de/";
-  const ALLOWED_SOURCE_HOSTS = new Set(["www.bpb.de", "bpb.de"]);
-  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-  const protectedSelector = [
-    "button", ".card", ".slot", ".info-btn", ".status", ".feedback",
-    ".info-popup.open", ".final-overlay.open", ".mode-selector", ".controls",
-    ".hero-panel", ".reference-box", ".board-viewport", ".cards", ".page-footer"
-  ].join(",");
+  const dock = document.getElementById("toniDock");
+  const compact = matchMedia("(max-width: 720px)");
+  const themes = { blue: "Classic Blue", red: "Dark Red", violet: "Neon Violet" };
+  const preferences = loadPreferences();
+  let motionTimer;
+  let sleepTimer;
+  let returnFocus;
+  let visible = true;
 
-  const messages = {
-    learn: [
-      "Brauchst du einen kleinen Tarif-Tipp?",
-      "Schau dir die Reihenfolge noch einmal genau an.",
-      "Gemeinsam kriegen wir das hin.",
-      "Erst auswählen, dann die passende Station anklicken."
-    ],
-    exam: [
-      "Im Prüfungsmodus halte ich mich lieber zurück.",
-      "Konzentrier dich, du schaffst das.",
-      "Diesmal keine Tipps von mir."
-    ],
-    correct: ["Stark, das war richtig!", "Sauber eingeordnet!", "Genau so geht es weiter."],
-    wrong: ["Fast, versuch es noch einmal.", "Kein Problem, prüfe den Ablauf noch einmal."],
-    complete: ["Geschafft! Das war eine starke Tarifrunde.", "Alles richtig. Zeit für einen kleinen Jubel!"]
-  };
+  dock.innerHTML = `
+    <button type="button" class="tarif-toni__restore" hidden>Tarif Toni wieder einblenden</button>
+    <button type="button" id="toniOpenBtn" aria-controls="toniPanel" aria-expanded="false">
+      <span class="t-mini"></span><span>Tarif Toni <b>2.0</b><small></small></span>
+      <span aria-hidden="true">›</span>
+    </button>
+    <aside class="tarif-toni" aria-label="Tarif Toni, digitaler Lernbegleiter">
+      <button class="tarif-toni__character" type="button" aria-controls="toniPanel" aria-expanded="false" aria-label="Tarif Toni fragen">
+        ${window.createToniRobot?.() || "Toni"}
+      </button>
+      <div class="t-intro">
+        <h2>Tarif Toni <b>2.0</b></h2>
+        <div class="tarif-toni__bubble" role="status"></div>
+      </div>
+      <button type="button" class="t-open-chat" aria-controls="toniPanel" aria-expanded="false"></button>
+      <div class="tarif-toni__tools" role="group" aria-label="Tarif Toni steuern">
+        <button type="button" data-toni-action="pause"></button>
+        <button type="button" data-toni-action="minimize" title="Tarif Toni minimieren" aria-label="Tarif Toni minimieren">−</button>
+        <button type="button" data-toni-action="hide" title="Tarif Toni ausblenden" aria-label="Tarif Toni ausblenden">×</button>
+      </div>
+      <section id="toniPanel" class="tarif-toni__ask" aria-label="Tarif Toni fragen" hidden>
+        <div class="t-themes" role="group" aria-label="Glasfarbe">
+          ${Object.entries(themes).map(([key, title]) =>
+            `<button type="button" data-color="${key}" aria-label="${title}" title="${title}"><span></span>${title}</button>`
+          ).join("")}
+        </div>
+        <p class="t-question" hidden></p>
+        <p tabindex="-1" class="tarif-toni__answer" role="status" aria-atomic="true"></p>
+        <div class="tarif-toni__source"></div>
+        <div class="t-choices"></div>
+        <div class="t-follow" role="group" aria-label="Zum Thema weiterlernen"></div>
+        <div class="t-actions">
+          <select class="t-placement" aria-label="Gesetzte Karte erklären" hidden></select>
+          <button type="button" class="t-why">Warum passt das (nicht)?</button>
+          <button type="button" class="t-practice">Karte üben</button>
+          <button type="button" class="t-retry" hidden>Wiederholen</button>
+          <button type="button" class="t-hint">Denkfrage zum Schritt</button>
+          <button type="button" class="t-review">Mein Fortschritt</button>
+        </div>
+        <form class="tarif-toni__form">
+          <input class="tarif-toni__input" type="text" maxlength="240" autocomplete="off" placeholder="Was ist ein Warnstreik?" aria-label="Kurze Frage an Tarif Toni" aria-describedby="toniNotice" required>
+          <button class="tarif-toni__send" type="submit">Fragen</button>
+        </form>
+        <details class="t-profile" hidden></details>
+        <p class="tarif-toni__notice" id="toniNotice">Antworten bleiben auf diesem Gerät. Externe Quellen brauchen Internet. Keine Rechtsberatung.</p>
+      </section>
+    </aside>`;
 
-  const root = document.createElement("aside");
-  root.className = "tarif-toni";
-  root.dataset.motion = "idle";
-  root.setAttribute("aria-label", "Tarif Toni, digitaler Lernbegleiter");
-  root.innerHTML = `
-    <div class="tarif-toni__bubble" role="status" aria-live="polite">
-      <span class="tarif-toni__label">Tarif Toni</span>
-      <span class="tarif-toni__message"></span>
-    </div>
-    <section class="tarif-toni__ask" aria-label="Tarif Toni fragen" hidden>
-      <p class="tarif-toni__answer">Frag mich nach einem Denkanstoß. Ich nutze die bpb-Quellen aus dem Spiel und verrate keine fertige Lösung.</p>
-      <form class="tarif-toni__form">
-        <input class="tarif-toni__input" type="text" maxlength="120" autocomplete="off" placeholder="Kurze Frage an Toni" aria-label="Kurze Frage an Tarif Toni">
-        <button class="tarif-toni__send" type="submit">Tipp</button>
-      </form>
-      <a class="tarif-toni__source" href="${DEFAULT_SOURCE_URL}" target="_blank" rel="noopener noreferrer">Quelle: bpb</a>
-    </section>
-    <div class="tarif-toni__tools" aria-label="Tarif Toni steuern">
-      <button class="tarif-toni__tool" data-toni-action="pause" type="button" title="Animation pausieren" aria-label="Animation pausieren">Ⅱ</button>
-      <button class="tarif-toni__tool" data-toni-action="minimize" type="button" title="Tarif Toni minimieren" aria-label="Tarif Toni minimieren">−</button>
-      <button class="tarif-toni__tool" data-toni-action="hide" type="button" title="Tarif Toni ausblenden" aria-label="Tarif Toni ausblenden">×</button>
-    </div>
-    <button class="tarif-toni__character" type="button" aria-label="Tarif Toni fragen">
-      <svg class="tarif-toni__svg" viewBox="0 0 160 190" aria-hidden="true">
-        <defs>
-          <linearGradient id="toniMetal" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stop-color="#173d68"/><stop offset=".42" stop-color="#071a34"/>
-            <stop offset=".72" stop-color="#0a2b4e"/><stop offset="1" stop-color="#020b1a"/>
-          </linearGradient>
-          <linearGradient id="toniChrome" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stop-color="#bff8ff"/><stop offset=".22" stop-color="#1288bf"/>
-            <stop offset=".55" stop-color="#051a35"/><stop offset=".82" stop-color="#62ecff"/><stop offset="1" stop-color="#06274b"/>
-          </linearGradient>
-          <radialGradient id="toniEye"><stop offset=".2" stop-color="#fff"/><stop offset=".62" stop-color="#dffcff"/><stop offset="1" stop-color="#47dfff"/></radialGradient>
-          <filter id="toniGlow"><feGaussianBlur stdDeviation="2.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
-        </defs>
-        <g class="tarif-toni__shell">
-          <g class="tarif-toni__leg-left"><path d="M59 145 Q55 158 51 170" fill="none" stroke="url(#toniChrome)" stroke-width="9" stroke-linecap="round"/><path d="M38 174 Q52 164 64 174 Q61 183 40 182Z" fill="url(#toniMetal)" stroke="#45dcff" stroke-width="2"/></g>
-          <g class="tarif-toni__leg-right"><path d="M101 145 Q105 158 109 170" fill="none" stroke="url(#toniChrome)" stroke-width="9" stroke-linecap="round"/><path d="M96 174 Q109 164 123 174 Q120 183 98 182Z" fill="url(#toniMetal)" stroke="#45dcff" stroke-width="2"/></g>
-          <g class="tarif-toni__arm-left"><path d="M39 88 Q18 95 19 119 Q18 132 29 136" fill="none" stroke="url(#toniChrome)" stroke-width="9" stroke-linecap="round"/><circle cx="29" cy="138" r="8" fill="url(#toniMetal)" stroke="#45dcff" stroke-width="2"/></g>
-          <g class="tarif-toni__arm-right"><path d="M121 88 Q142 95 141 119 Q142 132 131 136" fill="none" stroke="url(#toniChrome)" stroke-width="9" stroke-linecap="round"/><circle cx="131" cy="138" r="8" fill="url(#toniMetal)" stroke="#45dcff" stroke-width="2"/></g>
-          <rect x="38" y="22" width="84" height="132" rx="42" fill="url(#toniMetal)" stroke="url(#toniChrome)" stroke-width="8"/>
-          <rect x="47" y="31" width="66" height="114" rx="33" fill="none" stroke="#21ddff" stroke-width="2.5" filter="url(#toniGlow)" opacity=".92"/>
-          <path d="M57 46 V32 Q57 8 80 8 Q103 8 103 32 V44" fill="none" stroke="url(#toniChrome)" stroke-width="9" stroke-linecap="round"/>
-          <path d="M59 47 V31 Q59 12 80 12 Q101 12 101 31 V44" fill="none" stroke="#21ddff" stroke-width="2" filter="url(#toniGlow)"/>
-          <g>
-            <ellipse cx="65" cy="76" rx="20" ry="24" fill="url(#toniEye)" stroke="#0b82bb" stroke-width="3"/>
-            <ellipse cx="95" cy="76" rx="20" ry="24" fill="url(#toniEye)" stroke="#0b82bb" stroke-width="3"/>
-            <g class="tarif-toni__eye"><circle cx="68" cy="77" r="8" fill="#04162d"/><circle cx="71" cy="73" r="2.5" fill="#fff"/></g>
-            <g class="tarif-toni__eye"><circle cx="98" cy="77" r="8" fill="#04162d"/><circle cx="101" cy="73" r="2.5" fill="#fff"/></g>
-            <path class="tarif-toni__lid" d="M47 62 Q65 52 82 63 M79 63 Q96 52 113 62" fill="none" stroke="#071b34" stroke-width="6" stroke-linecap="round"/>
-          </g>
-          <path d="M58 108 Q80 128 102 108 Q98 137 80 137 Q62 137 58 108Z" fill="#020b17" stroke="#28dfff" stroke-width="2"/>
-          <path d="M66 116 Q80 124 94 116" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
-          <g filter="url(#toniGlow)">
-            <rect x="103" y="111" width="22" height="27" rx="5" fill="#9f1028" stroke="#ff7890" stroke-width="2"/>
-            <path d="M108 131 L114 117 L120 131 M110 126 H118" fill="none" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"/>
-          </g>
-          <path d="M48 142 Q80 155 112 142" fill="none" stroke="#42e6ff" stroke-width="3" filter="url(#toniGlow)"/>
-        </g>
-      </svg>
-    </button>`;
-  document.body.appendChild(root);
-
-  const restore = document.createElement("button");
-  restore.className = "tarif-toni__restore";
-  restore.type = "button";
-  restore.hidden = true;
-  restore.title = "Tarif Toni wieder einblenden";
-  restore.setAttribute("aria-label", "Tarif Toni wieder einblenden");
-  restore.textContent = "T";
-  document.body.appendChild(restore);
-
+  const find = selector => dock.querySelector(selector);
+  const root = find(".tarif-toni");
+  const restore = find(".tarif-toni__restore");
+  const opener = find("#toniOpenBtn");
+  const toggle = find(".t-open-chat");
+  const robot = find(".tarif-toni__svg");
+  const questionEl = find(".t-question");
+  const hint = find(".t-hint");
+  const review = find(".t-review");
+  const finale = document.createElement("div");
+  finale.className = "t-finale";
+  finale.setAttribute("aria-hidden", "true");
+  document.getElementById("finalTitle").before(finale);
   const character = root.querySelector(".tarif-toni__character");
   const bubble = root.querySelector(".tarif-toni__bubble");
-  const messageEl = root.querySelector(".tarif-toni__message");
   const askPanel = root.querySelector(".tarif-toni__ask");
   const answerEl = root.querySelector(".tarif-toni__answer");
   const formEl = root.querySelector(".tarif-toni__form");
   const inputEl = root.querySelector(".tarif-toni__input");
   const sourceEl = root.querySelector(".tarif-toni__source");
   const pauseButton = root.querySelector('[data-toni-action="pause"]');
-  const eyes = [...root.querySelectorAll(".tarif-toni__eye")];
-  let preferences = loadPreferences();
-  let position = getStartPosition();
-  let behaviorTimer = null;
-  let bubbleTimer = null;
-  let motionTimer = null;
-  let motionName = "idle";
-  let motionEndAt = 0;
-  let motionRemaining = 0;
-  let lastReactionType = "";
-  let lastReactionAt = 0;
-  let moving = false;
-  let activeTravelAnimation = null;
-  let cancelTravel = false;
-  let greetingTimer = null;
-  let deferredMessageTimer = null;
-  const observers = [];
-
-  function clearBehaviorTimer() {
-    clearTimeout(behaviorTimer);
-    behaviorTimer = null;
-  }
-
-  function clearBubbleTimer(closeBubble = false) {
-    clearTimeout(bubbleTimer);
-    bubbleTimer = null;
-    if (closeBubble) bubble.classList.remove("open");
-  }
-
-  function clearMotionTimer() {
-    clearTimeout(motionTimer);
-    motionTimer = null;
-    motionRemaining = 0;
-    root.dataset.motion = "idle";
-  }
-
-  function stopTravel() {
-    cancelTravel = true;
-    if (activeTravelAnimation) {
-      try { activeTravelAnimation.cancel(); }
-      catch { /* Ignore animations that were already finished or canceled. */ }
-    }
-    activeTravelAnimation = null;
-    moving = false;
-  }
-
-  function observeElement(target, callback, options) {
-    if (!target || typeof MutationObserver === "undefined") return;
-    const observer = new MutationObserver(callback);
-    observer.observe(target, options);
-    observers.push(observer);
-  }
 
   function loadPreferences() {
-    try { return { paused: false, minimized: false, hidden: false, ...JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}") }; }
-    catch { return { paused: false, minimized: false, hidden: false }; }
-  }
-
-  function savePreferences() {
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(preferences)); }
-    catch { /* Toni remains usable when storage is unavailable. */ }
+    let saved;
+    try { saved = JSON.parse(localStorage.getItem(STORAGE_KEY)); }
+    catch { /* Restricted storage or malformed legacy settings. */ }
+    return {
+      paused: saved?.paused === true,
+      minimized: saved?.minimized === true,
+      hidden: saved?.hidden === true,
+      theme: Object.hasOwn(themes, saved?.theme) ? saved.theme : "blue"
+    };
   }
 
   function getMode() {
-    return document.querySelector('.mode-option.active')?.dataset.mode === "exam" ? "exam" : "learn";
+    return document.documentElement.dataset.gameMode === "learn"
+      && document.getElementById("modeLearnBtn").classList.contains("active")
+      && !document.getElementById("modeExamBtn").classList.contains("active") ? "learn" : "exam";
   }
 
-  function choose(list) {
-    return list[Math.floor(Math.random() * list.length)];
+  function setMotion(name, duration = 1800) {
+    if (preferences.paused) name = "neutral";
+    clearTimeout(motionTimer);
+    clearTimeout(sleepTimer);
+    dock.dataset.motion = name;
+    if (name === "sleep" || dock.classList.contains("is-still")) return;
+    if (name !== "neutral") motionTimer = setTimeout(() => setMotion("neutral"), duration);
+    else sleepTimer = setTimeout(() => setMotion("sleep"), 60000);
   }
 
-  function getStartPosition() {
-    const size = getSize();
-    return { x: Math.max(10, window.innerWidth - size.width - 18), y: Math.max(70, window.innerHeight - size.height - 18) };
+  function syncMotion() {
+    const still = preferences.paused || preferences.hidden || preferences.minimized || document.hidden || !visible;
+    const wasStill = dock.classList.contains("is-still");
+    dock.classList.toggle("is-still", still);
+    if (still) {
+      dock.dataset.motion = "neutral";
+      clearTimeout(motionTimer);
+      clearTimeout(sleepTimer);
+    } else if (wasStill) setMotion("neutral");
   }
 
-  function getSize() {
-    return window.innerWidth <= 720 ? { width: 96, height: 124 } : { width: 164, height: 208 };
-  }
-
-  function applyPosition() {
-    root.style.setProperty("--toni-x", `${Math.round(position.x)}px`);
-    root.style.setProperty("--toni-y", `${Math.round(position.y)}px`);
-    root.dataset.side = position.x < window.innerWidth / 2 ? "left" : "right";
-  }
-
-  function rectsOverlap(a, b, padding = 12) {
-    return !(a.right + padding < b.left || a.left - padding > b.right || a.bottom + padding < b.top || a.top - padding > b.bottom);
-  }
-
-  function getCandidates() {
-    const { width, height } = getSize();
-    const margin = window.innerWidth <= 720 ? 8 : 16;
-    const maxX = Math.max(margin, window.innerWidth - width - margin);
-    const maxY = Math.max(66, window.innerHeight - height - margin);
-    const midX = Math.max(margin, (window.innerWidth - width) / 2);
-    const midY = Math.max(80, (window.innerHeight - height) / 2);
-    const candidates = [
-      { x: maxX, y: maxY }, { x: margin, y: maxY },
-      { x: maxX, y: 78 }, { x: margin, y: 78 },
-      { x: maxX, y: midY }, { x: margin, y: midY },
-      { x: midX, y: maxY }
-    ];
-    return window.innerWidth <= 720 ? candidates.slice(0, 2) : candidates;
-  }
-
-  function getProtectedRects() {
-    return [...document.querySelectorAll(protectedSelector)]
-      .filter((element) => element.offsetParent !== null && !root.contains(element))
-      .map((element) => element.getBoundingClientRect());
-  }
-
-  function getBubbleRectForCandidate(candidate) {
-    const { width, height } = getSize();
-    const isMobile = window.innerWidth <= 720;
-    const side = candidate.x < window.innerWidth / 2 ? "left" : "right";
-    const offsetX = isMobile ? 66 : 114;
-    const offsetBottom = isMobile ? 82 : 142;
-    const bubbleWidth = bubble.offsetWidth || (isMobile ? Math.min(205, window.innerWidth - 24) : Math.min(270, window.innerWidth - 34));
-    const bubbleHeight = bubble.offsetHeight || (isMobile ? 96 : 82);
-    const left = side === "left"
-      ? candidate.x + offsetX
-      : candidate.x + width - offsetX - bubbleWidth;
-    const top = candidate.y + height - offsetBottom - bubbleHeight;
-
-    return {
-      left,
-      top,
-      right: left + bubbleWidth,
-      bottom: top + bubbleHeight
-    };
-  }
-
-  function getCandidateRects(candidate, options = {}) {
-    const { width, height } = getSize();
-    const rects = [{
-      left: candidate.x,
-      top: candidate.y,
-      right: candidate.x + width,
-      bottom: candidate.y + height
-    }];
-
-    if (options.includeBubble) rects.push(getBubbleRectForCandidate(candidate));
-    return rects;
-  }
-
-  function viewportPenalty(rect) {
-    const margin = window.innerWidth <= 720 ? 8 : 12;
-    let penalty = 0;
-    if (rect.left < margin) penalty += margin - rect.left;
-    if (rect.top < margin) penalty += margin - rect.top;
-    if (rect.right > window.innerWidth - margin) penalty += rect.right - (window.innerWidth - margin);
-    if (rect.bottom > window.innerHeight - margin) penalty += rect.bottom - (window.innerHeight - margin);
-    return penalty;
-  }
-
-  function getCollisionCount(candidate, options = {}) {
-    const protectedRects = options.protectedRects || getProtectedRects();
-    return getCandidateRects(candidate, options).reduce((count, rect) => {
-      return count + protectedRects.filter((protectedRect) => rectsOverlap(rect, protectedRect)).length;
-    }, 0);
-  }
-
-  function scoreCandidate(candidate, protectedRects, options = {}) {
-    const rects = getCandidateRects(candidate, options);
-    const collisions = getCollisionCount(candidate, { ...options, protectedRects });
-    const offscreen = rects.reduce((sum, rect) => sum + viewportPenalty(rect), 0);
-    const distance = Math.hypot(candidate.x - position.x, candidate.y - position.y);
-    return collisions * 10000 + offscreen * 120 + distance * .05 + Math.random() * 80;
-  }
-
-  function findFreePosition(options = {}) {
-    const protectedRects = getProtectedRects();
-    return getCandidates()
-      .map((candidate) => ({ candidate, score: scoreCandidate(candidate, protectedRects, options) }))
-      .sort((a, b) => a.score - b.score)[0]?.candidate || getStartPosition();
-  }
-
-  function showMessage(text, duration = 4300) {
-    if (preferences.hidden || preferences.minimized || !askPanel.hidden) return;
-    const nextPosition = findFreePosition({ includeBubble: true });
-    const bubbleWouldCollide = getCollisionCount(nextPosition, { includeBubble: true }) > 0;
-    position = nextPosition;
-    applyPosition();
-    if (bubbleWouldCollide) return;
-    clearBubbleTimer();
-    messageEl.textContent = text;
-    bubble.classList.add("open");
-    bubbleTimer = setTimeout(() => bubble.classList.remove("open"), duration);
-  }
-
-  function getKnowledge() {
-    return Array.isArray(window.TARIFF_TONI_KNOWLEDGE) ? window.TARIFF_TONI_KNOWLEDGE : [];
-  }
-
-  function getSafeSource(source) {
-    if (!source || typeof source.url !== "string") return { label: "bpb-Quellen im Spiel", url: DEFAULT_SOURCE_URL };
-    try {
-      const url = new URL(source.url, window.location.href);
-      if (url.protocol === "https:" && ALLOWED_SOURCE_HOSTS.has(url.hostname)) {
-        return { label: source.label || "bpb-Quellen im Spiel", url: url.href };
-      }
-    } catch {
-      // Fallback below keeps Toni usable if source data is malformed.
-    }
-    return { label: "bpb-Quellen im Spiel", url: DEFAULT_SOURCE_URL };
-  }
-
-  function normalizeText(text) {
-    return String(text || "")
-      .toLowerCase()
-      .normalize("NFD")
-      .replace(/[\u0300-\u036f]/g, "");
-  }
-
-  function scoreKnowledge(entry, question) {
-    const normalizedQuestion = normalizeText(question);
-    return (entry.keywords || []).reduce((score, keyword) => {
-      return normalizedQuestion.includes(normalizeText(keyword)) ? score + 1 : score;
-    }, 0);
-  }
-
-  function getFocusedStepTip() {
-    const focusedSlot = document.querySelector(".slot.is-focus-target");
-    const key = focusedSlot?.dataset.key;
-    const entry = key ? window.TARIFF_FLOW_LEARNING?.[key] : null;
-    if (!entry) return "";
-    return `Gerade hilft dir vielleicht diese Denkfrage: ${entry.question}`;
-  }
-
-  function findSourceTip(question) {
-    const knowledge = getKnowledge();
-    const ranked = knowledge
-      .map((entry) => ({ entry, score: scoreKnowledge(entry, question) }))
-      .sort((a, b) => b.score - a.score);
-    const match = ranked.find((item) => item.score > 0)?.entry || knowledge[Math.floor(Math.random() * Math.max(1, knowledge.length))];
-    const focusedTip = getFocusedStepTip();
-    return {
-      text: match
-        ? `${match.tip}${focusedTip ? ` ${focusedTip}` : ""}`
-        : focusedTip || "Kleiner Tipp: Schau zuerst, ob es gerade um Verhandlung, Druckmittel oder Ergebnis geht.",
-      source: match || null
-    };
-  }
-
-  function answerQuestion(question) {
-    const trimmedQuestion = question.trim();
-    if (!trimmedQuestion) return;
-    setMotion("thinking", 1600);
-
-    if (getMode() === "exam") {
-      answerEl.textContent = "Im Prüfungsmodus bleibe ich neutral: Ich kann dich motivieren, aber keine fachlichen Hinweise geben. Denk Schritt für Schritt an den Ablauf.";
-      sourceEl.textContent = "Prüfungsmodus: keine Quelle als Tipp";
-      sourceEl.removeAttribute("href");
-      showMessage("Im Prüfungsmodus keine Tipps von mir.");
-      return;
-    }
-
-    const result = findSourceTip(trimmedQuestion);
-    answerEl.textContent = result.text;
-    if (result.source) {
-      const safeSource = getSafeSource(result.source);
-      sourceEl.textContent = `Quelle: ${safeSource.label}`;
-      sourceEl.href = safeSource.url;
+  function showProgress({ correct, total, comparison }) {
+    if (comparison) {
+      bubble.textContent = "Musterlösung zum Vergleichen. Starte eine neue Runde, um selbst zu üben.";
+    } else if (correct === total) {
+      bubble.textContent = `Alle ${total} Stationen stimmen. Stark gemacht!`;
+    } else if (correct > 0) {
+      const encouragement = correct * 2 > total ? "Über die Hälfte geschafft!" : "Weiter so!";
+      bubble.textContent = `${correct} von ${total} Stationen richtig. ${encouragement}`;
     } else {
-      sourceEl.textContent = "Quelle: bpb-Quellen im Spiel";
-      sourceEl.href = DEFAULT_SOURCE_URL;
+      bubble.textContent = "Ich helfe dir beim nächsten Schritt.";
     }
-    showMessage("Ich gebe dir einen kleinen Tipp, keine fertige Lösung.");
+    hint.disabled = comparison || correct === total;
   }
 
-  function setAskPanelOpen(open) {
-    const shouldOpen = Boolean(open && !preferences.hidden && !preferences.minimized);
-    askPanel.hidden = !shouldOpen;
-    root.classList.toggle("is-asking", shouldOpen);
-    character.setAttribute("aria-expanded", String(shouldOpen));
-    if (shouldOpen) {
-      clearBehaviorTimer();
-      stopTravel();
-      position = findFreePosition();
-      applyPosition();
-      clearBubbleTimer(true);
-      inputEl.focus();
-    } else if (!preferences.paused && !preferences.hidden && !preferences.minimized) {
-      scheduleBehavior();
-    }
+  const why = find(".t-why");
+  const placement = find(".t-placement");
+  const choices = find(".t-choices");
+  const notice = find(".tarif-toni__notice");
+  const intro = "Frage nach einem Begriff oder wähle eine gesetzte Karte aus.";
+  const practice = find(".t-practice");
+  let placementAnswer = false;
+
+  function updatePracticeLabel() {
+    practice.textContent = placement.value ? "Feld üben" : "Karte üben";
   }
 
-  function setMotion(name, duration = 1600) {
-    clearTimeout(motionTimer);
-    motionName = name;
-    root.dataset.motion = name;
-    motionRemaining = duration;
-    if (!preferences.paused) scheduleMotionEnd();
-  }
-
-  function scheduleMotionEnd() {
-    clearTimeout(motionTimer);
-    motionEndAt = Date.now() + motionRemaining;
-    motionTimer = window.setTimeout(() => {
-      if (root.dataset.motion === motionName) root.dataset.motion = "idle";
-      motionRemaining = 0;
-    }, motionRemaining);
-  }
-
-  async function travel(kind = "walk") {
-    if (moving || preferences.paused || preferences.hidden || preferences.minimized || reduceMotion.matches || root.contains(document.activeElement)) return;
-    moving = true;
-    cancelTravel = false;
-    const destination = findFreePosition();
-    const dx = destination.x - position.x;
-    const dy = destination.y - position.y;
-    if (Math.hypot(dx, dy) < 60) {
-      setMotion(choose(["thinking", "celebrate"]), 1800);
-      moving = false;
+  const learning = window.createToniLearning(askPanel, () => getMode() === "learn", result => {
+    if (!result) {
+      inputEl.value = "";
+      clearAnswer(intro);
       return;
     }
+    displayAnswer(result);
+  });
 
-    const duration = kind === "hustle" ? 1250 : kind === "hop" ? 1500 : 2200;
-    const curve = Math.min(85, Math.max(30, Math.abs(dx) * .18));
-    setMotion(kind, duration);
-    const frames = [
-      { transform: `translate3d(${position.x}px, ${position.y}px, 0) scale(1) rotate(0deg)` },
-      { transform: `translate3d(${position.x + dx * .48}px, ${position.y + dy * .48 - (kind === "hop" ? 80 : curve)}px, 0) scale(${kind === "hop" ? ".95, 1.05" : "1"}) rotate(${kind === "flip" ? "190deg" : kind === "spin" ? "210deg" : "0deg"})`, offset: .52 },
-      { transform: `translate3d(${destination.x}px, ${destination.y}px, 0) scale(1) rotate(${kind === "flip" || kind === "spin" ? "360deg" : "0deg"})` }
-    ];
-    const animation = root.animate(frames, { duration, easing: "cubic-bezier(.22,.72,.22,1)", fill: "forwards" });
-    activeTravelAnimation = animation;
-    try { await animation.finished; } catch { /* Animation was intentionally interrupted. */ }
-    if (cancelTravel) {
-      activeTravelAnimation = null;
-      moving = false;
-      setMotion("idle", 1);
-      applyPosition();
-      return;
+  function clearAnswer(text) {
+    learning.clear();
+    questionEl.textContent = "";
+    questionEl.hidden = true;
+    sourceEl.replaceChildren();
+    choices.replaceChildren();
+    placementAnswer = false;
+    answerEl.textContent = text;
+  }
+
+  function resetChat(resetProgress = true) {
+    inputEl.value = "";
+    const exam = getMode() === "exam";
+    find(".t-actions").hidden = exam;
+    formEl.hidden = exam;
+    notice.hidden = exam;
+    learning.reset(exam, resetProgress);
+    placement.replaceChildren();
+    placement.hidden = true;
+    updatePracticeLabel();
+    if (exam) {
+      clearAnswer("Im Prüfungsmodus bleiben die Lernhilfen geschlossen. Nimm dir Zeit!");
+      bubble.textContent = "Du schaffst das. Im Prüfungsmodus bleibe ich neutral.";
+    } else {
+      clearAnswer(intro);
+      if (resetProgress) showProgress({ correct: 0, total: document.querySelectorAll(".slot").length });
     }
-    position = destination;
-    animation.cancel();
-    activeTravelAnimation = null;
-    applyPosition();
-    setMotion("idle");
-    moving = false;
+    updateLabels();
+    setMotion("neutral");
   }
 
-  function runBehavior() {
-    if (preferences.paused || preferences.hidden || preferences.minimized) return;
-    const roll = Math.random();
-    if (roll < .4) setMotion(choose(["thinking", "idle"]), 1900);
-    else if (roll < .6) travel("walk");
-    else if (roll < .75) travel("hustle");
-    else if (roll < .88) travel("hop");
-    else if (roll < .97) travel("spin");
-    else travel("flip");
-    scheduleBehavior();
-  }
-
-  function scheduleBehavior(initial = false) {
-    clearBehaviorTimer();
-    if (preferences.paused || preferences.hidden || preferences.minimized) return;
-    const modeDelay = getMode() === "exam" ? 10000 : 0;
-    const delay = initial ? 5000 : reduceMotion.matches ? 60000 : 20000 + modeDelay + Math.random() * 25000;
-    behaviorTimer = setTimeout(runBehavior, delay);
-  }
-
-  function react(type, customMessage) {
-    const now = Date.now();
-    if (type === lastReactionType && now - lastReactionAt < 700) return;
-    lastReactionType = type;
-    lastReactionAt = now;
-
-    if (getMode() === "exam" && (type === "correct" || type === "wrong")) {
-      setMotion("idle", 1200);
-      return;
+  function syncPlacement() {
+    if (getMode() !== "learn") return;
+    const round = window.getToniRound?.();
+    if (!round) return;
+    const previous = placement.value;
+    placement.replaceChildren(new Option("Gesetzte Karte wählen", ""));
+    for (const item of round.items) {
+      placement.add(new Option(`Feld ${item.number} · ${item.label}`, item.key));
     }
-    if (type === "complete") setMotion("celebrate", 2200);
-    else if (type === "correct") setMotion("celebrate", 1500);
-    else if (type === "wrong") setMotion("thinking", 1800);
-    showMessage(customMessage || choose(messages[type]));
+    placement.hidden = !round.items.length;
+    placement.value = round.selected ? "" : round.lastPlacement || "";
+    updatePracticeLabel();
+    if (placementAnswer || round.selected || previous !== placement.value) clearAnswer(intro);
+  }
+
+  function explain(text = "") {
+    const round = window.getToniRound?.();
+    if (!round) return;
+    // Resolve explicit references first. A different or unknown card must
+    // never silently fall back to the most recently filled slot.
+    const numbers = [...text.matchAll(/(?:feld|station|schritt)\s*(\d+)/gi)];
+    const clean = value => value.toLowerCase().replace(/[^a-zäöüß0-9]+/g, " ").trim();
+    let rest = " " + clean(text.replace(/(?:feld|station|schritt)\s*\d+/gi, "")) + " ";
+    rest = rest.replace(/\bwarnstreik\b/g, "warnstreiks");
+    const named = [];
+    for (const entry of [...round.items].sort((a, b) => b.label.length - a.label.length)) {
+      const label = " " + clean(entry.label) + " ";
+      if (rest.includes(label)) {
+        named.push(entry);
+        rest = rest.replace(label, " ");
+      }
+    }
+    rest = rest.replace(/\b(warum|wieso|weshalb|ist|passt|passen|hier|das|diese|meine|die|der|den|zuordnung|wortkarte|karte|nicht|richtig|falsch|in|zu|auf|bei|an|im|erkläre|mir|bitte|gesetzt|zugeordnet)\b/g, "").trim();
+    const key = numbers.length ? "s" + numbers[0][1] : named[0]?.key || placement.value;
+    const item = round.items.find(entry => entry.key === key);
+    if (rest || numbers.length > 1 || named.length > 1 || (numbers.length && named.length && named[0].key !== key)) {
+      return { text: "Welche Zuordnung meinst du? Wähle eine einzelne gesetzte Karte oder nenne die Feldnummer." };
+    }
+    if (!item || (round.selected && !placement.value)) {
+      return { text: round.selected ? `Setze „${round.selected}“ zuerst in ein Feld oder wähle eine bereits gesetzte Karte.` :
+        "Setze zuerst eine Wortkarte ins Diagramm oder wähle eine belegte Station aus." };
+    }
+    placement.value = item.key;
+    updatePracticeLabel();
+    const notes = window.TARIFF_FLOW_ERROR_FEEDBACK;
+    const target = notes[item.key];
+    const card = notes[item.origin];
+    const reason = target.contrasts?.[item.card] || target.reason;
+    const contrast = item.correct || target.contrasts?.[item.card] ? "" :
+      `\n\n„${item.label}“ hat eine andere Funktion. ${window.TARIFF_FLOW_LEARNING[item.origin].why}`;
+    const evidence = item.correct ? [target] : [target, card];
+    return {
+      kind: "Spielmodell", lesson: item.key,
+      text: `Feld ${item.number} · „${item.label}“ passt${item.correct ? "" : " nicht"}. ${reason}${contrast}`,
+      sources: [...new Set(evidence.flatMap(note => [note.source, note.extraSource]).filter(Boolean))]
+    };
+  }
+
+  function answerQuestion(question, action = "question") {
+    if (getMode() !== "learn" || askPanel.hidden) return;
+    const text = question.trim();
+    if (!text) return;
+    if (action === "question" && learning.handle(text)) return;
+    const asksPlacement = action === "why" || action === "question" && /\b(passt|passen|zuordnung|zugeordnet|falsch|richtig|feld|station|karte|wortkarte|schritt)\b/i.test(text);
+    let result;
+    if (action === "hint") {
+      const key = document.querySelector(".slot.is-focus-target")?.dataset.key;
+      result = { lesson: key, text: window.TARIFF_FLOW_LEARNING[key]?.question || "Alle Stationen sind belegt." };
+    } else if (action === "review") result = { text: bubble.textContent };
+    else if (asksPlacement) result = explain(action === "why" ? "" : text);
+    else result = window.ToniWissen.answer(text);
+    if (!result) return;
+    displayAnswer(result, text);
+  }
+
+  function displayAnswer(result, text = "") {
+    if (getMode() !== "learn" || askPanel.hidden) return;
+    questionEl.textContent = text;
+    questionEl.hidden = !text;
+    const lesson = result.lesson || learning.topic(result.title);
+    learning.offer(lesson);
+    placementAnswer = Boolean(lesson || result.exercise);
+    window.ToniWissen.display(result, answerEl, sourceEl, choices, title => {
+      answerQuestion(title);
+      inputEl.focus({ preventScroll: true });
+    });
+    setMotion("explaining", 3800);
+    answerEl.scrollIntoView({ block: "nearest" });
+  }
+
+  for (const control of [practice, find(".t-retry")]) {
+    control.addEventListener("click", () => {
+      if (getMode() !== "learn" || askPanel.hidden) return;
+      learning.handle(control === practice ? "Karte üben" : "Wiederholen");
+      answerEl.focus({ preventScroll: true });
+    });
+  }
+  placement.addEventListener("change", () => {
+    if (getMode() !== "learn") return;
+    updatePracticeLabel();
+    clearAnswer(intro);
+  });
+  window.addEventListener("tarif-toni:selection", syncPlacement);
+
+  function updateLabels() {
+    const label = getMode() === "learn" ? "Toni fragen" : "Motivation";
+    opener.querySelector("small").textContent = label;
+    toggle.textContent = askPanel.hidden ? label : "Chat schließen";
+    character.setAttribute("aria-label", preferences.minimized ? "Tarif Toni vergrößern" : toggle.textContent);
+    for (const button of [character, opener, toggle]) {
+      button.setAttribute("aria-expanded", String(!askPanel.hidden));
+    }
+  }
+
+  function setChat(open, trigger) {
+    if (open) returnFocus = trigger;
+    if (!open && askPanel.hidden) return;
+    if (!open) resetChat(false);
+    else syncPlacement();
+    askPanel.hidden = !open;
+    dock.classList.toggle("is-asking", open);
+    updateLabels();
+    layout();
+    if (open) {
+      setMotion("attention");
+      dock.scrollIntoView({ block: "nearest" });
+      (formEl.hidden ? toggle : inputEl).focus({ preventScroll: true });
+    } else if (!preferences.hidden) {
+      (returnFocus?.getClientRects().length ? returnFocus : character).focus();
+    }
+  }
+
+  function layout() {
+    const mini = compact.matches && !dock.hasAttribute("data-local-only") && askPanel.hidden && !preferences.hidden && !preferences.minimized;
+    opener.hidden = !mini;
+    root.hidden = mini || preferences.hidden;
+    restore.hidden = !preferences.hidden;
+    if (robot && !finale.contains(robot)) (mini ? find(".t-mini") : character).append(robot);
+  }
+
+  function emitState() {
+    window.dispatchEvent(new CustomEvent("tarif-toni:state", { detail: { enabled: !preferences.hidden } }));
   }
 
   function syncPreferences() {
-    root.classList.toggle("is-paused", preferences.paused);
+    if (preferences.hidden || preferences.minimized) setChat(false);
     root.classList.toggle("is-minimized", preferences.minimized);
-    root.hidden = preferences.hidden;
-    restore.hidden = !preferences.hidden;
-    pauseButton.textContent = preferences.paused ? "▶" : "Ⅱ";
+    dock.classList.toggle("is-minimized", preferences.minimized);
+    dock.classList.toggle("is-hidden", preferences.hidden);
+    dock.dataset.theme = preferences.theme;
+    for (const button of dock.querySelectorAll("[data-color]")) {
+      button.setAttribute("aria-pressed", String(button.dataset.color === preferences.theme));
+    }
+    pauseButton.innerHTML = preferences.paused
+      ? '<svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16"><path fill="currentColor" d="M3 1L14 8L3 15Z"/></svg>'
+      : '<svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16"><path stroke="currentColor" stroke-width="3" d="M5 2V14M11 2V14"/></svg>';
     pauseButton.title = preferences.paused ? "Animation fortsetzen" : "Animation pausieren";
     pauseButton.setAttribute("aria-label", pauseButton.title);
-    if (preferences.hidden || preferences.minimized) {
-      setAskPanelOpen(false);
-      clearBubbleTimer(true);
-      clearMotionTimer();
-      stopTravel();
-      clearBehaviorTimer();
-    } else {
-      if (preferences.paused && motionRemaining > 0) {
-        motionRemaining = Math.max(1, motionEndAt - Date.now());
-        clearTimeout(motionTimer);
-      } else if (!preferences.paused && motionRemaining > 0) {
-        scheduleMotionEnd();
-      }
-      if (activeTravelAnimation) {
-        try {
-          if (preferences.paused) activeTravelAnimation.pause();
-          else activeTravelAnimation.play();
-        } catch { /* Ignore animations that cannot be resumed by the browser. */ }
-      }
-      if (preferences.paused) clearBehaviorTimer();
-      else scheduleBehavior();
-    }
-    savePreferences();
-    window.dispatchEvent(new CustomEvent("tarif-toni:state", {
-      detail: { enabled: !preferences.hidden }
-    }));
+    updateLabels();
+    layout();
+    syncMotion();
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(preferences)); }
+    catch { /* Keep the in-memory preferences for this session. */ }
+    emitState();
   }
 
-  character.addEventListener("click", () => {
-    if (preferences.minimized) {
-      preferences.minimized = false;
-      syncPreferences();
-      showMessage("Da bin ich wieder.");
-      return;
+  function enable(enabled) {
+    preferences.hidden = !enabled;
+    if (enabled) preferences.minimized = false;
+    syncPreferences();
+    if (enabled) setMotion("greeting", 2600);
+  }
+
+  for (const button of [character, opener, toggle]) {
+    button.addEventListener("click", () => {
+      if (preferences.minimized) {
+        enable(true);
+        (opener.hidden ? character : opener).focus();
+      } else setChat(askPanel.hidden, button);
+    });
+    button.addEventListener("pointerenter", () => {
+      if (["neutral", "sleep"].includes(dock.dataset.motion)) setMotion("attention");
+    });
+  }
+  dock.addEventListener("keydown", event => {
+    if (event.key === "Escape" && !askPanel.hidden) {
+      event.stopPropagation();
+      setChat(false);
     }
-    setMotion("thinking", 1600);
-    setAskPanelOpen(askPanel.hidden);
-    if (askPanel.hidden) showMessage(choose(messages[getMode()]));
+  });
+  dock.addEventListener("pointerdown", () => setMotion("attention"), { passive: true });
+  dock.addEventListener("click", event => {
+    const button = event.target.closest("button");
+    if (!button) return;
+    if (button.dataset.color) preferences.theme = button.dataset.color;
+    else if (button.dataset.toniAction === "pause") preferences.paused = !preferences.paused;
+    else if (button.dataset.toniAction === "minimize") preferences.minimized = true;
+    else if (button.dataset.toniAction === "hide") preferences.hidden = true;
+    else return;
+    syncPreferences();
+    if (preferences.hidden) restore.focus();
+    else if (preferences.minimized) character.focus();
+    else if (button.dataset.color) setMotion("joy");
+  });
+  restore.addEventListener("click", () => {
+    enable(true);
+    (opener.hidden ? character : opener).focus();
   });
 
-  formEl.addEventListener("submit", (event) => {
+  formEl.addEventListener("submit", event => {
     event.preventDefault();
     answerQuestion(inputEl.value);
     inputEl.value = "";
   });
-
-  root.querySelector(".tarif-toni__tools").addEventListener("click", (event) => {
-    const action = event.target.closest("[data-toni-action]")?.dataset.toniAction;
-    if (!action) return;
-    if (action === "pause") preferences.paused = !preferences.paused;
-    if (action === "minimize") preferences.minimized = !preferences.minimized;
-    if (action === "hide") preferences.hidden = true;
-    if (preferences.minimized || preferences.hidden) setAskPanelOpen(false);
-    syncPreferences();
-  });
-
-  restore.addEventListener("click", () => {
-    preferences.hidden = false;
-    preferences.minimized = false;
-    syncPreferences();
-    showMessage("Da bin ich wieder.");
-  });
-
-  document.addEventListener("pointermove", (event) => {
-    if (preferences.hidden || preferences.paused || preferences.minimized) return;
-    const rect = character.getBoundingClientRect();
-    const x = Math.max(-3, Math.min(3, (event.clientX - (rect.left + rect.width / 2)) / 45));
-    const y = Math.max(-2, Math.min(2, (event.clientY - (rect.top + rect.height / 2)) / 55));
-    eyes.forEach((eye) => { eye.style.transform = `translate(${x}px, ${y}px)`; });
-  }, { passive: true });
-
-  document.addEventListener("dragstart", () => root.classList.add("is-user-active"));
-  document.addEventListener("dragend", () => root.classList.remove("is-user-active"));
-
-  root.addEventListener("focusin", () => {
-    try { activeTravelAnimation?.pause(); }
-    catch { /* Ignore animations that cannot be paused by the browser. */ }
-  });
-  root.addEventListener("focusout", () => {
-    if (!preferences.paused) {
-      try { activeTravelAnimation?.play(); }
-      catch { /* Ignore animations that cannot be resumed by the browser. */ }
-    }
-  });
-
-  document.querySelectorAll(".mode-option").forEach((button) => {
-    button.addEventListener("click", () => {
-      clearTimeout(deferredMessageTimer);
-      deferredMessageTimer = window.setTimeout(() => {
-        deferredMessageTimer = null;
-        showMessage(choose(messages[getMode()]));
-      }, 120);
-    });
-  });
-
-  const status = document.getElementById("status");
-  if (status) {
-    observeElement(status, () => {
-      if (status.classList.contains("is-positive")) react("correct");
-      else if (status.classList.contains("is-negative")) react("wrong");
-    }, { childList: true, attributes: true, attributeFilter: ["class"] });
+  for (const [button, action] of [[hint, "hint"], [review, "review"], [why, "why"]]) {
+    button.addEventListener("click", () => answerQuestion(button.textContent, action));
   }
 
-  const finalOverlay = document.getElementById("finalOverlay");
-  if (finalOverlay) {
-    observeElement(finalOverlay, () => {
-      if (finalOverlay.classList.contains("open")) react("complete");
-    }, { attributes: true, attributeFilter: ["class"] });
-  }
-
-  window.addEventListener("tarif-toni:react", (event) => {
+  window.addEventListener("tarif-toni:request-state", emitState);
+  window.addEventListener("tarif-toni:set-enabled", event => enable(Boolean(event.detail?.enabled)));
+  window.addEventListener("tarif-toni:reset", () => resetChat());
+  window.addEventListener("tarif-toni:progress", event => {
+    if (getMode() !== "learn" || !event.detail) return;
+    syncPlacement();
+    showProgress(event.detail);
+  });
+  window.addEventListener("tarif-toni:react", event => {
+    if (getMode() !== "learn") return;
     const type = event.detail?.type;
-    if (!messages[type]) return;
-    react(type, event.detail?.message);
+    if (type === "correct" || type === "wrong") {
+      const round = window.getToniRound?.();
+      const item = round?.items.find(entry => entry.key === round.lastPlacement);
+      if (item && item.correct === (type === "correct")) learning.record(item.key, item.correct);
+    }
+    if (preferences.hidden || preferences.minimized) return;
+    if (type === "correct") setMotion("joy");
+    if (type === "wrong") setMotion("error", 2500);
+    if (type === "complete" && robot && document.querySelector("#finalOverlay.open")) {
+      finale.dataset.theme = preferences.theme;
+      finale.dataset.motion = "success";
+      finale.classList.toggle("is-still", preferences.paused);
+      finale.append(robot);
+      setMotion("success", 3500);
+    }
   });
-
-  window.addEventListener("tarif-toni:set-enabled", (event) => {
-    const enabled = Boolean(event.detail?.enabled);
-    preferences.hidden = !enabled;
-    if (enabled) {
-      preferences.minimized = false;
-      position = findFreePosition();
-      applyPosition();
-    } else {
-      setAskPanelOpen(false);
+  new MutationObserver(() => {
+    if (!document.querySelector("#finalOverlay.open") && robot && finale.contains(robot)) {
+      robot.remove();
+      layout();
     }
-    syncPreferences();
-    if (enabled) showMessage("Tarif Toni ist wieder da.");
+  }).observe(document.getElementById("finalOverlay"), { attributes: true, attributeFilter: ["class"] });
+
+  if ("IntersectionObserver" in window) {
+    new IntersectionObserver(([entry]) => {
+      if (visible === entry.isIntersecting) return;
+      visible = entry.isIntersecting;
+      syncMotion();
+    }).observe(dock);
+  }
+  compact.addEventListener("change", layout);
+  // Programmatic mode changes and user clicks use the same synchronous reset.
+  // A mismatched mode indicator must also fail closed until both agree.
+  const modeObserver = new MutationObserver(() => {
+    if (find(".t-actions").hidden !== (getMode() === "exam")) resetChat();
   });
-
-  window.addEventListener("resize", () => {
-    stopTravel();
-    position = findFreePosition();
-    applyPosition();
-  }, { passive: true });
-
-  function handleReducedMotionChange() {
-    if (reduceMotion.matches) {
-      stopTravel();
-      clearMotionTimer();
-      root.dataset.motion = "idle";
-    }
-    scheduleBehavior();
-  }
-
-  if (typeof reduceMotion.addEventListener === "function") {
-    reduceMotion.addEventListener("change", handleReducedMotionChange);
-  } else if (typeof reduceMotion.addListener === "function") {
-    reduceMotion.addListener(handleReducedMotionChange);
-  }
-
-  window.addEventListener("beforeunload", () => {
-    clearBehaviorTimer();
-    clearBubbleTimer();
-    clearMotionTimer();
-    clearTimeout(greetingTimer);
-    clearTimeout(deferredMessageTimer);
-    stopTravel();
-    observers.forEach((observer) => observer.disconnect());
-    observers.length = 0;
-    if (typeof reduceMotion.removeEventListener === "function") {
-      reduceMotion.removeEventListener("change", handleReducedMotionChange);
-    } else if (typeof reduceMotion.removeListener === "function") {
-      reduceMotion.removeListener(handleReducedMotionChange);
-    }
-  }, { once: true });
-
-  position = findFreePosition();
-  applyPosition();
+  modeObserver.observe(document.documentElement, { attributeFilter: ["data-game-mode"] });
+  document.querySelectorAll(".mode-option").forEach(button =>
+    modeObserver.observe(button, { attributeFilter: ["class"] }));
+  document.addEventListener("visibilitychange", () => {
+    syncMotion();
+    finale.classList.toggle("is-still", document.hidden || preferences.paused);
+  });
+  window.addEventListener("pagehide", () => resetChat(false));
+  resetChat();
   syncPreferences();
-  scheduleBehavior(true);
-  greetingTimer = window.setTimeout(() => showMessage("Hallo, ich bin Tarif Toni. Klick mich an, wenn du mich brauchst."), 900);
+  setMotion("greeting", 2600);
 })();

@@ -1,10 +1,9 @@
 <!DOCTYPE html>
-<html lang="de">
+<html lang="de" data-game-mode="learn">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Flussdiagramm-Spiel: Tarifrunde & Streik</title>
-  <link rel="stylesheet" href="tarif-toni.css?v=2026-12-11-toni2" />
   <style>
     :root {
       --bg-soft-1: #eaf2fb;
@@ -914,149 +913,6 @@
       visibility: visible;
     }
 
-    .legacy-tarif-toni {
-      position: fixed;
-      z-index: 55;
-      right: 18px;
-      bottom: 18px;
-      width: min(330px, calc(100vw - 24px));
-      display: flex;
-      align-items: flex-end;
-      gap: 9px;
-      pointer-events: none;
-      transform: translate3d(var(--toni-x, 0px), var(--toni-y, 0px), 0);
-      transition: transform 3.2s cubic-bezier(.22, .72, .22, 1);
-      will-change: transform;
-    }
-
-    .legacy-tarif-toni[hidden] { display: none; }
-
-    .toni-figure {
-      flex: 0 0 auto;
-      width: 112px;
-      height: 224px;
-      display: grid;
-      place-items: center;
-      appearance: none !important;
-      -webkit-appearance: none !important;
-      border: 0 !important;
-      border-radius: 0 !important;
-      padding: 0 !important;
-      background: none !important;
-      backdrop-filter: none !important;
-      -webkit-backdrop-filter: none !important;
-      box-shadow: none !important;
-      transform-origin: bottom center;
-      pointer-events: auto;
-      cursor: pointer;
-    }
-
-    .toni-character {
-      display: block;
-      width: 112px;
-      height: 224px;
-      transform-origin: bottom center;
-      transition: transform .18s ease;
-    }
-
-    .toni-character-frame {
-      display: block;
-      width: 100%;
-      height: 100%;
-      border-radius: 44px 44px 36px 36px;
-      background:
-        radial-gradient(circle at 45% 35%, rgba(255, 255, 255, .85) 0 10px, transparent 11px),
-        radial-gradient(circle at 65% 35%, rgba(255, 255, 255, .85) 0 10px, transparent 11px),
-        linear-gradient(150deg, #0a385f, #082344 58%, #071629);
-      filter: drop-shadow(0 10px 6px rgba(25, 48, 72, .3));
-      transform-origin: bottom center;
-      will-change: transform;
-    }
-
-    .legacy-tarif-toni.facing-left .toni-character { transform: scaleX(-1); }
-    .legacy-tarif-toni.is-moving .toni-character-frame {
-      animation: toniRealWalk .62s steps(1, end) infinite, toniRealBob .62s ease-in-out infinite;
-    }
-    .legacy-tarif-toni.is-talking:not(.is-moving) .toni-character-frame {
-      animation: toniRealGuide .8s ease-in-out 2;
-    }
-    .toni-figure:hover,
-    .toni-figure:active {
-      background: none !important;
-      box-shadow: none !important;
-      transform: none;
-    }
-
-    .toni-figure:focus-visible {
-      outline: 2px dashed rgba(47, 129, 255, .78);
-      outline-offset: 2px;
-      background: none !important;
-      box-shadow: none !important;
-      filter: drop-shadow(0 10px 6px rgba(25, 48, 72, .3));
-    }
-
-    .toni-bubble {
-      max-width: 196px;
-      padding: 10px 12px;
-      border: 1px solid rgba(129, 174, 203, .68);
-      border-radius: 16px 16px 4px 16px;
-      color: #234b67;
-      background: rgba(250, 253, 255, .96);
-      box-shadow: 0 10px 24px rgba(32, 78, 108, .18);
-      font-size: .82rem;
-      font-weight: 650;
-      line-height: 1.35;
-      opacity: 0;
-      transform: translateY(5px) scale(.97);
-      transition: opacity .2s ease, transform .2s ease;
-    }
-
-    .legacy-tarif-toni.is-talking .toni-bubble { opacity: 1; transform: translateY(0) scale(1); }
-
-    .toni-chat {
-      position: absolute;
-      right: 0;
-      bottom: 228px;
-      width: min(290px, calc(100vw - 24px));
-      padding: 12px;
-      border: 1px solid rgba(129, 174, 203, .72);
-      border-radius: 18px;
-      color: #234b67;
-      background: rgba(250, 253, 255, .98);
-      box-shadow: 0 18px 38px rgba(32, 78, 108, .24);
-      pointer-events: auto;
-    }
-
-    .toni-chat[hidden] { display: none; }
-    .toni-chat p { margin: 0 0 9px; font-size: .8rem; line-height: 1.4; }
-    .toni-chat-form { display: flex; gap: 7px; }
-    .toni-chat-form input {
-      min-width: 0;
-      flex: 1 1 auto;
-      border: 1px solid #b6cede;
-      border-radius: 10px;
-      padding: 8px 9px;
-      font: inherit;
-      color: #244f73;
-      background: #fff;
-    }
-    .toni-chat-form button { min-height: 38px; padding: 8px 10px; }
-
-    @keyframes toniRealWalk {
-      0%, 49.9% { background-position: 25% center; }
-      50%, 100% { background-position: 50% center; }
-    }
-
-    @keyframes toniRealBob {
-      0%, 100% { transform: translateY(0) rotate(-.6deg); }
-      50% { transform: translateY(-4px) rotate(.6deg); }
-    }
-
-    @keyframes toniRealGuide {
-      0%, 100% { transform: translateY(0) scale(1); }
-      45% { transform: translateY(-3px) scale(1.015); }
-    }
-
     .confetti-piece {
       position: absolute;
       left: var(--start-x);
@@ -1372,11 +1228,6 @@
       .stats-visual { grid-template-columns: 1fr; }
       .bar-row { grid-template-columns: 1fr; gap: 4px; }
       .pie-chart { width: 118px; height: 118px; }
-      .legacy-tarif-toni { right: 8px; bottom: 8px; width: min(270px, calc(100vw - 16px)); }
-      .toni-figure,
-      .toni-character { width: 78px; height: 156px; }
-      .toni-bubble { max-width: 164px; font-size: .76rem; }
-      .toni-chat { bottom: 162px; width: min(250px, calc(100vw - 16px)); }
       .footer-github-link {
         margin-top: 10px;
         font-size: 0.92rem;
@@ -1457,10 +1308,11 @@
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="icon" href="./app-icon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="./app-icon.svg" />
-  <link rel="stylesheet" href="./liquid-glass.css?v=2026-12-10-glasdetails" />
-  <link rel="stylesheet" href="./glass-assets/original-glass.css?v=2026-12-10-glasdetails" />
-  <link rel="stylesheet" href="./game.css?v=2" />
+  <link rel="stylesheet" href="./liquid-glass.css?v=2026-12-13-glasdetails" />
+  <link rel="stylesheet" href="./glass-assets/original-glass.css?v=2026-12-13-glasdetails" />
+  <link rel="stylesheet" href="./game.css?v=3" />
   <link rel="stylesheet" href="./drag.css?v=1" />
+  <link rel="stylesheet" href="tarif-toni.css?v=2026-12-14-lernen" />
 </head>
 <body>
   <main class="app">
@@ -1471,6 +1323,7 @@
         <p class="subtitle">Vom Tarifvertrag zum Streik – bring die 15 Stationen in die richtige Reihenfolge.</p>
         <div class="hero-actions" aria-label="Lernstatus">
           <a data-liquid-link class="hero-pill hero-pill-primary" href="#boardViewport">Zum Flussdiagramm</a>
+          <a data-liquid-link class="hero-pill simulator-link" href="./simulator.html">Tarifverhandlungs-Simulator</a>
         </div>
       </div>
     </section>
@@ -1500,6 +1353,7 @@
         <button data-liquid-control id="solveBtn" title="Lösung erst verfügbar, wenn alle Felder ausgefüllt sind.">Lösung anzeigen</button>
       </div>
     </section>
+    <div id="toniDock"></div>
     <div class="workspace">
       <section class="panel board-wrap" aria-labelledby="boardTitle">
         <header class="game-heading">
@@ -1556,7 +1410,6 @@
       <section class="panel cards-panel" aria-labelledby="cardsTitle">
         <header class="game-heading">
           <h2 id="cardsTitle" tabindex="-1">Wortkarten</h2>
-          <div id="toniDock"></div>
           <span id="remaining"></span>
         </header>
         <div id="cards" class="cards"></div>
@@ -1570,7 +1423,7 @@
         <div id="solveHint" class="solve-hint" role="status" aria-live="polite">Lösung erst verfügbar, wenn alle Felder ausgefüllt sind.</div>
             <div class="meta-group">
               <button data-liquid-control id="soundToggle" aria-pressed="true"><span data-liquid-label>🔊 Ton an</span></button>
-              <button data-liquid-control id="toniToggle" aria-pressed="true"><span data-liquid-label>🧢 Tarif Toni an</span></button>
+              <button data-liquid-control id="toniToggle" aria-pressed="true"><span data-liquid-label>Tarif Toni an</span></button>
             </div>
     <section class="panel view-options" aria-label="Anzeigeoptionen">
       <label for="viewMode">Spielansicht</label>
@@ -1598,7 +1451,7 @@
           <div class="teaching-note">
             <strong>Vorschlag für den Unterricht:</strong> Erst allein oder zu zweit zuordnen, danach für drei ausgewählte Kästchen das Praxisbeispiel lesen und die Denkfrage besprechen. Zum Abschluss vergleichen Gruppen ihre Begründungen.
           </div>
-          <p>Das Diagramm zeigt einen vereinfachten möglichen Ablauf. Reale Tarifrunden können anders verlaufen. Warnstreiks sind erst nach Ablauf der Friedenspflicht zulässig; eine Urabstimmung richtet sich nach den Regeln der jeweiligen Gewerkschaft und ist keine allgemeine gesetzliche Streikvoraussetzung.</p>
+          <p>Das Diagramm zeigt einen vereinfachten möglichen Ablauf. Reale Tarifrunden können anders verlaufen. Warnstreiks sind erst nach Ablauf der Friedenspflicht zulässig; ein längerer Streik setzt üblicherweise gescheiterte Verhandlungen und eine Urabstimmung nach den Regeln der Gewerkschaft voraus.</p>
           <ul class="source-links">
             <li><a href="https://www.bpb.de/kurz-knapp/hintergrund-aktuell/547428/faq-was-ist-ein-streik/" target="_blank" rel="noopener noreferrer">bpb: Was ist ein Streik?</a></li>
             <li><a href="https://www.bpb.de/themen/arbeit/arbeitsmarktpolitik/316978/grundlagen-der-lohnpolitik/" target="_blank" rel="noopener noreferrer">bpb: Tarifverhandlungen und Arbeitskampf</a></li>
@@ -1608,15 +1461,6 @@
       </div>
 
       <div>
-        <section class="assistant-card" aria-labelledby="toniCardTitle">
-          <div class="assistant-avatar" aria-hidden="true">T</div>
-          <div>
-            <span class="eyebrow">Lernhilfe</span>
-            <h3 id="toniCardTitle">Tarif Toni</h3>
-            <p>Dein Lernbegleiter gibt Denkanstöße, bleibt im Prüfungsmodus neutral und nutzt die Quellen aus dem Spiel.</p>
-          </div>
-          <button data-liquid-control id="toniOpenBtn" type="button">Toni fragen</button>
-        </section>
         <div class="topics">
         <button type="button" class="info-btn" data-info-key="tarifverhandlungen" aria-label="Warum ist das wichtig? Tarifverhandlungen">Tarifverhandlungen</button>
         <button type="button" class="info-btn" data-info-key="ergebnis-erzielt" aria-label="Warum ist das wichtig? Ergebnis erzielt">Ergebnis erzielt</button>
@@ -1680,22 +1524,6 @@
 
   <div id="celebrationLayer" class="celebration-layer" aria-hidden="true"></div>
   <div id="tryAgainLayer" class="try-again-layer" aria-hidden="true"></div>
-  <aside id="tarifToni" class="legacy-tarif-toni" aria-label="Alter Tarif Toni, deaktiviert" aria-live="off" hidden>
-    <button id="toniFigure" class="toni-figure" type="button" aria-expanded="false" aria-controls="toniChat" aria-label="Chat mit Tarif Toni öffnen">
-      <span class="toni-character" role="img" aria-label="Tarif Toni als realistischer futuristischer Guide">
-        <span class="toni-character-frame"></span>
-      </span>
-    </button>
-    <div id="toniBubble" class="toni-bubble"></div>
-    <section id="toniChat" class="toni-chat" aria-label="Chat mit Tarif Toni" hidden>
-      <p id="toniChatResponse">Frag mich nach einem Denkanstoß. Im Prüfungsmodus bleibe ich neutral.</p>
-      <form id="toniChatForm" class="toni-chat-form">
-        <input id="toniChatInput" type="text" maxlength="100" autocomplete="off" aria-label="Nachricht an Tarif Toni" placeholder="Kurze Frage an Toni">
-        <button type="submit">Fragen</button>
-      </form>
-    </section>
-  </aside>
-
   <div id="infoPopup" class="info-popup" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="infoTitle">
     <div class="info-card" tabindex="-1">
       <h3 id="infoTitle">Warum ist das wichtig?</h3>
@@ -1731,19 +1559,11 @@
     </div>
   </div>
 
-  <script src="./unterrichtsmaterial.js?v=2026-12-11-lernen"></script>
-  <script>
-    if (window.location.hostname === "themohamedh.github.io") {
-      window.TARIF_TONI_API_URL = "https://flussdiagramm-spiel.vercel.app/api/tarif-toni-chat";
-    }
-  </script>
-  <script src="toni/memory.js?v=2026-12-11-toni2"></script>
-  <script src="toni/learning.js?v=2026-12-11-toni2"></script>
-  <script src="toni/speech.js?v=2026-12-11-toni2"></script>
-  <script src="toni/conversation.js?v=2026-12-11-toni2"></script>
-  <script src="toni/character.js?v=2026-12-11-toni2"></script>
-  <script src="toni/ai.js?v=2026-12-11-toni2"></script>
-  <script src="tarif-toni.js?v=2026-12-11-toni2"></script>
+  <script src="./unterrichtsmaterial.js?v=2026-12-14-lernen"></script>
+  <script src="./toni-wissen.js?v=2026-12-14-lernen"></script>
+  <script src="tarif-toni-robot.js?v=2026-12-14-lernen"></script>
+  <script src="toni-lernen.js?v=2026-12-14-lernen"></script>
+  <script src="tarif-toni.js?v=2026-12-14-lernen"></script>
 
   <script>
     // Alle Karten für die aktuell sichtbaren Felder im Diagramm
@@ -1776,14 +1596,6 @@
     const solveHintEl = document.getElementById("solveHint");
     const soundToggleEl = document.getElementById("soundToggle");
     const toniToggleEl = document.getElementById("toniToggle");
-    const tarifToniEl = document.getElementById("tarifToni");
-    const toniFigureEl = document.getElementById("toniFigure");
-    const toniBubbleEl = document.getElementById("toniBubble");
-    const toniChatEl = document.getElementById("toniChat");
-    const toniChatFormEl = document.getElementById("toniChatForm");
-    const toniChatInputEl = document.getElementById("toniChatInput");
-    const toniChatResponseEl = document.getElementById("toniChatResponse");
-    const toniOpenBtnEl = document.getElementById("toniOpenBtn");
     const infoPopupEl = document.getElementById("infoPopup");
     const infoTitleEl = document.getElementById("infoTitle");
     const infoTextEl = document.getElementById("infoText");
@@ -1813,6 +1625,23 @@
     const LEARNING_MATERIAL = window.TARIFF_FLOW_LEARNING || {};
 
     let selectedCardId = null;
+    let lastPlacement = null;
+
+    // Read a fresh snapshot only on demand. Never send the solution table to Toni.
+    window.getToniRound = () => {
+      if (currentMode !== "learn") return null;
+      return {
+        selected: selectedCardId ? getCardById(selectedCardId)?.label : null,
+        selectedKey: selectedCardId ? STEP_ORDER.find(step => SOLUTION[step] === selectedCardId) : null,
+        lastPlacement,
+        items: STEP_ORDER.filter(key => placed[key]).map(key => ({
+          key, number: STEP_ORDER.indexOf(key) + 1,
+          label: getCardById(placed[key]).label,
+          card: placed[key], correct: placed[key] === SOLUTION[key],
+          origin: STEP_ORDER.find(step => SOLUTION[step] === placed[key])
+        }))
+      };
+    };
     let placed = {}; // slotKey -> cardId
     let rightDecisions = 0;
     let wrongDecisions = 0;
@@ -1833,8 +1662,7 @@
     function activateDialog(dialog, initialFocus) {
       lastFocusedElement = document.activeElement;
       activeDialog = dialog;
-      // Both overlays are direct body children, as are the modern Toni controls.
-      for (const element of new Set([...document.body.children, document.querySelector(".tarif-toni")])) {
+      for (const element of [...document.body.children, document.querySelector(".tarif-toni")]) {
         if (!(element instanceof HTMLElement) || element === dialog) continue;
         dialogBackgroundState.set(element, element.inert);
         element.inert = true;
@@ -1864,33 +1692,12 @@
       }
     });
     let toniEnabled = true;
-    let toniChatOpen = false;
-    let toniMessageTimer = null;
-    let toniMoveTimer = null;
-    let toniMovingTimer = null;
     let celebrationActive = false;
     let tryAgainActive = false;
     let celebrationTimer = null;
     let tryAgainTimer = null;
     const audioToneTimers = new Set();
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const TONI_LEARN_HINTS = [
-      "Denk an die Reihenfolge einer Tarifrunde.",
-      "Was passiert normalerweise, bevor gestreikt wird?",
-      "Schau, welche Schritte eher am Anfang oder Ende liegen."
-    ];
-    const TONI_CORRECT = ["Stark, genau richtig!", "Sauber eingeordnet!", "Das passt zur Tarifrunde."];
-    const TONI_WRONG = [
-      "Fast, aber dieser Schritt gehört wahrscheinlich an eine andere Stelle.",
-      "Nicht schlimm, nochmal überlegen.",
-      "Schau dir die Reihenfolge der Ereignisse nochmal genau an."
-    ];
-    const TONI_EXAM = ["Bleib ruhig und denk Schritt für Schritt.", "Du schaffst das.", "Konzentrier dich auf die Reihenfolge."];
-    const TONI_SUCCESS = [
-      "Tarifrunde abgeschlossen. Stark gemacht!",
-      "Alle Schritte richtig. Das war richtig gut!",
-      "Mission Tarifrunde erfolgreich beendet!"
-    ];
     const STEP_ORDER = ["s1", "s2", "s3", "s4", "s5", "s6", "s7", "s8", "s9", "s10", "s11", "s12", "s13", "s14", "s15"];
     const SLOT_CONFIRMATIONS = {
       s1: "Die Kündigung des bisherigen Tarifvertrags bereitet im Modell die neue Tarifrunde vor.",
@@ -1987,9 +1794,6 @@
     gridObserver.observe(boardEl);
 
     function updateLearningButtons() {
-      const more = document.querySelector(".more-info");
-      more.hidden = currentMode === "exam" && !examEvaluated;
-      if (more.hidden) more.open = false;
       infoButtons.forEach((button) => {
         button.hidden = currentMode === "exam" && !didComplete && !solutionWasShown;
       });
@@ -2022,8 +1826,7 @@
     }
 
     function openLearningPopup(key) {
-      if (currentMode === "exam" && !examEvaluated) return;
-      notifyTarifToni("hint", key);
+      if (currentMode !== "learn" && !solutionWasShown && !didComplete) return;
       const entry = LEARNING_MATERIAL[key];
       if (!entry) return;
       infoTextEl.replaceChildren();
@@ -2100,150 +1903,20 @@
       playTone({ frequency: 260, duration: 0.12, type: "sawtooth", volume: 0.035 });
     }
 
-    function chooseToniMessage(messages) {
-      return messages[Math.floor(Math.random() * messages.length)];
-    }
-
-    function showToniMessage(message, duration = 4200) {
-      if (!toniEnabled) return;
-      clearTimeout(toniMessageTimer);
-      toniBubbleEl.textContent = message;
-      tarifToniEl.classList.remove("is-talking");
-      void tarifToniEl.offsetWidth;
-      tarifToniEl.classList.add("is-talking");
-      toniMessageTimer = setTimeout(() => tarifToniEl.classList.remove("is-talking"), duration);
-    }
-
-    function stopLegacyToniActivity() {
-      clearTimeout(toniMessageTimer);
-      clearTimeout(toniMoveTimer);
-      clearTimeout(toniMovingTimer);
-      toniMessageTimer = null;
-      toniMoveTimer = null;
-      toniMovingTimer = null;
-      tarifToniEl.classList.remove("is-talking", "is-moving");
-    }
-
-    function notifyTarifToni(type, key, cardId) {
-      // No task, card or correctness crosses the exam boundary.
-      if (currentMode === "exam" && type !== "reset") return;
-      const detail = currentMode === "exam" ? { mode: "exam", type } : {
-        mode: "learn", type, key, cardId, focus: getCurrentFocusKey(),
-        score: STEP_ORDER.filter(id => placed[id] === SOLUTION[id]).length,
-        total: STEP_ORDER.length, attempts, errors: wrongAttempts
-      };
-      window.dispatchEvent(new CustomEvent("tarif-toni:context", { detail }));
-    }
-
-    function isToniMovementPaused() {
-      return !toniEnabled || reducedMotion.matches || toniChatOpen;
-    }
-
-    function overlapsImportantArea(candidate) {
-      const importantElements = document.querySelectorAll(".controls, .card, .slot, .info-card, .final-card, input");
-      return [...importantElements].some((element) => {
-        const rect = element.getBoundingClientRect();
-        if (rect.width === 0 || rect.height === 0) return false;
-        const padding = 12;
-        return candidate.left < rect.right + padding
-          && candidate.right > rect.left - padding
-          && candidate.top < rect.bottom + padding
-          && candidate.bottom > rect.top - padding;
-      });
-    }
-
-    function getSafeToniTarget() {
-      const margin = window.matchMedia("(max-width: 640px)").matches ? 8 : 18;
-      const width = tarifToniEl.offsetWidth;
-      const height = tarifToniEl.offsetHeight;
-      const maxLeft = Math.max(margin, window.innerWidth - width - margin);
-      const maxTop = Math.max(margin, window.innerHeight - height - margin);
-      const isMobile = window.matchMedia("(max-width: 640px)").matches;
-
-      for (let attempt = 0; attempt < 24; attempt += 1) {
-        const left = isMobile
-          ? (attempt % 2 === 0 ? margin : maxLeft)
-          : margin + Math.random() * Math.max(0, maxLeft - margin);
-        const top = isMobile
-          ? Math.max(margin, maxTop - (attempt % 3) * Math.min(120, maxTop / 3))
-          : margin + Math.random() * Math.max(0, maxTop - margin);
-        const candidate = { left, top, right: left + width, bottom: top + height };
-        if (!overlapsImportantArea(candidate)) return candidate;
-      }
-
-      return { left: maxLeft, top: maxTop, right: maxLeft + width, bottom: maxTop + height };
-    }
-
-    function moveTarifToni() {
-      if (isToniMovementPaused()) return;
-      const margin = window.matchMedia("(max-width: 640px)").matches ? 8 : 18;
-      const baseLeft = window.innerWidth - tarifToniEl.offsetWidth - margin;
-      const baseTop = window.innerHeight - tarifToniEl.offsetHeight - margin;
-      const target = getSafeToniTarget();
-      const currentLeft = tarifToniEl.getBoundingClientRect().left;
-      tarifToniEl.classList.toggle("facing-left", target.left < currentLeft);
-      tarifToniEl.classList.add("is-moving");
-      clearTimeout(toniMovingTimer);
-      requestAnimationFrame(() => {
-        tarifToniEl.style.setProperty("--toni-x", `${Math.round(target.left - baseLeft)}px`);
-        tarifToniEl.style.setProperty("--toni-y", `${Math.round(target.top - baseTop)}px`);
-      });
-      toniMovingTimer = setTimeout(() => tarifToniEl.classList.remove("is-moving"), 3400);
-    }
-
-    function scheduleToniMovement(delay = 30000) {
-      clearTimeout(toniMoveTimer);
-      toniMoveTimer = null;
-      if (isToniMovementPaused()) return;
-      toniMoveTimer = setTimeout(() => {
-        moveTarifToni();
-        scheduleToniMovement();
-      }, delay);
-    }
-
-    function setToniChatOpen(open) {
-      toniChatOpen = open && toniEnabled;
-      toniChatEl.hidden = !toniChatOpen;
-      toniFigureEl.setAttribute("aria-expanded", String(toniChatOpen));
-      toniFigureEl.setAttribute("aria-label", toniChatOpen ? "Chat mit Tarif Toni schließen" : "Chat mit Tarif Toni öffnen");
-      if (toniChatOpen) {
-        clearTimeout(toniMoveTimer);
-        toniChatInputEl.focus();
-      } else {
-        scheduleToniMovement(30000);
-        if (toniEnabled) toniFigureEl.focus();
-      }
-    }
-
-    function answerToniChat() {
-      const question = toniChatInputEl.value.trim();
-      if (!question) return;
-      const answer = currentMode === "exam"
-        ? chooseToniMessage(TONI_EXAM)
-        : chooseToniMessage(TONI_LEARN_HINTS);
-      toniChatResponseEl.textContent = answer;
-      toniChatInputEl.value = "";
-      showToniMessage(answer);
+    function notifyTarifToni(type) {
+      window.dispatchEvent(new CustomEvent("tarif-toni:react", { detail: { type } }));
     }
 
     function updateToniToggleButton(enabled) {
       toniEnabled = enabled;
-      toniToggleEl.querySelector("[data-liquid-label]").textContent = enabled ? "🧢 Tarif Toni an" : "🧢 Tarif Toni aus";
+      toniToggleEl.querySelector("[data-liquid-label]").textContent = enabled ? "Tarif Toni an" : "Tarif Toni aus";
       toniToggleEl.setAttribute("aria-pressed", String(enabled));
       toniToggleEl.hidden = false;
       toniToggleEl.style.display = "";
     }
 
-    function setToniEnabled(enabled, notifyModernToni = true) {
-      updateToniToggleButton(enabled);
-      tarifToniEl.hidden = true;
-      stopLegacyToniActivity();
-      setToniChatOpen(false);
-      if (notifyModernToni) {
-        window.dispatchEvent(new CustomEvent("tarif-toni:set-enabled", {
-          detail: { enabled }
-        }));
-      }
+    function setToniEnabled(enabled) {
+      window.dispatchEvent(new CustomEvent("tarif-toni:set-enabled", { detail: { enabled } }));
     }
 
     function playCelebrationSound() {
@@ -2423,7 +2096,7 @@
 
     function selectCard(id) {
       selectedCardId = id;
-      notifyTarifToni("select", null, id);
+      window.dispatchEvent(new Event("tarif-toni:selection"));
       for (const card of cardsEl.children) {
         const selected = card.dataset.cardId === id;
         card.classList.toggle("selected", selected);
@@ -2676,7 +2349,7 @@
     }
 
     function openInfoPopup(infoKey) {
-      if (currentMode === "exam" && !examEvaluated) return;
+      if (currentMode !== "learn" && !solutionWasShown && !didComplete) return;
       const text = WHY_IMPORTANT_TEXT[infoKey];
       if (!text) return;
       infoTextEl.replaceChildren();
@@ -2699,9 +2372,12 @@
 
     function markGameEdited() {
       if (currentMode === "exam") {
-        examEvaluated = false;
+        infoTextEl.replaceChildren();
+        infoTitleEl.textContent = "Lerninfo";
+        learningSummaryEl.textContent = "";
+        mistakeAnalysisEl.textContent = "";
         solutionWasShown = false;
-        clearTryAgainAnimation();
+        examEvaluated = false;
         rightDecisions = 0;
         wrongDecisions = 0;
         wrongAttempts = 0;
@@ -2771,7 +2447,6 @@
       finalOverlayEl.classList.add("open");
       finalOverlayEl.setAttribute("aria-hidden", "false");
       triggerSuccessCelebration();
-      showToniMessage(chooseToniMessage(TONI_SUCCESS), 6500);
       notifyTarifToni("complete");
       updateLearningButtons();
       activateDialog(finalOverlayEl, finalRestartBtnEl);
@@ -2817,15 +2492,14 @@
         button.classList.toggle("active", button.dataset.mode === currentMode);
         button.setAttribute("aria-pressed", String(button.dataset.mode === currentMode));
       });
+      document.documentElement.dataset.gameMode = currentMode;
       if (modeChanged) resetAll();
       if (currentMode === "learn") {
         setStatusState(null, "Wähle eine Wortkarte und tippe auf ein Feld.");
         setFeedbackState(null, "Du kannst die Karte auch am Griff ins Diagramm ziehen.");
-        showToniMessage(chooseToniMessage(TONI_LEARN_HINTS));
       } else {
         setStatusState(null, "Prüfungsmodus aktiv: Arbeite möglichst selbstständig ohne Hilfetexte.");
         setFeedbackState(null, "Zuordnungen werden gesammelt. Die komplette Auswertung erscheint am Ende.");
-        showToniMessage(chooseToniMessage(TONI_EXAM));
       }
       applyModePresentation();
     }
@@ -2837,7 +2511,7 @@
       markGameEdited();
       playClickSound();
       delete placed[key];
-      notifyTarifToni("remove");
+      lastPlacement = null;
       slot.classList.remove("correct", "wrong");
       setSlotText(slot);
       selectedCardId = null;
@@ -2874,6 +2548,7 @@
       }
 
       placed[key] = cardId;
+      lastPlacement = currentMode === "learn" ? key : null;
       setSlotText(slot, card.label);
       slot.classList.remove("correct", "wrong");
 
@@ -2887,12 +2562,10 @@
           playCorrectSound();
           setStatusState("positive", "Richtige Zuordnung gesetzt.");
           setFeedbackState("positive", `Richtig! „${card.label}“. ${SLOT_CONFIRMATIONS[key]} Öffne jetzt das Fragezeichen am Kästchen.`);
-          showToniMessage(chooseToniMessage(TONI_CORRECT));
-          notifyTarifToni("correct", key, cardId);
+          notifyTarifToni("correct");
         } else {
           setStatusState(null, "Zuordnung gespeichert.");
           setFeedbackState(null, "Zuordnung gespeichert.");
-          showToniMessage(chooseToniMessage(TONI_EXAM));
         }
       } else {
         if (currentMode === "learn") {
@@ -2904,12 +2577,10 @@
           setStatusState("negative", "Diese Zuordnung ist noch nicht korrekt.");
           setFeedbackState("negative", "Nicht korrekt.");
           appendPlacementExplanations([key]);
-          showToniMessage(chooseToniMessage(TONI_WRONG), 5200);
-          notifyTarifToni("wrong", key, cardId);
+          notifyTarifToni("wrong");
         } else {
           setStatusState(null, "Zuordnung gespeichert.");
           setFeedbackState(null, "Zuordnung gespeichert.");
-          showToniMessage(chooseToniMessage(TONI_EXAM));
         }
       }
 
@@ -2948,6 +2619,9 @@
       updateFocusMode();
       updateSolveButtonState();
       updateLearningButtons();
+      window.dispatchEvent(new CustomEvent("tarif-toni:progress", {
+        detail: currentMode === "learn" ? { correct, total: slots.length, comparison: solutionWasShown } : null
+      }));
       showCompletionOverlay();
     }
 
@@ -2956,13 +2630,12 @@
     }
 
     function updateSolveButtonState() {
-      const locked = currentMode === "exam" && !examEvaluated;
-      const isComplete = allSlotsFilled() && !locked;
+      const isComplete = allSlotsFilled();
       solveBtnEl.disabled = !isComplete;
       solveBtnEl.setAttribute("aria-disabled", String(!isComplete));
+      solveBtnEl.title = isComplete ? "Lösung anzeigen" : SOLVE_LOCK_HINT;
       solveHintEl.hidden = isComplete;
-      if (!isComplete) solveHintEl.textContent = locked ? "Erst alle Felder belegen und mit „Prüfen“ abgeben." : SOLVE_LOCK_HINT;
-      solveBtnEl.title = isComplete ? "Lösung anzeigen" : solveHintEl.textContent;
+      if (!isComplete) solveHintEl.textContent = SOLVE_LOCK_HINT;
     }
 
     function checkAll() {
@@ -3053,7 +2726,14 @@
     }
 
     function resetAll() {
+      window.dispatchEvent(new Event("tarif-toni:reset"));
+      if (infoPopupEl.classList.contains("open")) closeInfoPopup();
+      infoTextEl.replaceChildren();
+      infoTitleEl.textContent = "Lerninfo";
+      learningSummaryEl.textContent = "";
+      document.querySelector(".more-info").open = false;
       placed = {};
+      lastPlacement = null;
       selectedCardId = null;
       rightDecisions = 0;
       wrongDecisions = 0;
@@ -3065,11 +2745,6 @@
       didComplete = false;
       solutionWasShown = false;
       examEvaluated = false;
-      notifyTarifToni("reset");
-      infoTextEl.replaceChildren();
-      learningSummaryEl.replaceChildren();
-      finalStatsEl.replaceChildren();
-      if (activeDialog === infoPopupEl) closeInfoPopup();
       deck = shuffle(CARD_ITEMS);
       slots.forEach((slot) => {
         slot.classList.remove("correct", "wrong", "drag-over");
@@ -3085,8 +2760,6 @@
       closeFinalOverlay();
       finalTitleEl.textContent = "Spiel erfolgreich abgeschlossen";
       clearTryAgainAnimation();
-      scheduleToniMovement();
-      if (toniEnabled) showToniMessage(currentMode === "learn" ? chooseToniMessage(TONI_LEARN_HINTS) : chooseToniMessage(TONI_EXAM));
       renderCards();
       updateProgress();
       updateConnectors();
@@ -3097,10 +2770,9 @@
 
     function solveAll() {
       if (!allSlotsFilled()) return;
-      if (currentMode === "exam" && !examEvaluated) return;
-      notifyTarifToni("solution");
       solutionWasShown = true;
       placed = {};
+      lastPlacement = null;
       slots.forEach((slot) => {
         const key = slot.dataset.key;
         const card = getCardById(SOLUTION[key]);
@@ -3207,32 +2879,8 @@
       setToniEnabled(!toniEnabled);
     });
 
-    toniOpenBtnEl.addEventListener("click", () => {
-      registerInteraction();
-      playClickSound();
-      setToniEnabled(true);
-      const modernToniButton = document.querySelector(".tarif-toni__character");
-      if (modernToniButton) {
-        modernToniButton.click();
-      } else {
-        setToniChatOpen(true);
-      }
-    });
-
     window.addEventListener("tarif-toni:state", (event) => {
       updateToniToggleButton(Boolean(event.detail?.enabled));
-    });
-
-    toniFigureEl.addEventListener("click", () => {
-      registerInteraction();
-      playClickSound();
-      setToniChatOpen(!toniChatOpen);
-    });
-
-    toniChatFormEl.addEventListener("submit", (event) => {
-      event.preventDefault();
-      registerInteraction();
-      answerToniChat();
     });
 
     modeButtons.forEach((button) => {
@@ -3269,17 +2917,9 @@
         closeFinalOverlay();
         return;
       }
-      if (toniChatOpen) setToniChatOpen(false);
     });
 
-    window.addEventListener("resize", () => {
-      tarifToniEl.style.setProperty("--toni-x", "0px");
-      tarifToniEl.style.setProperty("--toni-y", "0px");
-      scheduleToniMovement(2500);
-    });
-    reducedMotion.addEventListener?.("change", () => scheduleToniMovement());
     window.addEventListener("beforeunload", () => {
-      stopLegacyToniActivity();
       audioToneTimers.forEach((timer) => clearTimeout(timer));
       audioToneTimers.clear();
     });
@@ -3309,7 +2949,7 @@
     window.dispatchEvent(new CustomEvent("tarif-toni:request-state"));
   </script>
 
-  <script type="module" src="./glass-assets/original-glass.js?v=2026-12-10-glasdetails"></script>
+  <script type="module" src="./glass-assets/original-glass.js?v=2026-12-13-glasdetails"></script>
   <script>
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => navigator.serviceWorker.register("./service-worker.js").catch(() => {}));

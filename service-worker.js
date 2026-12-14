@@ -1,24 +1,26 @@
 const CACHE_PREFIX = "flussdiagramm-spiel-";
-const CACHE_NAME = `${CACHE_PREFIX}v37`;
-const CONTENT_VERSION = "2026-12-11-lernen";
-const TONI_VERSION = "2026-12-11-toni2";
-const DESIGN_VERSION = "2026-12-10-glasdetails";
+const CACHE_NAME = `${CACHE_PREFIX}v40`;
+const CONTENT_VERSION = "2026-12-14-lernen";
+const TONI_VERSION = "2026-12-14-lernen";
+const DESIGN_VERSION = "2026-12-13-glasdetails";
 const REQUIRED_APP_SHELL = [
   "./",
   "./index.html",
-  "./game.css?v=2",
+  "./simulator.html",
+  "./simulator/style.css",
+  "./simulator/app.js",
+  "./simulator/model.js",
+  "./simulator/toni.svg",
+  "./game.css?v=3",
   "./drag.css?v=1",
   `./glass-assets/original-glass.css?v=${DESIGN_VERSION}`,
   `./glass-assets/original-glass.js?v=${DESIGN_VERSION}`,
   `./liquid-glass.css?v=${DESIGN_VERSION}`,
   `./unterrichtsmaterial.js?v=${CONTENT_VERSION}`,
+  `./toni-lernen.js?v=${TONI_VERSION}`,
+  `./toni-wissen.js?v=${TONI_VERSION}`,
   `./tarif-toni.css?v=${TONI_VERSION}`,
-  `./toni/memory.js?v=${TONI_VERSION}`,
-  `./toni/learning.js?v=${TONI_VERSION}`,
-  `./toni/speech.js?v=${TONI_VERSION}`,
-  `./toni/conversation.js?v=${TONI_VERSION}`,
-  `./toni/character.js?v=${TONI_VERSION}`,
-  `./toni/ai.js?v=${TONI_VERSION}`,
+  `./tarif-toni-robot.js?v=${TONI_VERSION}`,
   `./tarif-toni.js?v=${TONI_VERSION}`,
   "./manifest.webmanifest",
   "./streik-arbeitsrecht.jpg",
@@ -49,7 +51,7 @@ self.addEventListener("activate", (event) => {
     caches.keys()
       .then((keys) => Promise.all(
         keys
-          .filter((key) => key.startsWith(CACHE_PREFIX) && key !== CACHE_NAME)
+          .filter((key) => key.startsWith(CACHE_PREFIX) && key !== CACHE_NAME && !key.startsWith("flussdiagramm-spiel-sub-"))
           .map((key) => caches.delete(key))
       ))
       .then(() => self.clients.claim())
@@ -58,6 +60,8 @@ self.addEventListener("activate", (event) => {
 
 self.addEventListener("fetch", (event) => {
   if (event.request.method !== "GET" || new URL(event.request.url).origin !== self.location.origin) return;
+  // The nested standalone edition owns its own cache and navigation fallback.
+  if (event.request.url.startsWith(new URL("./Flussdiagramm/", self.location.href).href)) return;
   const isNavigation = event.request.mode === "navigate";
   const isStaticAsset = isAppShellRequest(event.request);
 

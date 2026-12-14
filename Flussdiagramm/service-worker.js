@@ -1,8 +1,8 @@
-const CACHE_PREFIX = "flussdiagramm-spiel-";
-const CACHE_NAME = `${CACHE_PREFIX}v19`;
-const CONTENT_VERSION = "2026-12-07-fehlererklaerungen";
-const TONI_VERSION = "2026-07-03-stability";
-const DESIGN_VERSION = "2026-12-07-originalglas";
+const CACHE_PREFIX = "flussdiagramm-spiel-sub-";
+const CACHE_NAME = `${CACHE_PREFIX}v22`;
+const CONTENT_VERSION = "2026-12-14-lernen";
+const TONI_VERSION = "2026-12-14-lernen";
+const DESIGN_VERSION = "2026-12-13-glasdetails";
 const REQUIRED_APP_SHELL = [
   "./",
   "./index.html",
@@ -10,7 +10,10 @@ const REQUIRED_APP_SHELL = [
   `./glass-assets/original-glass.js?v=${DESIGN_VERSION}`,
   "./liquid-glass.css",
   `./unterrichtsmaterial.js?v=${CONTENT_VERSION}`,
+  `./toni-lernen.js?v=${TONI_VERSION}`,
+  `./toni-wissen.js?v=${TONI_VERSION}`,
   `./tarif-toni.css?v=${TONI_VERSION}`,
+  `./tarif-toni-robot.js?v=${TONI_VERSION}`,
   `./tarif-toni.js?v=${TONI_VERSION}`,
   "./manifest.webmanifest",
   "./app-icon.svg"
@@ -40,7 +43,7 @@ self.addEventListener("activate", (event) => {
     caches.keys()
       .then((keys) => Promise.all(
         keys
-          .filter((key) => key.startsWith(CACHE_PREFIX) && key !== CACHE_NAME)
+          .filter((key) => key === "flussdiagramm-spiel-v19" || (key.startsWith(CACHE_PREFIX) && key !== CACHE_NAME))
           .map((key) => caches.delete(key))
       ))
       .then(() => self.clients.claim())
@@ -66,9 +69,10 @@ self.addEventListener("fetch", (event) => {
         return response;
       })
       .catch(async () => {
-        const cached = await caches.match(event.request) || await caches.match(event.request, { ignoreSearch: true });
+        const cache = await caches.open(CACHE_NAME);
+        const cached = await cache.match(event.request) || await cache.match(event.request, { ignoreSearch: true });
         if (cached) return cached;
-        if (event.request.mode === "navigate") return await caches.match("./index.html") || Response.error();
+        if (event.request.mode === "navigate") return await cache.match("./index.html") || Response.error();
         return Response.error();
       })
   );
