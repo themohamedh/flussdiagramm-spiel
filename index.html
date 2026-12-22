@@ -1310,7 +1310,7 @@
   <link rel="apple-touch-icon" href="./app-icon.svg" />
   <link rel="stylesheet" href="./liquid-glass.css?v=2026-12-13-glasdetails" />
   <link rel="stylesheet" href="./glass-assets/original-glass.css?v=2026-12-13-glasdetails" />
-  <link rel="stylesheet" href="./game.css?v=4" />
+  <link rel="stylesheet" href="./game.css?v=5" />
   <link rel="stylesheet" href="./drag.css?v=2" />
   <link rel="stylesheet" href="tarif-toni.css?v=2026-12-14-lernen" />
 </head>
@@ -1358,15 +1358,20 @@
       <section class="panel board-wrap" aria-labelledby="boardTitle">
         <header class="game-heading">
           <h2 id="boardTitle">Flussdiagramm</h2>
-          <span class="pan-hint">↔ Verschieben</span>
+          <div class="board-key">
+            <span>Verhandlung</span><span class="group-action">Aktion</span><span class="group-result">Ergebnis</span>
+          </div>
           <a class="deck-link" href="#cardsTitle">Zu den Wortkarten</a>
         </header>
-      <div class="board-viewport" id="boardViewport">
+      <div class="board-viewport" id="boardViewport" tabindex="-1">
       <div class="board" id="board">
         <svg class="flow" id="flowSvg" aria-hidden="true">
           <defs>
             <marker id="arrow" markerWidth="14" markerHeight="14" refX="11" refY="5" orient="auto-start-reverse" markerUnits="userSpaceOnUse">
-              <path d="M1,1 L11,5 L1,9 Q3,5 1,1 z" fill="#7b9cbd"></path>
+              <path d="M1,1 L11,5 L1,9 Q3,5 1,1 z" fill="#36647c"></path>
+            </marker>
+            <marker id="arrowCorrect" markerWidth="14" markerHeight="14" refX="11" refY="5" orient="auto-start-reverse" markerUnits="userSpaceOnUse">
+              <path d="M1,1 L11,5 L1,9 Q3,5 1,1 z"></path>
             </marker>
           </defs>
 
@@ -1411,6 +1416,7 @@
         <header class="game-heading">
           <h2 id="cardsTitle" tabindex="-1">Wortkarten</h2>
           <span id="remaining"></span>
+          <a class="deck-link" href="#boardViewport">Zum Diagramm</a>
         </header>
         <div id="cards" class="cards"></div>
       </section>
@@ -1773,7 +1779,11 @@
         const { from, to } = edge.dataset;
         const a = boxes[from], b = boxes[to];
         const mid = (a.bottom + b.y) / 2;
-        let path = `M${a.cx} ${a.bottom} V${mid} H${b.cx} V${b.y - 2}`;
+        // Keep both incoming arrows separate where branches meet.
+        const entry = to === "s15" || to === "s3"
+          ? Math.max(b.x + 30, Math.min(a.cx, b.right - 30))
+          : b.cx;
+        let path = `M${a.cx} ${a.bottom} V${mid} H${entry} V${b.y - 3}`;
         if (from === "s5") {
           path = `M${a.right} ${a.cy} H${rail} V${b.cy} H${b.right + 2}`;
         } else if (a.y === b.y) {
@@ -2113,9 +2123,40 @@
       return target && boardEl.contains(target) ? target : null;
     }
 
+    function refreshDropTarget() {
+      const target = dropTarget(pickup);
+      if (target === pickup.target) return;
+      pickup.target?.classList.remove("drag-over");
+      target?.classList.add("drag-over");
+      pickup.target = target;
+    }
+
+    // Pointer capture keeps the grip active while the document moves under it.
+    // Scroll only in the edge zones, and stop at the first or last row.
+    function scrollPickup(now) {
+      if (!pickup?.preview) return;
+      pickup.frame = null;
+      const zone = Math.min(88, innerHeight * .15);
+      const y = pickup.clientY;
+      const direction = y < zone ? y / zone - 1 : y > innerHeight - zone ? 1 - (innerHeight - y) / zone : 0;
+      if (!direction) return;
+      const rect = boardEl.getBoundingClientRect();
+      const limit = direction < 0 ? Math.min(0, rect.top - zone) : Math.max(0, rect.bottom + zone - innerHeight);
+      if (!limit) return;
+      const elapsed = Math.min(40, now - pickup.lastFrame);
+      pickup.lastFrame = now;
+      const speed = (reducedMotion.matches ? .65 : 1.15) * Math.min(1, Math.abs(direction));
+      const dy = Math.sign(direction) * Math.min(Math.abs(limit), Math.max(1, elapsed * speed));
+      const before = scrollY;
+      window.scrollBy({ top: dy, behavior: "instant" });
+      refreshDropTarget();
+      if (scrollY !== before) pickup.frame = requestAnimationFrame(scrollPickup);
+    }
+
     function endPickup(event) {
       if (!pickup || (event && pickup.pointerId !== event.pointerId)) return;
-      const { source, preview, pointerId, target } = pickup;
+      const { source, preview, pointerId, target, frame } = pickup;
+      if (frame != null) cancelAnimationFrame(frame);
       pickup = null;
       if (source.hasPointerCapture(pointerId)) source.releasePointerCapture(pointerId);
       suppressClick = Boolean(preview) || event?.type !== "pointerup";
@@ -2147,7 +2188,6 @@
       if (!pickup || pickup.pointerId !== event.pointerId) return;
       const { source, x, y } = pickup;
       if (!pickup.preview && Math.hypot(event.clientX - x, event.clientY - y) < 6) return;
-      const target = dropTarget(event);
       if (!pickup.preview) {
         releasePress(event.pointerId);
         const preview = document.createElement("div");
@@ -2160,10 +2200,12 @@
         boardEl.classList.add("is-dragging");
         slots.forEach(slot => slot.classList.toggle("is-valid-target", !placed[slot.dataset.key]));
       }
-      if (target !== pickup.target) {
-        pickup.target?.classList.remove("drag-over");
-        target?.classList.add("drag-over");
-        pickup.target = target;
+      pickup.clientX = event.clientX;
+      pickup.clientY = event.clientY;
+      refreshDropTarget();
+      if (pickup.frame == null) {
+        pickup.lastFrame = performance.now();
+        pickup.frame = requestAnimationFrame(scrollPickup);
       }
       // Keep the label inside the viewport, including over the first row.
       const inset = Math.min(115, window.innerWidth * .38);
@@ -2176,13 +2218,21 @@
       cardsEl.addEventListener(type, endPickup);
     }
     window.addEventListener("blur", () => endPickup());
+    window.addEventListener("scroll", () => {
+      if (pickup?.preview) refreshDropTarget();
+    }, { passive: true });
     document.addEventListener("keydown", (event) => {
       if (event.key !== "Escape" || activeDialog || event.defaultPrevented) return;
-      if (pickup) endPickup();
+      if (pickup) {
+        const source = pickup.source;
+        endPickup();
+        source.focus({ preventScroll: true });
+        source.scrollIntoView({ block: "nearest", behavior: "instant" });
+      }
       else if (selectedCardId && (cardsEl.contains(event.target) || boardEl.contains(event.target))) {
         const selected = cardsEl.querySelector(".selected");
         selectCard(null);
-        selected?.focus({ preventScroll: true });
+        selected?.focus();
       }
     });
 
@@ -2212,11 +2262,14 @@
           if (used || (event.detail && suppressClick)) return;
           registerInteraction();
           selectCard(selectedCardId === card.id ? null : card.id);
-          if (!selectedCardId || (event.detail && !touchSelection)) return;
+          if (!selectedCardId) return;
+          // Always use document order, including in exams. Never look up the solution here.
           const target = slots.find((slot) => !placed[slot.dataset.key]) || slots[0];
+          const rect = target.getBoundingClientRect();
+          const visible = rect.top >= 0 && rect.bottom <= innerHeight;
+          if (visible && event.detail && !touchSelection) return;
           target.focus({ preventScroll: true });
-          // Leave both page and diagram untouched when the target is already visible.
-          target.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "instant" });
+          if (!visible) target.scrollIntoView({ block: "start", behavior: "instant" });
         });
 
         el.addEventListener("keydown", (event) => {
@@ -2926,20 +2979,6 @@
 
     // Initialzustand
     slots.forEach((slot) => setSlotText(slot));
-    const viewport = document.getElementById("boardViewport");
-    viewport.scrollLeft = slots[0].offsetLeft + slots[0].offsetWidth / 2 - viewport.clientWidth / 2;
-    let previousBoardWidth = viewport.clientWidth;
-    new ResizeObserver(() => {
-      const width = viewport.clientWidth;
-      if (width < previousBoardWidth) {
-        const focused = viewport.contains(document.activeElement) ? document.activeElement.closest(".slot") : null;
-        const center = focused
-          ? focused.offsetLeft + focused.offsetWidth / 2
-          : viewport.scrollLeft + previousBoardWidth / 2;
-        viewport.scrollLeft = center - width / 2;
-      }
-      previousBoardWidth = width;
-    }).observe(viewport);
     renderCards();
     updateProgress();
     updateConnectors();
