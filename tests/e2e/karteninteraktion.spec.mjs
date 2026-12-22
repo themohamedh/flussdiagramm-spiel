@@ -188,3 +188,51 @@ test("Der Ziehgriff erreicht nach Richtungswechsel auch die letzte Station", asy
   await expect(last).toHaveText((await source.innerText()).trim());
   await expect(page.locator(".drag-preview, .drag-over, .dragging")).toHaveCount(0);
 });
+
+test("Vom letzten Griff zur ersten Station mit Abstand zum Systemrand", async ({ page, isMobile }) => {
+  test.skip(!isMobile, "Prüft Touch im flachen Querformat");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.setViewportSize({ width: 568, height: 320 });
+  await page.goto("/");
+  await page.getByRole("link", { name: "Zum Flussdiagramm", exact: true }).tap();
+  await page.getByRole("link", { name: "Zu den Wortkarten" }).tap();
+  const source = page.locator("#cards .card").last();
+  await source.evaluate(el => el.scrollIntoView({ block: "center" }));
+  const grip = source.locator(".grip");
+  const start = await center(grip);
+  const box = await grip.boundingBox();
+  expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(44);
+  const slot = firstSlot(page);
+  expect((await slot.boundingBox()).y).toBeLessThan(-800);
+  const input = await pointer(page, true);
+  await input.down(start);
+  await input.move({ x: start.x, y: 48 });
+  // Wait until the first row has left the scrolling zone before releasing.
+  await expect.poll(async () => (await slot.boundingBox()).y, { timeout: 10000 }).toBeGreaterThanOrEqual(80);
+  await input.move(await center(slot));
+  await expect(slot).toHaveClass(/drag-over/);
+  await input.release();
+  await expect(slot).toHaveText((await source.innerText()).trim());
+  await expect(page.locator(".drag-preview, .dragging")).toHaveCount(0);
+});
+
+test("Seitlicher Sicherheitsabstand und langer Kartentext im Querformat", async ({ page, isMobile }) => {
+  test.skip(!isMobile, "Prüft Touch mit simuliertem Displayausschnitt");
+  await page.setViewportSize({ width: 844, height: 390 });
+  const session = await page.context().newCDPSession(page);
+  await session.send("Emulation.setSafeAreaInsetsOverride", { insets: { left: 54, right: 0 } });
+  await page.goto("/");
+  await page.getByRole("link", { name: "Zum Flussdiagramm", exact: true }).tap();
+  const board = await page.locator("#boardViewport").boundingBox();
+  expect(board.x).toBeGreaterThanOrEqual(54);
+  expect(board.x + board.width).toBeLessThanOrEqual(844 - 54);
+  await page.getByRole("link", { name: "Zu den Wortkarten" }).tap();
+  const source = card(page, "c4");
+  await source.evaluate(el => el.scrollIntoView({ block: "center" }));
+  const input = await pointer(page, true);
+  await input.down(await center(source.locator(".grip")));
+  await input.move({ x: 412, y: 132 });
+  await expect(page.locator(".drag-preview")).toBeInViewport({ ratio: 1 });
+  await input.cancel();
+  await expect(page.locator(".drag-preview")).toHaveCount(0);
+});
