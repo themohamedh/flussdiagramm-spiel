@@ -108,19 +108,53 @@ html[data-game-view] .app .hero-copy {
 #board [data-key="s13"] { grid-area:6/3; }
 #board [data-key="s14"] { grid-area:7/3; }
 #board [data-key="s15"] { grid-area:8/2; }
-.workspace #cards { align-content:start; padding:5px 8px 8px 5px; gap:10px; }
+/* One stationary backdrop for the whole deck. The curved highlights and
+   inset edges stay on the cards, without a blur layer per scrolling item. */
+.workspace .cards-panel {
+  background:
+    radial-gradient(ellipse at 4% 68%, #6bd8c775, transparent 53%),
+    radial-gradient(ellipse at 92% 14%, #78bcf57a, transparent 58%),
+    var(--lens-field);
+}
+.workspace #cards { align-content:start; padding:6px 8px 8px 6px; gap:10px; }
 #cards .card {
-  display:flex; align-items:center; text-align:left; min-height:52px; padding:10px 12px; border-radius:13px;
-  background:linear-gradient(#fff,#f4fbff); color:var(--ink); border:1px solid #9dbdce;
-  box-shadow:0 3px 0 #cbdfe8,0 5px 10px #22466009; font-size:15px; line-height:1.25; font-weight:600;
-  letter-spacing:-.01em; transform:none; filter:none; hyphens:auto; touch-action:pan-y;
+  display:flex; align-items:center; text-align:left; min-height:52px; padding:10px 12px;
+  border-radius:var(--premium-radius-md); border:1px solid #49819d91;
+  color:var(--lens-ink); font-size:15px; line-height:1.25; font-weight:600;
+  transform:none; filter:none; hyphens:auto; touch-action:pan-y;
+  background:
+    radial-gradient(ellipse 75% 100% at 20% -45%, #fff, #ffffff30 97%, transparent 100%),
+    linear-gradient(155deg, #ffffffa6, #ffffff26 56%, #ffffff80),
+    #ffffff30;
+  box-shadow:inset 0 2px 1px #fff, inset 0 -2px 2px #ffffffce,
+    inset 0 -5px 8px #23789f24, 0 3px 6px #16496926;
+  transition:transform 150ms ease-out, box-shadow 150ms ease-out, border-color 150ms ease-out;
 }
 html[data-game-view="desktop"] #cards .card { grid-column:span 2; }
 #cards .card[data-card-id="c4"], html[data-game-view="desktop"] #cards .card[data-card-id="c4"] { grid-column:1/-1; }
-#cards .card.is-focus-card { border-color:#08759c; box-shadow:0 0 0 2px #86d7ee,0 3px 0 #80c4d5; }
-#cards .card.selected { background:#104965; color:white; border-color:#104965; box-shadow:0 0 0 3px #8bdced; }
-#cards .card.dragging { opacity:.48; box-shadow:inset 0 0 0 2px #096e90; }
-#cards .card.used { color:#48677b; background:#e4edf3; border:1px dashed #7894a4; box-shadow:none; opacity:1; cursor:default; text-decoration:line-through; }
+#cards .card.is-focus-card {
+  border-color:var(--premium-cyan); background-color:#7ee6ff75;
+  box-shadow:inset 0 0 0 2px #ffffffda, 0 0 0 2px #08759c, 0 4px 8px #12658138;
+}
+#cards .card.selected, .drag-preview {
+  background:linear-gradient(155deg, #23687bf5, #174d64ed 55%, #123a50f5);
+  color:white; border-color:#174d64;
+  box-shadow:inset 0 2px 1px #b1f3ffb0, inset 0 -2px 2px #6dddf880,
+    0 0 0 2px white, 0 3px 8px #124e6a66;
+}
+#cards .card.dragging {
+  border:1px dashed var(--premium-cyan); background:#ffffff75; color:var(--ink);
+  box-shadow:inset 0 2px 6px #18496533;
+}
+#cards .card.used {
+  color:var(--muted); background:#eff7fab3; border:1px dashed #648596;
+  box-shadow:inset 0 1px 3px #1649691a; opacity:1; cursor:default; text-decoration:line-through;
+}
+@media (prefers-contrast:more), (prefers-reduced-transparency:reduce) {
+  .workspace .cards-panel, #cards .card { background:white; border-color:var(--muted); }
+  #cards .card.selected, .drag-preview { background:var(--ink); }
+  #cards .card.dragging, #cards .card.used { background:#e4edf3; }
+}
 .workspace .response { grid-column:1/-1; padding:12px 20px; display:flex; gap:8px 20px; align-items:baseline; flex-wrap:wrap; }
 .response #status, .response #feedback { background:none; padding:0; margin:0; min-height:0; color:var(--muted); border:0; font-size:15px; box-shadow:none; text-align:left; }
 .response #status { font-weight:700; color:var(--ink); }
@@ -138,14 +172,18 @@ html[data-game-view="desktop"] #cards .card { grid-column:span 2; }
   outline:3px solid #063568; outline-offset:3px; z-index:6;
 }
 @media (hover:hover) and (pointer:fine) {
-  #cards .card:not(.used):not(.dragging):hover { transform:translateY(-2px); border-color:#127397; }
+  #cards .card:where(:not(.used, .dragging, .is-pressed)):hover { transform:translateY(-2px); border-color:var(--premium-cyan); }
   #board .slot.empty:hover { border-style:solid; }
 }
-.app .gamebar button, #board .slot[data-key], #cards .card, .app .hero-actions a {
+.app .gamebar button, #board .slot[data-key], .app .hero-actions a {
   transition:transform 125ms ease-out,opacity 125ms ease-out;
 }
-.app .gamebar button:active, #cards .card:not(.used):active, #board .slot[data-key]:active, .app .hero-actions a:active {
+.app .gamebar button:active, #board .slot[data-key]:active, .app .hero-actions a:active {
   transform:scale(.965); box-shadow:inset 0 0 0 3px #006689; transition-duration:55ms;
+}
+#cards .card:not(.used, .dragging):is(:active, .is-pressed) {
+  transform:scale(.975); transition-duration:55ms;
+  box-shadow:inset 0 0 0 2px #55cbe8, inset 0 3px 6px #0e435c42;
 }
 @media (max-width:1099px) {
   .gamebar .action-group { flex:1 0 100%; justify-content:center; }
@@ -191,11 +229,19 @@ html[data-game-view="compact"] .resources { grid-template-columns:minmax(0,1fr);
   .app .gamebar button, #cards .card, #board .slot[data-key], .app .hero-actions a { transform:none !important; }
 }
 @media (forced-colors:active) {
-  .app .gamebar, .workspace .panel, #board, #cards .card, #board .slot[data-key] { background:Canvas; color:CanvasText; }
-  .gamebar .mode-selector .mode-option.active, #cards .card.selected, #board .slot.drag-over { border:2px solid Highlight; }
+  .app .gamebar, .workspace .panel, #board, #board .slot[data-key] { background:Canvas; color:CanvasText; }
+  .gamebar .mode-selector .mode-option.active, #board .slot.drag-over { border:2px solid Highlight; }
+  #cards .card, #cards .card.is-focus-card, #cards .card.dragging, #cards .card.used {
+    color:ButtonText; border-color:ButtonText; background:ButtonFace; box-shadow:none;
+  }
+  #cards .card.is-focus-card { border:3px double Highlight; }
+  #cards .card.selected:not(.dragging), .drag-preview {
+    background:Highlight; color:HighlightText; border-color:HighlightText; box-shadow:none;
+  }
+  #cards .card.used { color:GrayText; border-color:GrayText; }
   .app :focus-visible, #board .slot:focus-visible, #cards .card:focus-visible { outline-color:Highlight; }
 }
-.app button.is-pressed, .app .hero-actions a.is-pressed, #cards .card.is-pressed, #board .slot[data-key].is-pressed {
+.app button.is-pressed, .app .hero-actions a.is-pressed, #board .slot[data-key].is-pressed {
   transform:scale(.965); box-shadow:inset 0 0 0 3px #006689; transition-duration:55ms;
 }
 #board .slot-learning-btn { border-radius:50%; font-weight:750; }
