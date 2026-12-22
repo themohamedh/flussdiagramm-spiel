@@ -119,3 +119,27 @@ test("Reduzierte Bewegung erhält den sichtbaren Tastaturfokus ohne Einrastanima
       a.playState === "running" && a.effect.getComputedTiming().activeDuration > 1).length)).toBe(0);
   }
 });
+
+test("Glas bleibt auf den Karten, der Systemkontrast erhält Auswahl und Fokus", async ({ page, isMobile }) => {
+  await openBoard(page, isMobile);
+  const source = card(page, "c2");
+  await expect(source).toHaveCSS("background-image", /radial-gradient/);
+  await expect(source).toHaveCSS("touch-action", "pan-y");
+  await expect(source.locator(".grip")).toHaveCSS("touch-action", "none");
+  await expect(page.locator("#cards canvas")).toHaveCount(0);
+
+  await page.emulateMedia({ forcedColors: "active", reducedMotion: "reduce" });
+  await expect(source).toHaveCSS("background-image", "none");
+  await source.press("Enter");
+  await expect(source).toHaveAttribute("aria-pressed", "true");
+  const surface = (item) => item.evaluate(el => getComputedStyle(el).backgroundColor);
+  expect(await surface(source)).not.toBe(await surface(card(page, "c3")));
+  await page.keyboard.press("Escape");
+  await expect(source).toBeFocused();
+  await expect(source).toHaveCSS("outline-style", "solid");
+  await expect(source).toHaveCSS("transform", "none");
+  await source.press("Space");
+  await page.keyboard.press("Enter");
+  await expect(source).toHaveCSS("text-decoration-line", "line-through");
+  await expect(source.locator(".grip")).toBeHidden();
+});
