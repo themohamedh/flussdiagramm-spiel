@@ -110,7 +110,10 @@ test.describe("Offline-Spielansicht", () => {
 
 test("Das Diagramm steht über den Karten und braucht keinen eigenen Scrollbereich", async ({ page }) => {
   await page.goto("/");
-  for (const [width, height] of [[320, 568], [390, 844], [600, 900], [768, 1024], [820, 1180], [1180, 820], [1440, 900], [1920, 1040]]) {
+  for (const [width, height] of [
+    [320, 568], [375, 667], [390, 844], [402, 874], [430, 932], [440, 956], [600, 900],
+    [744, 1133], [768, 1024], [820, 1180], [834, 1194], [1024, 1366], [1180, 820], [1440, 900], [1920, 1040]
+  ]) {
     await page.setViewportSize({ width, height });
     await page.getByRole("link", { name: "Zum Flussdiagramm", exact: true }).click();
     const layout = await page.evaluate(() => {
@@ -160,4 +163,33 @@ test("Sprunglinks und Tab führen im Prüfungsmodus ohne Lösungshinweis durch b
   await expect(page.locator('[data-key="s2"]')).toBeFocused();
   await page.keyboard.press("Escape");
   await expect(page.locator('[data-card-id="c14"]')).toBeInViewport();
+});
+
+test("Ein gewähltes Prüfungsfeld bleibt bei Drehung und Split View sichtbar", async ({ page, isMobile }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  await page.locator("#modeExamBtn").click();
+  await page.getByRole("link", { name: "Zum Flussdiagramm", exact: true }).click();
+  await page.getByRole("link", { name: "Zu den Wortkarten" }).click();
+  const source = page.locator('[data-card-id="c14"]');
+  if (isMobile) await source.tap();
+  else await source.press("Space");
+  for (const [width, height] of [
+    [844, 390], [390, 844], [744, 1133], [1133, 744], [507, 1024], [820, 1180], [390, 640]
+  ]) {
+    await page.setViewportSize({ width, height });
+    await expect(slot(page)).toBeFocused();
+    await expect(slot(page)).toBeInViewport({ ratio: 1 });
+    await expect(source).toHaveAttribute("aria-pressed", "true");
+    const margins = await page.locator(".app").evaluate(el => {
+      const box = el.getBoundingClientRect();
+      return [box.left, document.documentElement.clientWidth - box.right];
+    });
+    expect(Math.abs(margins[0] - margins[1])).toBeLessThan(1);
+  }
+  await expect(page.locator(".is-focus-target, .is-focus-card")).toHaveCount(0);
+  await page.keyboard.press("Tab");
+  await expect(page.locator('[data-key="s2"]')).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(source).toBeFocused();
 });

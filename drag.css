@@ -46,8 +46,8 @@
 }
 
 @media (pointer: coarse) {
-  #cards .card { padding-inline-end: 38px; }
-  .card .grip { width: 36px; }
+  #cards .card { padding-inline-end: 46px; }
+  .card .grip { width: 44px; }
 }
 
 @media (forced-colors: active) {

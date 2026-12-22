@@ -330,7 +330,11 @@ html[data-game-view="compact"] .resources { grid-template-columns:minmax(0,1fr);
   .app .extras { padding-right:65px; }
 }
 @media (pointer:coarse) and (max-height:500px) {
-  html[data-game-view="compact"] .app { width:calc(100% - 74px); margin-left:8px; }
+  /* Toni lives in the page. Reserve only the actual landscape safe area. */
+  html[data-game-view="compact"] .app {
+    --side-inset:max(2%, env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
+    width:calc(100% - 2 * var(--side-inset));
+  }
 }
 
 /* Quiet supporting surfaces: mirror the switcher lens without blurring the puzzle. */

@@ -1310,8 +1310,8 @@
   <link rel="apple-touch-icon" href="./app-icon.svg" />
   <link rel="stylesheet" href="./liquid-glass.css?v=2026-12-13-glasdetails" />
   <link rel="stylesheet" href="./glass-assets/original-glass.css?v=2026-12-13-glasdetails" />
-  <link rel="stylesheet" href="./game.css?v=5" />
-  <link rel="stylesheet" href="./drag.css?v=2" />
+  <link rel="stylesheet" href="./game.css?v=6" />
+  <link rel="stylesheet" href="./drag.css?v=3" />
   <link rel="stylesheet" href="tarif-toni.css?v=2026-12-14-lernen" />
 </head>
 <body>
@@ -2118,6 +2118,23 @@
         : "Auswahl aufgehoben. Wähle eine Karte.");
     }
 
+    // Keep the active destination in reach across rotation and Split View.
+    // Height-only browser chrome changes must not fight ordinary page scrolling.
+    let gameWidth = innerWidth;
+    window.addEventListener("resize", () => {
+      if (innerWidth === gameWidth) return;
+      gameWidth = innerWidth;
+      const field = document.activeElement;
+      if (!field.matches("#board .slot") || (!selectedCardId && !field.matches(":focus-visible"))) return;
+      requestAnimationFrame(() => {
+        if (pickup || activeDialog || document.activeElement !== field) return;
+        const rect = field.getBoundingClientRect();
+        if (rect.top < 0 || rect.bottom > innerHeight) {
+          field.scrollIntoView({ block: "nearest", behavior: "instant" });
+        }
+      });
+    });
+
     function dropTarget(event) {
       const target = document.elementFromPoint(event.clientX, event.clientY)?.closest(".slot.empty");
       return target && boardEl.contains(target) ? target : null;
@@ -2136,7 +2153,8 @@
     function scrollPickup(now) {
       if (!pickup?.preview) return;
       pickup.frame = null;
-      const zone = Math.min(88, innerHeight * .15);
+      // Leave room for a fingertip and system gestures on short screens.
+      const zone = Math.min(88, innerHeight * (touchSelection ? .25 : .15));
       const y = pickup.clientY;
       const direction = y < zone ? y / zone - 1 : y > innerHeight - zone ? 1 - (innerHeight - y) / zone : 0;
       if (!direction) return;
@@ -2145,7 +2163,8 @@
       if (!limit) return;
       const elapsed = Math.min(40, now - pickup.lastFrame);
       pickup.lastFrame = now;
-      const speed = (reducedMotion.matches ? .65 : 1.15) * Math.min(1, Math.abs(direction));
+      const intensity = Math.min(1, Math.abs(direction) * (touchSelection ? 2 : 1));
+      const speed = (reducedMotion.matches ? .65 : 1.15) * intensity;
       const dy = Math.sign(direction) * Math.min(Math.abs(limit), Math.max(1, elapsed * speed));
       const before = scrollY;
       window.scrollBy({ top: dy, behavior: "instant" });
@@ -2196,6 +2215,7 @@
         preview.textContent = getCardById(source.dataset.cardId).label;
         document.body.append(preview);
         pickup.preview = preview;
+        pickup.previewHeight = preview.offsetHeight;
         source.classList.add("dragging");
         boardEl.classList.add("is-dragging");
         slots.forEach(slot => slot.classList.toggle("is-valid-target", !placed[slot.dataset.key]));
@@ -2211,7 +2231,8 @@
       const inset = Math.min(115, window.innerWidth * .38);
       const center = Math.max(inset, Math.min(window.innerWidth - inset, event.clientX));
       const gap = touchSelection ? 40 : 18;
-      const offset = event.clientY < 130 ? `${gap}px` : `calc(-100% - ${gap}px)`;
+      const below = event.clientY < Math.min(innerHeight / 2, pickup.previewHeight + gap + 6);
+      const offset = below ? `${gap}px` : `calc(-100% - ${gap}px)`;
       pickup.preview.style.transform = `translate3d(${center}px, ${event.clientY}px, 0) translate(-50%, ${offset})`;
     });
     for (const type of ["pointerup", "pointercancel", "lostpointercapture"]) {
