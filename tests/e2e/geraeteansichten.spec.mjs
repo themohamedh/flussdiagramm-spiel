@@ -107,3 +107,57 @@ test.describe("Offline-Spielansicht", () => {
     await expect(picker(page)).toHaveValue("auto");
   });
 });
+
+test("Das Diagramm steht über den Karten und braucht keinen eigenen Scrollbereich", async ({ page }) => {
+  await page.goto("/");
+  for (const [width, height] of [[320, 568], [390, 844], [600, 900], [768, 1024], [820, 1180], [1180, 820], [1440, 900], [1920, 1040]]) {
+    await page.setViewportSize({ width, height });
+    await page.getByRole("link", { name: "Zum Flussdiagramm", exact: true }).click();
+    const layout = await page.evaluate(() => {
+      const board = document.querySelector("#boardViewport");
+      const deck = document.querySelector("#cards");
+      const box = board.getBoundingClientRect();
+      const nodes = [...document.querySelectorAll("#board .slot")];
+      return {
+        stacked: deck.getBoundingClientRect().top > box.bottom,
+        wide: box.width / innerWidth,
+        visible: nodes.filter(el => {
+          const rect = el.getBoundingClientRect();
+          return rect.top >= 0 && rect.bottom <= innerHeight;
+        }).length,
+        overflow: [document.documentElement, board, deck, ...nodes].filter(el =>
+          el.scrollWidth > el.clientWidth + 1 || (el !== document.documentElement && el.scrollHeight > el.clientHeight + 1)
+        ).map(el => el.dataset.key || el.id || el.tagName)
+      };
+    });
+    expect(layout.stacked, String(width)).toBe(true);
+    expect(layout.overflow, String(width)).toEqual([]);
+    if (width >= 820) expect(layout.visible, String(width)).toBe(15);
+    if (width >= 1440) expect(layout.wide).toBeGreaterThan(.9);
+    await expect(page.locator("#flowSvg .connector[d]")).toHaveCount(17);
+  }
+});
+
+test("Sprunglinks und Tab führen im Prüfungsmodus ohne Lösungshinweis durch beide Bereiche", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  await page.locator("#modeExamBtn").click();
+  await page.getByRole("link", { name: "Zum Flussdiagramm", exact: true }).click();
+  await expect(page.locator(".board-key")).toBeHidden();
+  const jump = page.getByRole("link", { name: "Zu den Wortkarten" });
+  await jump.press("Enter");
+  await expect(page.locator("#cardsTitle")).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(page.getByRole("link", { name: "Zum Diagramm", exact: true })).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page.locator("#boardViewport")).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(slot(page)).toBeFocused();
+  await page.locator('[data-card-id="c14"]').press("Space");
+  await expect(slot(page)).toBeFocused();
+  await expect(page.locator(".is-focus-target, .is-focus-card")).toHaveCount(0);
+  await page.keyboard.press("Tab");
+  await expect(page.locator('[data-key="s2"]')).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(page.locator('[data-card-id="c14"]')).toBeInViewport();
+});

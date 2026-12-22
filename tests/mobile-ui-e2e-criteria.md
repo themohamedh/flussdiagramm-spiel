@@ -90,27 +90,17 @@ expect(overflow.body).toBeLessThanOrEqual(1);
 expect(overflow.appRight).toBeLessThanOrEqual(1);
 ```
 
-- Die breite Spielfläche darf nur innerhalb `#boardViewport` scrollen:
+- Diagramm und Karten nutzen den natürlichen Seitenscroll. Beide Bereiche müssen in die verfügbare Breite passen.
 
 ```js
-const boardScroll = await page.locator("#boardViewport").evaluate((element) => {
-  const styles = getComputedStyle(element);
-  element.scrollLeft = element.scrollWidth;
-  return {
-    overflowX: styles.overflowX,
-    canScrollInside: element.scrollLeft > 0,
-    scrollWidth: element.scrollWidth,
-    clientWidth: element.clientWidth,
-  };
-});
-
-expect(["auto", "scroll"]).toContain(boardScroll.overflowX);
-expect(boardScroll.scrollWidth).toBeGreaterThan(boardScroll.clientWidth);
-expect(boardScroll.canScrollInside).toBe(true);
+for (const selector of ["#boardViewport", "#cards"]) {
+  const fits = await page.locator(selector).evaluate(el =>
+    el.scrollWidth <= el.clientWidth + 1 && el.scrollHeight <= el.clientHeight + 1);
+  expect(fits).toBe(true);
+}
 ```
 
-Nicht als Fehler werten: horizontales Scrollen innerhalb des Diagramm-Containers,
-solange `html`, `body` und `main.app` nicht global überlaufen.
+Beim Ziehen am oberen Bildschirmrand muss die erste Reihe auch bei ruhendem Zeiger erreichbar werden. Beim Abbruch darf die Seite nicht weiterlaufen.
 
 ## Toni Verdeckt Den Hero Nicht
 

@@ -23,4 +23,4 @@ Toni erhält keine Platzierungsdaten oder Ergebnisse und bietet keine Lernaktion
 
 ## Betrieb
 
-Es gibt keine externe Frageschnittstelle und keine erforderlichen Schlüssel. Hauptcache v41 und Unterordner-Cache v22 enthalten das Lernmodul. Der native Web-Build kopiert es zusammen mit dem Quellenkatalog. Das eigenständige SwiftUI-Spiel ist davon unabhängig.
+Es gibt keine externe Frageschnittstelle und keine erforderlichen Schlüssel. Hauptcache v42 und Unterordner-Cache v22 enthalten das Lernmodul. Der native Web-Build kopiert es zusammen mit dem Quellenkatalog. Das eigenständige SwiftUI-Spiel ist davon unabhängig.

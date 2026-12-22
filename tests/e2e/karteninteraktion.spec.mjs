@@ -47,11 +47,16 @@ test("Klick und Tippen korrigieren eine falsche Zuordnung auch ohne WebGL", asyn
   for (const [id, result, message] of [["c2", "wrong", "Nicht korrekt"], ["c1", "correct", "Richtig"]]) {
     const source = card(page, id);
     await source.scrollIntoViewIfNeeded();
-    const before = await page.evaluate(() => scrollY);
+    const target = page.locator("#board .slot.empty").first();
+    const before = await target.evaluate(el => {
+      const rect = el.getBoundingClientRect();
+      return { y: scrollY, visible: rect.top >= 0 && rect.bottom <= innerHeight };
+    });
     await activate(source);
     await expect(source).toHaveAttribute("aria-pressed", "true");
     await expect(source).toHaveClass(/selected/);
-    expect(await page.evaluate(() => scrollY)).toBe(before);
+    await expect(target).toBeInViewport({ ratio: 1 });
+    if (before.visible) expect(await page.evaluate(() => scrollY)).toBe(before.y);
     await activate(slot);
     await expect(slot).toHaveClass(new RegExp(result));
     await expect(page.locator("#feedback")).toContainText(message);
@@ -66,12 +71,16 @@ for (const cancel of [false, true]) {
   test(cancel ? "Escape oder Touch-Abbruch räumt den Drag auf" : "Druck, Aufnahme, Ziel und Drop sind nachvollziehbar",
     async ({ page, isMobile }) => {
       await openBoard(page, isMobile);
+      const jump = page.getByRole("link", { name: "Zu den Wortkarten" });
+      if (isMobile) await jump.tap();
+      else await jump.click();
       const source = page.locator("#cards .card").first();
+      await expect(firstSlot(page)).not.toBeInViewport();
       const label = (await source.innerText()).trim();
       const slot = firstSlot(page);
       const input = await pointer(page, isMobile);
       const start = await center(isMobile ? source.locator(".grip") : source);
-      const end = await center(slot);
+      const before = await page.evaluate(() => scrollY);
       const pressStyle = () => source.evaluate(el => {
         const css = getComputedStyle(el);
         return [css.transform, css.scale, css.boxShadow];
@@ -84,7 +93,12 @@ for (const cancel of [false, true]) {
       await expect(source).toHaveClass(/dragging/);
       await expect(page.locator(".drag-preview")).toBeVisible();
       await expect(page.locator(".slot.is-valid-target")).toHaveCount(15);
-      await input.move(end);
+      // Holding the pointer still at the edge must bring a distant row into reach.
+      await input.move({ x: start.x, y: 12 });
+      await expect(slot).toBeInViewport({ ratio: 1, timeout: 10000 });
+      expect(await page.evaluate(() => scrollY)).toBeLessThan(before);
+      await input.move({ x: start.x, y: 180 });
+      await input.move(await center(slot));
       await expect(slot).toHaveClass(/drag-over/);
       if (cancel) await input.cancel();
       else await input.release();
@@ -108,6 +122,12 @@ test("Reduzierte Bewegung erhält den sichtbaren Tastaturfokus ohne Einrastanima
   await page.keyboard.press("Enter");
   await expect(target).toHaveClass(/correct/);
   await expect(target).toBeFocused();
+  const help = page.locator('[data-slot-key="s1"]');
+  await expect(help).toBeVisible();
+  expect(await help.evaluate(el => {
+    const { left, top, width, height } = el.getBoundingClientRect();
+    return document.elementFromPoint(left + width / 2, top + height / 2) === el;
+  })).toBe(true);
   for (const control of [target, source]) {
     const durations = await control.evaluate(el => {
       const css = getComputedStyle(el);
@@ -142,4 +162,29 @@ test("Glas bleibt auf den Karten, der Systemkontrast erhält Auswahl und Fokus",
   await page.keyboard.press("Enter");
   await expect(source).toHaveCSS("text-decoration-line", "line-through");
   await expect(source.locator(".grip")).toBeHidden();
+});
+
+test("Der Ziehgriff erreicht nach Richtungswechsel auch die letzte Station", async ({ page, isMobile }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await openBoard(page, isMobile);
+  await page.setViewportSize({ width: 390, height: 640 });
+  const jump = page.getByRole("link", { name: "Zu den Wortkarten" });
+  if (isMobile) await jump.tap();
+  else await jump.click();
+  const source = page.locator("#cards .card").first();
+  const start = await center(source.locator(".grip"));
+  const last = page.locator('[data-key="s15"]');
+  const input = await pointer(page, isMobile);
+  await input.down(start);
+  await input.move({ x: start.x, y: 8 });
+  await expect(firstSlot(page)).toBeInViewport({ ratio: 1, timeout: 10000 });
+  await expect(last).not.toBeInViewport();
+  await input.move({ x: start.x, y: 632 });
+  await expect(last).toBeInViewport({ ratio: 1, timeout: 10000 });
+  await input.move({ x: start.x, y: 360 });
+  await input.move(await center(last));
+  await expect(last).toHaveClass(/drag-over/);
+  await input.release();
+  await expect(last).toHaveText((await source.innerText()).trim());
+  await expect(page.locator(".drag-preview, .drag-over, .dragging")).toHaveCount(0);
 });
