@@ -17,7 +17,7 @@ html[data-game-view] .app .hero-panel {
 }
 html[data-game-view] .app .hero-copy {
   width:min(560px,55%); margin:0; padding:18px 24px; gap:8px;
-  text-align:center; box-shadow:0 6px 20px #15384b1a;
+  text-align:center; box-shadow:var(--lens-rim);
 }
 .app .hero-copy h1 { font-size:clamp(26px,3vw,42px); letter-spacing:-.043em; line-height:1.04; margin:0; }
 .app .hero-copy .subtitle { margin:0 auto; max-width:44ch; font-size:16px; line-height:1.35; }
@@ -27,16 +27,14 @@ html[data-game-view] .app .hero-copy {
 .app .gamebar, .app .extras, .game-heading, .gamebar .action-group, .extras .meta-group {
   display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;
 }
-.app .gamebar { padding:12px 16px; gap:16px; background:linear-gradient(115deg,#ffffffed,#effaffed 55%,#e0f6f1ed); }
+.app .gamebar { padding:12px 16px; gap:16px; }
 .gamebar .mode-selector { display:flex; gap:3px; padding:4px; border-radius:18px; margin:0; width:auto; }
 .gamebar .mode-selector button.mode-option {
   padding:8px 14px; min-height:44px; width:auto; margin:0; border-radius:14px;
   display:flex; justify-content:center; align-items:center; box-shadow:none; backdrop-filter:none;
 }
 .gamebar .mode-option strong, .gamebar .action-group button { font-size:15px; font-weight:650; letter-spacing:-.015em; }
-.gamebar .mode-selector .mode-option.active { background:#13445b; color:white; border:2px solid #13445b; }
-.gamebar .mode-selector .mode-option.active strong { color:white; }
-.gamebar .mode-selector .mode-option:not(.active) { background:none; border:2px solid transparent; }
+.gamebar .mode-selector .mode-option { border:2px solid transparent; }
 .gamebar .action-group, .extras .meta-group { margin:0; padding:0; width:auto; flex:none; }
 .score { flex:1; min-width:218px; display:grid; grid-template-columns:1fr auto; gap:7px; padding:0 12px; }
 .score #progress, .score #stepIndicator {
@@ -44,11 +42,11 @@ html[data-game-view] .app .hero-copy {
   line-height:1.2; text-align:left; justify-content:start; color:var(--muted); font-variant-numeric:tabular-nums;
 }
 .score #progress { color:#07596a; font-weight:750; }
-.score .progress-track { height:8px; grid-column:1/-1; margin:0; border:0; background:#c6dfe7; }
-.score #progressFill { width:100%; transform-origin:left; transition:transform 180ms ease-out; background:#00836f; }
+.score .progress-track { height:8px; grid-column:1/-1; margin:0; border:0; }
+.score #progressFill { width:100%; transform-origin:left; transition:transform 180ms ease-out; }
 /* The page is the only scroll container. Both grids follow the user's view setting. */
 .workspace { display:grid; grid-template-columns:minmax(0,1fr); gap:14px; }
-.workspace .panel { background:linear-gradient(150deg,#fffffffa,#f2fafff5); overflow:visible; }
+.workspace .panel { overflow:visible; }
 .workspace .game-heading { margin:0 4px 12px; min-height:30px; }
 .game-heading h2 { font-size:22px; font-weight:700; letter-spacing:-.035em; color:var(--ink); margin:0; }
 .game-heading a, #remaining { color:var(--accent-ink); font-size:14px; font-weight:650; text-underline-offset:4px; }
@@ -243,12 +241,12 @@ html[data-game-view="desktop"] #cards .card[data-card-id="c4"] { grid-column:spa
 .workspace .response { grid-column:1/-1; padding:12px 20px; display:flex; gap:8px 20px; align-items:baseline; flex-wrap:wrap; }
 .response #status, .response #feedback { background:none; padding:0; margin:0; min-height:0; color:var(--muted); border:0; font-size:15px; box-shadow:none; text-align:left; }
 .response #status { font-weight:700; color:var(--ink); }
-.response:has(.is-negative) { background:#fff1eb; border-color:#e4a393; }
-.response:has(.is-positive) { background:#e0faef; border-color:#70b79d; }
-.response #feedback.is-negative { color:#792224; }
-.response #feedback.is-positive { color:#094636; }
-.app .extras .view-options { flex:1; min-width:min(100%,340px); box-shadow:none; padding:6px 12px; grid-template-columns:auto minmax(0,1fr); }
-.extras #viewHint { grid-column:1/-1; overflow-wrap:anywhere; }
+.app .extras .view-options {
+  flex:1; min-width:min(100%,340px); padding:6px 12px; display:flex; flex-wrap:wrap;
+  -webkit-backdrop-filter:none; backdrop-filter:none;
+}
+.extras #viewMode { flex:1 1 190px; }
+.extras #viewHint { flex-basis:100%; overflow-wrap:anywhere; }
 .extras #solveHint { margin:0; flex:1; min-width:200px; }
 .app :is(button,.card,a,summary,select):focus-visible, #board .slot:focus-visible, #cards .card:focus-visible {
   outline:3px solid #063568; outline-offset:3px; z-index:6;
@@ -333,9 +331,6 @@ html[data-game-view="compact"] #cards .card { font-size:14px; padding-left:9px; 
   }
 }
 
-/* Quiet supporting surfaces: mirror the switcher lens without blurring the puzzle. */
-.gamebar .mode-selector button.mode-option:not(.active) { background:#e9f6f9; }
-.gamebar .mode-selector button.mode-option.active { background:#13445b; }
 .gamebar .mode-selector button.mode-option:focus-visible,
 .game-heading .deck-link:focus-visible {
   outline:3px solid #075fc7;
@@ -352,13 +347,8 @@ html[data-game-view="compact"] #cards .card { font-size:14px; padding-left:9px; 
   min-height:44px;
   padding:6px 12px;
 }
-.app .view-options select {
-  border-color:#6b919e;
-  background:linear-gradient(155deg,#fff,#e7f5fa);
-  box-shadow:inset 0 1px #fff,0 3px 8px #1a4a6412;
-}
 @media (prefers-contrast:more), (prefers-reduced-transparency:reduce), (forced-colors:active) {
-  .app .deck-link, .app .view-options select {
+  .app .deck-link {
     background:#fff;
     box-shadow:none;
     border-color:#385c70;
@@ -366,13 +356,11 @@ html[data-game-view="compact"] #cards .card { font-size:14px; padding-left:9px; 
 }
 @media (forced-colors:active) {
   .gamebar .mode-selector button.mode-option:not(.active),
-  .app .deck-link, .app .view-options select {
+  .app .deck-link {
     background:ButtonFace;
     color:ButtonText;
     border-color:ButtonText;
   }
-  .gamebar .mode-selector button.mode-option.active { background:Highlight; border-color:Highlight; }
-  .gamebar .mode-selector button.mode-option.active strong { color:HighlightText; }
   .gamebar .mode-selector button.mode-option:focus-visible,
   .game-heading .deck-link:focus-visible { outline-color:Highlight; }
 }
@@ -475,4 +463,182 @@ html[data-game-view="compact"] .resources .topics .info-btn::before { content:no
   }
   .app .resources :is(.info-btn,summary,a):focus-visible { outline-color:Highlight; }
   .app .resources :is(.info-btn,summary):is(:hover,:active) { background:ButtonFace; box-shadow:none; }
+}
+
+/* Only the dialog scrim and the existing outer panels diffuse the scene.
+   Inset highlights leave the native controls and their WebGL canvases intact. */
+:root {
+  --game-glass:
+    radial-gradient(ellipse 80% 65% at 12% 0%,#ffffff9c,transparent),
+    radial-gradient(ellipse at 96% 98%,#ffda9161,transparent 53%),
+    linear-gradient(118deg,#e5f8ffbd,#bdebf4a6 52%,#bdf5e6ab);
+  --game-glint:
+    radial-gradient(ellipse 90% 85% at 25% -34%,white,transparent),
+    linear-gradient(155deg,#ffffffa8,#ffffff29 57%,#ffffff80);
+  --game-edge:inset 0 1px 1px white,inset 0 -3px 5px #4085a321,0 3px 7px #17456121;
+}
+.app .gamebar, .app .extras, .workspace .response, .page-footer {
+  color:var(--lens-ink);
+  background:var(--game-glass);
+  border-color:#ffffffdc;
+  box-shadow:var(--lens-rim);
+}
+html[data-game-view] .app .hero-copy {
+  background:var(--game-glass), #ffffff59;
+}
+.page-footer .footer-github-link {
+  min-height:44px; margin-top:4px; padding:12px 4px;
+  color:#064f69; text-decoration:underline; text-underline-offset:4px;
+}
+.gamebar .mode-selector {
+  background:#6598ac30;
+  border-color:#437f987d;
+  box-shadow:inset 0 2px 5px #18496529,0 1px white;
+}
+/* The legacy selector and control tint in liquid-glass.css are important.
+   Keep the selection distinct even when a lens cannot be rendered. */
+.gamebar .mode-selector button.mode-option.active {
+  background:#63d7b6cc !important;
+  border-color:#186751 !important;
+  box-shadow:inset 0 1px white,inset 0 -3px #186751,0 2px 5px #104c4040 !important;
+}
+.gamebar .mode-selector button.mode-option:not(.active) {
+  background:#ffffff45; border-color:transparent;
+}
+.app .extras .view-options, .info-card .learning-detail-section,
+.final-card :is(.stat-chip,.learning-summary) {
+  background:var(--game-glint),#def8ff45;
+  color:var(--lens-ink);
+  border-color:#ffffffde;
+  box-shadow:var(--game-edge);
+}
+.app .hero-actions .hero-pill, .app .view-options select,
+:is(.gamebar .action-group,.extras .meta-group,.popup-actions) button[data-liquid-control] {
+  background:var(--control-tint,#d2f3ff99) !important;
+  color:var(--lens-ink);
+  border-color:#517f93;
+  box-shadow:var(--game-edge);
+  -webkit-backdrop-filter:none; backdrop-filter:none;
+}
+/* Tinted WebGL lenses sample a single background color. Paint the CSS
+   reflection separately and remove it as soon as the canvas takes over. */
+.app .view-options select { background-image:var(--game-glint) !important; }
+:is(.hero-actions .hero-pill,.action-group button,.meta-group button,.popup-actions button,
+    .mode-selector .active):not([data-glass-ready])::before {
+  content:""; position:absolute; inset:0; z-index:-1; pointer-events:none;
+  border-radius:inherit; background:var(--game-glint);
+}
+:is(.hero-actions,.gamebar,.extras,.popup-actions) :is(button,a)[data-glass-host][data-glass-ready],
+.gamebar .mode-selector button.mode-option.active[data-glass-ready] {
+  background:transparent !important; border-color:transparent !important; box-shadow:none !important;
+}
+.gamebar .mode-option:not(.active)[data-glass-ready] strong { color:#051d2a; }
+.app .hero-actions .hero-pill-primary, .gamebar #checkBtn[data-liquid-control]:enabled,
+.extras :is(#soundToggle,#toniToggle)[aria-pressed="true"] {
+  --control-tint:#60dabb99;
+  color:#093d40; border-color:#29745f;
+}
+.gamebar #solveBtn:enabled {
+  --control-tint:#ffd078bd;
+  color:#583500; border-color:#93621d;
+}
+.gamebar #solveBtn:disabled {
+  --game-glint:none; --control-tint:#f1f6f8a6;
+  color:#425865; border:1px dashed #647e8b;
+  box-shadow:inset 0 1px 4px #18496521; cursor:not-allowed;
+}
+@media (hover:hover) and (pointer:fine) {
+  :is(.gamebar,.extras,.popup-actions) button[data-liquid-control]:enabled:hover,
+  .app .view-options select:hover {
+    border-color:#164259; box-shadow:var(--game-edge),0 0 0 1px #164259;
+  }
+}
+:is(.gamebar,.extras,.popup-actions) button[data-liquid-control]:enabled:active,
+.app .hero-actions a.hero-pill:active { box-shadow:inset 0 2px 6px #16496955; }
+.workspace .response:has(.is-negative) {
+  background:var(--game-glint),#ffd4c9d9; border-color:#b4534a;
+}
+.workspace .response:has(.is-positive) {
+  background:var(--game-glint),#96ebced9; border-color:#24765b;
+}
+.response :is(#status,#feedback).is-negative { color:#792224; }
+.response :is(#status,#feedback).is-positive { color:#094636; }
+
+.info-popup, .final-overlay { background:#102f4e80; }
+.info-popup .info-card, .final-overlay .final-card {
+  background:var(--game-glass),#f2fbffab;
+  border-color:#ffffffeb;
+  box-shadow:var(--lens-rim),0 16px 48px #102f4e52;
+  -webkit-backdrop-filter:none; backdrop-filter:none;
+  overflow-wrap:anywhere;
+}
+.info-card .learning-detail-section, .final-card .stat-chip {
+  background-color:#a3edd66b; border-color:#548e9166;
+}
+.final-card .stat-chip .value { color:#075446; }
+.final-card .stat-chip .label, .final-card .bar-row, .info-card .learning-detail-section p {
+  color:var(--lens-ink);
+}
+.score .progress-track, .final-card .bar-track {
+  background:#81acbd57; box-shadow:inset 0 2px 3px #18496540,0 1px white;
+}
+.score #progressFill, .final-card .bar-fill.good {
+  background:linear-gradient(105deg,#086354,#008479);
+  box-shadow:inset 0 1px #ffffff80,inset 0 -2px #073d4652;
+}
+.final-card .bar-fill.bad { background:linear-gradient(105deg,#942538,#bc4354); }
+.final-card .pie-chart { box-shadow:inset 0 0 0 3px #ffffffb3,0 3px 10px #18496526; }
+.final-card .pie-chart::after {
+  inset:11%; color:var(--lens-ink); background:var(--game-glint),#e6f8fb;
+  box-shadow:var(--game-edge);
+}
+
+/* The compact game can be 35rem inside a wide window. Keep the native
+   phone launcher, the wider landscape layout and the small dock untouched. */
+@media (min-width:721px) {
+  html[data-game-view="compact"] #toniDock:not(.is-minimized,.is-hidden) { container:toni / inline-size; }
+}
+@container toni (max-width:640px) {
+  html[data-game-view="compact"] #toniDock .tarif-toni {
+    grid-template-columns:minmax(136px,32%) minmax(0,1fr);
+    grid-template-rows:auto auto auto;
+    gap:8px 16px; padding:12px 18px;
+  }
+  html[data-game-view="compact"] #toniDock .tarif-toni__character { grid-area:1/1; }
+  html[data-game-view="compact"] #toniDock .t-intro { grid-area:1/2; align-self:center; text-align:left; }
+  html[data-game-view="compact"] #toniDock .t-open-chat { grid-area:2/1; width:100%; padding-inline:6px; }
+  html[data-game-view="compact"] #toniDock .tarif-toni__tools { grid-area:2/2; justify-self:start; }
+  html[data-game-view="compact"] #toniDock .tarif-toni__ask { grid-area:3/1/4/-1; }
+}
+
+@media (prefers-contrast:more), (prefers-reduced-transparency:reduce), (forced-colors:active) {
+  :root { --game-glint:none; --game-edge:none; }
+  html[data-game-view] .app .hero-copy, .app .gamebar, .gamebar .mode-selector,
+  .workspace .panel.response, .app .extras, .app .extras .view-options, .page-footer,
+  .info-popup .info-card, .final-overlay .final-card, .info-card .learning-detail-section,
+  .final-card :is(.stat-chip,.learning-summary), .final-card .pie-chart::after {
+    background:Canvas; color:CanvasText; border-color:CanvasText; box-shadow:none;
+    -webkit-backdrop-filter:none; backdrop-filter:none;
+  }
+  .popup-actions { background:Canvas; }
+  .info-popup, .final-overlay {
+    background:#102f4e; -webkit-backdrop-filter:none; backdrop-filter:none;
+  }
+  .app .hero-actions .hero-pill, .app .view-options select,
+  .gamebar .mode-selector button.mode-option,
+  :is(.gamebar .action-group,.extras .meta-group,.popup-actions) button[data-liquid-control] {
+    background:ButtonFace !important; color:ButtonText; border-color:ButtonText; box-shadow:none;
+  }
+  .gamebar #solveBtn:disabled { color:GrayText; border-color:GrayText; }
+  .gamebar .mode-selector button.mode-option.active {
+    background:Highlight !important; border-color:Highlight !important; box-shadow:none !important;
+  }
+  .gamebar .mode-selector button.mode-option.active strong { color:HighlightText !important; }
+  .score .progress-track, .final-card .bar-track { background:Canvas; border:1px solid CanvasText; box-shadow:none; }
+  .score #progressFill, .final-card .bar-fill:is(.good,.bad) { background:Highlight; box-shadow:none; }
+}
+@media (forced-colors:active) {
+  .final-card .pie-chart { background:Highlight; box-shadow:none; }
+  .final-card .pie-chart::after { forced-color-adjust:auto; }
+  .app .hero-actions a:focus-visible, .page-footer a:focus-visible { outline-color:Highlight; }
 }

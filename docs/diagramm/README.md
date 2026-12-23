@@ -22,7 +22,7 @@ Playwright mit Chromium unter Linux, CSS-Fallback und reduzierter Bewegung. Die 
 - Bei mehr als 700 Pixeln verfügbarer Diagrammbreite verteilen sich die Stationen auf vier Spalten. In schmaleren Ansichten reichen zwei. Die manuelle Ansichtswahl bleibt gespeichert. Die 17 vorhandenen Verbindungen folgen den tatsächlichen Feldpositionen.
 - „Zu den Wortkarten“ und „Zum Diagramm“ verbinden die Abschnitte. Auf dem Kartentext lässt sich die Seite vertikal wischen. Am Griff lässt sich die Karte ziehen. Hält man den Zeiger am oberen oder unteren Fensterrand, scrollt die Seite bis zum Rand des Diagramms. Bei reduzierter Bewegung läuft das langsamer.
 - Mit der Tastatur eine Karte über Leertaste oder Enter wählen. Der Fokus wechselt zum ersten freien Feld in Schrittfolge. Tab und Umschalt+Tab wechseln das Ziel. Escape kehrt zur Karte zurück. Die Zielauswahl greift nicht auf den Lösungsschlüssel zu. Im Prüfungsmodus entfallen Legende und Lernhinweise.
-- Die Oberfläche verwendet die bestehenden Glasfarben und CSS-Reflexe. Der Service Worker führt den Hauptcache auf `v44` und lädt `game.css?v=7`. Die eigenständige Unterordnerausgabe bleibt unverändert.
+- Die Oberfläche verwendet die bestehenden Glasfarben und CSS-Reflexe. Der Service Worker führt den Hauptcache auf `v45` und lädt `game.css?v=8`. Die eigenständige Unterordnerausgabe bleibt unverändert.
 
 ## Nachprüfen
 
