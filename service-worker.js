@@ -1,5 +1,5 @@
 const CACHE_PREFIX = "flussdiagramm-spiel-";
-const CACHE_NAME = `${CACHE_PREFIX}v45`;
+const CACHE_NAME = `${CACHE_PREFIX}v46`;
 const CONTENT_VERSION = "2026-12-14-lernen";
 const TONI_VERSION = "2026-12-14-lernen";
 const DESIGN_VERSION = "2026-12-13-glasdetails";
@@ -7,8 +7,8 @@ const REQUIRED_APP_SHELL = [
   "./",
   "./index.html",
   "./simulator.html",
-  "./simulator/style.css",
-  "./simulator/app.js",
+  "./simulator/style.css?v=2",
+  "./simulator/app.js?v=2",
   "./simulator/model.js",
   "./simulator/toni.svg",
   "./game.css?v=8",

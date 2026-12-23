@@ -463,9 +463,13 @@ test("Simulator ships the shared Glass robot and all offline assets", () => {
   assert.equal(readUtf8("simulator/toni.svg"), simulatorToni(), "Run npm run build:simulator-toni");
   assert.doesNotMatch(readUtf8("simulator/app.js") + readUtf8("simulator.html"), /fetch\s*\(|XMLHttpRequest|sendBeacon|TARIF_TONI_API|OpenRouter|tarif-toni-chat/i);
   assert.equal(assetVersion(readUtf8("simulator.html"), "toni-wissen.js"), assetVersion(html, "toni-wissen.js"));
-  const worker = readUtf8("service-worker.js");
-  for (const asset of ["simulator.html", "simulator/app.js", "simulator/model.js", "simulator/style.css", "simulator/toni.svg"]) {
-    assert.ok(worker.includes(`"./${asset}"`), `Missing offline asset ${asset}`);
+  const shell = evaluateServiceWorkerAppShell(serviceWorkerSource);
+  for (const asset of ["simulator.html", "simulator/model.js", "simulator/toni.svg", "streik-arbeitsrecht.jpg"]) {
+    assert.ok(shell.includes(`./${asset}`), `Missing offline asset ${asset}`);
+  }
+  for (const asset of ["simulator/app.js", "simulator/style.css"]) {
+    const version = assetVersion(readUtf8("simulator.html"), asset);
+    assert.ok(shell.includes(`./${asset}?v=${version}`), `Missing offline version of ${asset}`);
   }
 });
 

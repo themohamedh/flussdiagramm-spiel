@@ -104,10 +104,10 @@ function toni(message, tip) {
 
 function intro() {
   const x = sectors[sector];
-  return `<div class="intro">
+  return `<div class="intro"><div class="hero-copy">
     <div class="label">Tarifrunde verstehen · 1.0</div>
     <h1 tabindex="-1">Tarifverhandlungs-<wbr>Simulator</h1>
-    <p>Ein Betrieb, drei Perspektiven. Was ist dir eine Einigung wert?</p></div>
+    <p>Ein Betrieb, drei Perspektiven. Was ist dir eine Einigung wert?</p></div></div>
     ${
       saved
         ? `<section class="resume"><b>${sectors[saved.sector].site} · ${roles[saved.role][0]}</b>
@@ -182,7 +182,7 @@ function result() {
     "Wie wirkt sich das Ergebnis auf Personalbindung und Budget aus?",
   ][state.role];
   const q = quiz[answers.length];
-  return `<section>
+  return `<section class="result ${deal ? "deal" : "failed"}">
     <div class="label">Ergebnis · ${state.history.length} Entscheidungen</div>
     <h1 tabindex="-1">${deal ? "+" + percent(state.bid) + " für zwölf Monate" : "Keine Einigung"}</h1>
     <p>${state.history.at(-1).effect} ${!deal ? "Die letzte Forderung lag bei " + percent(state.ask) + ", das letzte feste Angebot bei " + percent(state.bid) + ". Die Tarifnormen wirken im Modell nach." : ""} ${deal && state.extra ? "Vereinbart ist zudem die Paketregelung „" + x.extra + "“." : ""}</p>
@@ -193,7 +193,10 @@ function result() {
       <button class="primary" data-action="home">Andere Rolle spielen</button>`
         : `<h2>Fachcheck · ${answers.length + 1}/3</h2><p>${q[0]}</p><div class="options">${[0, 1].map((i) => `<button data-answer="${i}">${q[i + 1]}</button>`).join("")}</div>`
     }
-    ${answers.map((answer, i) => `<p><b>${quiz[i][3] === answer ? "Richtig" : "Noch einmal prüfen"} · ${quiz[i][0]}</b><br>Deine Antwort war „${quiz[i][answer + 1]}“. ${quiz[i][4]}</p>`).join("")}
+    ${answers.map((answer, i) => {
+      const right = quiz[i][3] === answer;
+      return `<p class="answer ${right ? "correct" : "review"}"><b>${right ? "Richtig" : "Noch einmal prüfen"} · ${quiz[i][0]}</b><br>Deine Antwort war „${quiz[i][answer + 1]}“. ${quiz[i][4]}</p>`;
+    }).join("")}
     </section>
     ${toni(complete ? `Als ${roles[state.role][0]} hast du „${example.choice}“ gewählt. ${feedback(example)} ${metrics[indicator]} lag zu Beginn bei ${x.initial[indicator]} und liegt jetzt bei ${state.values[indicator]} (${signed(difference)}). ${reflection} ${correct === 3 ? "Alle drei Fachfragen hast du richtig eingeordnet." : "Schau dir besonders diese Frage an – " + quiz.find((q, i) => q[3] !== answers[i])[0]}` : feedback(state.history.at(-1)) + " Prüfe jetzt dein Fachwissen. Der Lohn entscheidet nicht über deine Bewertung.")}`;
 }
