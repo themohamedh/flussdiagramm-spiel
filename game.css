@@ -250,9 +250,6 @@ html[data-game-view="desktop"] #cards .card[data-card-id="c4"] { grid-column:spa
 .app .extras .view-options { flex:1; min-width:min(100%,340px); box-shadow:none; padding:6px 12px; grid-template-columns:auto minmax(0,1fr); }
 .extras #viewHint { grid-column:1/-1; overflow-wrap:anywhere; }
 .extras #solveHint { margin:0; flex:1; min-width:200px; }
-.resources { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
-.topics { display:flex; gap:8px; flex-wrap:wrap; margin-top:12px; }
-.topics .info-btn { position:static; width:auto; height:auto; border-radius:14px; transform:none; font-size:14px; }
 .app :is(button,.card,a,summary,select):focus-visible, #board .slot:focus-visible, #cards .card:focus-visible {
   outline:3px solid #063568; outline-offset:3px; z-index:6;
 }
@@ -287,7 +284,6 @@ html[data-game-view="compact"] .gamebar :is(.mode-selector,.action-group) { disp
 html[data-game-view="compact"] .gamebar button:not(.slot) { flex:1; padding:6px; font-size:13px; min-height:44px; }
 html[data-game-view="compact"] .gamebar .mode-option strong { font-size:14px; }
 html[data-game-view="compact"] #cards .card { font-size:14px; padding-left:9px; }
-html[data-game-view="compact"] .resources { grid-template-columns:minmax(0,1fr); }
 @media (max-width:599px) {
   html[data-game-view="compact"] .gamebar .action-group {
     display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px;
@@ -341,40 +337,28 @@ html[data-game-view="compact"] .resources { grid-template-columns:minmax(0,1fr);
 .gamebar .mode-selector button.mode-option:not(.active) { background:#e9f6f9; }
 .gamebar .mode-selector button.mode-option.active { background:#13445b; }
 .gamebar .mode-selector button.mode-option:focus-visible,
-.game-heading .deck-link:focus-visible,
-.app .more-info summary:focus-visible {
+.game-heading .deck-link:focus-visible {
   outline:3px solid #075fc7;
   outline-offset:3px;
 }
-.app .deck-link, .app .topics .info-btn, .app .more-info summary {
+.app .deck-link {
   border:1px solid #9bbcca;
   border-radius:14px;
   background:linear-gradient(150deg,#fbfeff,#e7f5fa);
   box-shadow:inset 0 1px #fff,0 3px 8px #1a4a6412;
   color:#164259;
-}
-.app .deck-link {
   display:inline-flex;
   align-items:center;
   min-height:44px;
   padding:6px 12px;
 }
-.app .more-info summary {
-  cursor:pointer;
-  justify-content:space-between;
-  gap:10px;
-  padding:8px 12px;
-}
-.app .more-info summary::after { content:''; width:8px; height:8px; border:solid currentColor; border-width:0 2px 2px 0; transform:rotate(45deg); flex:none; }
-.app .more-info[open] summary::after { transform:rotate(225deg); }
-.app .topics .info-btn { min-height:44px; margin:0; }
 .app .view-options select {
   border-color:#6b919e;
   background:linear-gradient(155deg,#fff,#e7f5fa);
   box-shadow:inset 0 1px #fff,0 3px 8px #1a4a6412;
 }
 @media (prefers-contrast:more), (prefers-reduced-transparency:reduce), (forced-colors:active) {
-  .app .deck-link, .app .topics .info-btn, .app .more-info summary, .app .view-options select {
+  .app .deck-link, .app .view-options select {
     background:#fff;
     box-shadow:none;
     border-color:#385c70;
@@ -382,7 +366,7 @@ html[data-game-view="compact"] .resources { grid-template-columns:minmax(0,1fr);
 }
 @media (forced-colors:active) {
   .gamebar .mode-selector button.mode-option:not(.active),
-  .app .deck-link, .app .topics .info-btn, .app .more-info summary, .app .view-options select {
+  .app .deck-link, .app .view-options select {
     background:ButtonFace;
     color:ButtonText;
     border-color:ButtonText;
@@ -390,6 +374,105 @@ html[data-game-view="compact"] .resources { grid-template-columns:minmax(0,1fr);
   .gamebar .mode-selector button.mode-option.active { background:Highlight; border-color:Highlight; }
   .gamebar .mode-selector button.mode-option.active strong { color:HighlightText; }
   .gamebar .mode-selector button.mode-option:focus-visible,
-  .game-heading .deck-link:focus-visible,
-  .app .more-info summary:focus-visible { outline-color:Highlight; }
+  .game-heading .deck-link:focus-visible { outline-color:Highlight; }
+}
+
+/* The illustration shows through one frosted surface. The smaller lenses
+   use gradients and inset highlights, without additional backdrop filters. */
+.app .resources {
+  display:grid;
+  grid-template-columns:minmax(0,2fr) minmax(220px,1fr);
+  gap:16px;
+  border-color:#ffffffd9;
+  background:
+    radial-gradient(ellipse at 95% 5%, #95e8ff69, transparent 55%),
+    radial-gradient(ellipse at 8% 96%, #8de5cf75, transparent 55%),
+    linear-gradient(125deg,#f4fcffad,#d8f1fab3 55%,#fff4dba6);
+  box-shadow:var(--lens-rim);
+}
+.resources .reference-box {
+  min-width:0;
+  background:
+    radial-gradient(ellipse 85% 40% at 12% -20%,white,transparent),
+    linear-gradient(145deg,#ffffffa8,#ffffff4d 48%,#f7fdff87);
+  border-color:#ffffffde;
+  box-shadow:inset 0 1px 1px white,inset 0 -2px 5px #337b9814,0 3px 12px #204f671a;
+  color:var(--lens-ink);
+  overflow-wrap:anywhere;
+}
+.resources .eyebrow {
+  margin:0;
+  color:#0a5064;
+  background:linear-gradient(150deg,#ffffffa8,#76d9ed66);
+  border-color:#448ea975;
+  box-shadow:inset 0 1px 1px white,0 2px 4px #14567512;
+}
+.resources :is(h2,.quick-guide li,.more-info p,.teaching-note,.teaching-note strong) { color:var(--lens-ink); }
+.resources .more-info { padding:0; background:none; border:0; box-shadow:none; }
+.app .more-info summary {
+  cursor:pointer;
+  justify-content:space-between;
+  gap:10px;
+}
+.app .more-info summary::after { content:''; width:8px; height:8px; border:solid currentColor; border-width:0 2px 2px 0; transform:rotate(45deg); flex:none; }
+.app .more-info[open] summary::after { transform:rotate(225deg); }
+.resources .teaching-note {
+  border-color:#478b836e;
+  background:linear-gradient(135deg,#ffffff78,#a3edd673);
+  box-shadow:inset 0 1px 1px #fff;
+}
+.resources .source-links a { color:#064f69; min-height:44px; text-underline-offset:3px; }
+.resources .topics { display:grid; gap:12px; }
+.app .resources :is(.topics .info-btn,summary) {
+  min-height:48px;
+  padding:10px 14px;
+  margin:0;
+  color:var(--lens-ink);
+  font-weight:650;
+  line-height:1.35;
+  white-space:normal;
+  overflow-wrap:anywhere;
+  border:1px solid #437f987d;
+  border-radius:var(--premium-radius-md);
+  background:
+    radial-gradient(ellipse 90% 100% at 26% -48%,white,#ffffff29 98%,transparent),
+    linear-gradient(155deg,#ffffffbb,#ffffff40 55%,#eaf8ffc2),#d2f3ff63;
+  box-shadow:inset 0 1px 1px white,inset 0 -3px 5px #4085a321,0 3px 7px #17456121;
+  -webkit-backdrop-filter:none;
+  backdrop-filter:none;
+  transition:box-shadow .15s ease-out, border-color .15s ease-out, background-color .15s ease-out;
+}
+.resources .topics .info-btn {
+  position:static; width:auto; height:auto; transform:none;
+  justify-content:flex-start; gap:10px; text-align:left; font-size:15px;
+}
+.resources .topics .info-btn::before {
+  content:"i"; flex:none; display:grid; place-items:center;
+  width:21px; height:21px; border:1px solid #387688;
+  color:#10566c; border-radius:50%; font:bold 15px/1 Georgia,serif;
+}
+.app .resources .more-info[open] summary { background-color:#89dbe8; border-color:#39768a; }
+@media (hover:hover) and (pointer:fine) {
+  .app .resources :is(.info-btn,summary):hover { background-color:#aff1f6; border-color:#356b80; }
+}
+.app .resources :is(.info-btn,summary):active {
+  background-color:#80c8dc; box-shadow:inset 0 2px 5px #16496940;
+}
+.app .resources :is(.info-btn,summary,a):focus-visible { outline:3px solid #063568; outline-offset:3px; }
+html[data-game-view="compact"] .resources { grid-template-columns:minmax(0,1fr); gap:12px; }
+html[data-game-view="compact"] .resources .topics { grid-template-columns:repeat(auto-fit,minmax(min(154px,100%),1fr)); gap:9px; }
+html[data-game-view="compact"] .resources .topics .info-btn {
+  padding:8px; justify-content:center; text-align:center; text-wrap:balance; font-size:14px;
+}
+html[data-game-view="compact"] .resources .topics .info-btn::before { content:none; }
+/* The game hides all four topics together during an exam. */
+.resources:has(.info-btn[hidden]) { grid-template-columns:minmax(0,1fr); row-gap:0; }
+@media (prefers-contrast:more), (prefers-reduced-transparency:reduce), (forced-colors:active) {
+  .app .resources, .app .resources :is(.reference-box,.eyebrow,.teaching-note,.topics .info-btn,summary),
+  .app .resources .more-info[open] summary {
+    background:Canvas; color:CanvasText; border-color:CanvasText; box-shadow:none;
+    -webkit-backdrop-filter:none; backdrop-filter:none;
+  }
+  .app .resources :is(.info-btn,summary,a):focus-visible { outline-color:Highlight; }
+  .app .resources :is(.info-btn,summary):is(:hover,:active) { background:ButtonFace; box-shadow:none; }
 }
