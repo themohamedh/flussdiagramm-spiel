@@ -13,7 +13,7 @@ Bei 1348 × 900 Pixeln und der Auswahl „Kompakt (iPhone)“ ist das Spiel nur 
 
 ## Weitere Vergleiche
 
-Die Ausschnitte zeigen die tatsächlichen Elemente in Chromium unter Linux. Die Aufnahmen verwenden die CSS-Darstellung mit reduzierter Bewegung und ohne WebGL. Desktop wurde bei 1440 × 1050, iPhone bei 390 × 844 und iPad bei 820 × 1180 CSS-Pixeln aufgenommen. „Kompakt“ und „Tablet“ bezeichnen die manuelle Auswahl bei 1348 × 900. Der Lernabschluss enthält einen korrigierten Fehlversuch. Die gemessene Spielzeit variiert.
+Die Ausschnitte zeigen die tatsächlichen Elemente in Chromium unter Linux. Die mit WebGL gekennzeichneten Bilder zeigen die aktiven Glaslinsen mit SwiftShader. Die anderen Aufnahmen verwenden die CSS-Darstellung mit reduzierter Bewegung und ohne WebGL. Desktop wurde bei 1440 × 1050, iPhone bei 390 × 844 und iPad bei 820 × 1180 CSS-Pixeln aufgenommen. „Kompakt“ und „Tablet“ bezeichnen die manuelle Auswahl bei 1348 × 900. Der Lernabschluss enthält einen korrigierten Fehlversuch. Die gemessene Spielzeit variiert.
 
 | Ansicht | Vorher | Nachher |
 | --- | --- | --- |
@@ -22,6 +22,8 @@ Die Ausschnitte zeigen die tatsächlichen Elemente in Chromium unter Linux. Die 
 | Kompakt · Anzeige und Ton | [Öffnen](vorher-compact-optionen.webp) | [Öffnen](nachher-compact-optionen.webp) |
 | Tablet · manuell gewählt bei 1348 × 900 | [Öffnen](vorher-tablet-bar.webp) | [Öffnen](nachher-tablet-bar.webp) |
 | Schmal · manuell Kompakt bei 320 × 568 | [Öffnen](vorher-mini-optionen.webp) | [Öffnen](nachher-mini-optionen.webp) |
+| Desktop · Einstieg mit WebGL | [Öffnen](vorher-gl-desktop-hero.webp) | [Öffnen](nachher-gl-desktop-hero.webp) |
+| Desktop · Steuerung mit WebGL | [Öffnen](vorher-gl-desktop-bar.webp) | [Öffnen](nachher-gl-desktop-bar.webp) |
 | Desktop · Bild, Überschrift und Links | [Öffnen](vorher-desktop-hero.webp) | [Öffnen](nachher-desktop-hero.webp) |
 | Desktop · Start im Lernmodus | [Öffnen](vorher-desktop-bar.webp) | [Öffnen](nachher-desktop-bar.webp) |
 | Desktop · Prüfung mit 8 von 15 Karten | [Öffnen](vorher-desktop-fortschritt.webp) | [Öffnen](nachher-desktop-fortschritt.webp) |

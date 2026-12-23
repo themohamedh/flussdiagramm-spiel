@@ -498,7 +498,7 @@ html[data-game-view] .app .hero-copy {
 /* The legacy selector and control tint in liquid-glass.css are important.
    Keep the selection distinct even when a lens cannot be rendered. */
 .gamebar .mode-selector button.mode-option.active {
-  background:var(--game-glint),#63d7b6cc !important;
+  background:#63d7b6cc !important;
   border-color:#186751 !important;
   box-shadow:inset 0 1px white,inset 0 -3px #186751,0 2px 5px #104c4040 !important;
 }
@@ -514,12 +514,25 @@ html[data-game-view] .app .hero-copy {
 }
 .app .hero-actions .hero-pill, .app .view-options select,
 :is(.gamebar .action-group,.extras .meta-group,.popup-actions) button[data-liquid-control] {
-  background:var(--game-glint),var(--control-tint,#d2f3ff99) !important;
+  background:var(--control-tint,#d2f3ff99) !important;
   color:var(--lens-ink);
   border-color:#517f93;
   box-shadow:var(--game-edge);
   -webkit-backdrop-filter:none; backdrop-filter:none;
 }
+/* Tinted WebGL lenses sample a single background color. Paint the CSS
+   reflection separately and remove it as soon as the canvas takes over. */
+.app .view-options select { background-image:var(--game-glint) !important; }
+:is(.hero-actions .hero-pill,.action-group button,.meta-group button,.popup-actions button,
+    .mode-selector .active):not([data-glass-ready])::before {
+  content:""; position:absolute; inset:0; z-index:-1; pointer-events:none;
+  border-radius:inherit; background:var(--game-glint);
+}
+:is(.hero-actions,.gamebar,.extras,.popup-actions) :is(button,a)[data-glass-host][data-glass-ready],
+.gamebar .mode-selector button.mode-option.active[data-glass-ready] {
+  background:transparent !important; border-color:transparent !important; box-shadow:none !important;
+}
+.gamebar .mode-option:not(.active)[data-glass-ready] strong { color:#051d2a; }
 .app .hero-actions .hero-pill-primary, .gamebar #checkBtn[data-liquid-control]:enabled,
 .extras :is(#soundToggle,#toniToggle)[aria-pressed="true"] {
   --control-tint:#60dabb99;
