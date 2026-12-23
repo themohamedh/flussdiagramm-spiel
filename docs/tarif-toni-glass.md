@@ -69,7 +69,7 @@ npm run build:app
 
 Die eigenständige Version separat mit `cd Flussdiagramm && npm run test:e2e -- --workers=2` prüfen. Währenddessen darf kein anderer Testserver auf Port 4173 laufen. Für eine lokale Vorschau im Hauptordner `node scripts/serve-static.mjs --port=4173` starten. Die Hauptausgabe liegt unter `http://127.0.0.1:4173/`, die lokale Variante unter `/Flussdiagramm/`.
 
-Die Browserprüfungen protokollieren Netzwerkzugriffe während der lokalen Hilfe, prüfen die 15 Karten jeweils an passenden und unpassenden Stationen, die Moduswechsel, Tastatur, Touch und die Offline-Migration. Der Hauptcache wechselt von v38, v39, v40, v41 oder v42 auf v43, der eigenständige Cache von v20 oder v21 auf v22. Spielstände behalten ihr bisheriges Format.
+Die Browserprüfungen protokollieren Netzwerkzugriffe während der lokalen Hilfe, prüfen die 15 Karten jeweils an passenden und unpassenden Stationen, die Moduswechsel, Tastatur, Touch und die Offline-Migration. Der Hauptcache wechselt von v38, v39, v40, v41, v42 oder v43 auf v44, der eigenständige Cache von v20 oder v21 auf v22. Spielstände behalten ihr bisheriges Format.
 
 ## Frühere Messungen der Glass Edition
 
