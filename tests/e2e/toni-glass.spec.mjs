@@ -116,8 +116,8 @@ test.describe("PWA update", () => {
     const sub = cacheVersion("../../Flussdiagramm/service-worker.js");
     const mainCache = `flussdiagramm-spiel-v${main}`;
     const subCache = `flussdiagramm-spiel-sub-v${sub}`;
-    // v47 was the last main cache without the optional video section.
-    expect(main).toBeGreaterThan(47);
+    // v48 used the previous film during the preview.
+    expect(main).toBeGreaterThan(48);
     expect(sub).toBeGreaterThan(21);
     const stale = ["flussdiagramm-spiel-v19", "other-app"];
     for (let v = 38; v < main; v++) stale.push(`flussdiagramm-spiel-v${v}`);
@@ -164,6 +164,7 @@ test.describe("PWA update", () => {
       await page.goto(path);
       if (path === "/") {
         await page.locator("#wissen summary").click();
+        await expect(page.locator("#wissen h2")).toHaveText("Streik – einfach erklärt");
         await expect(page.locator("#videoOffline")).toBeVisible();
         await expect(page.locator("#videoToggle")).toBeDisabled();
         await expect(page.locator("#wissen iframe")).toHaveCount(0);

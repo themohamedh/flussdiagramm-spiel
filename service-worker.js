@@ -1,5 +1,5 @@
 const CACHE_PREFIX = "flussdiagramm-spiel-";
-const CACHE_NAME = `${CACHE_PREFIX}v48`;
+const CACHE_NAME = `${CACHE_PREFIX}v49`;
 const CONTENT_VERSION = "2026-12-14-lernen";
 const TONI_VERSION = "2026-12-14-lernen";
 const DESIGN_VERSION = "2026-12-13-glasdetails";

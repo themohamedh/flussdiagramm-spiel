@@ -1,6 +1,6 @@
 import { test, expect } from "@playwright/test";
 
-const embed = "https://www.youtube-nocookie.com/embed/HbBvca8J-qA?autoplay=0&playsinline=1";
+const embed = "https://www.youtube-nocookie.com/embed/48ZnZEtWY_4?autoplay=0&playsinline=1";
 
 async function openGame(page, baseURL) {
   const external = [];
@@ -24,14 +24,21 @@ test("Video needs explicit consent each time and is removed in exam mode", async
   await expect(toggle).toBeHidden();
   await summary.press("Enter");
   await expect(page.locator("#videoNotice")).toContainText("IP-Adresse");
-  await expect(page.locator("#wissen a").first()).toHaveAttribute("href", "https://www.youtube.com/watch?v=HbBvca8J-qA");
+  await expect(summary).toContainText("Streik · ca. 3 Min.");
+  await expect(page.locator("#wissen h2")).toHaveText("Streik – einfach erklärt");
+  await expect(page.locator("#wissen .film-credit")).toContainText("Hans-Böckler-Stiftung · explainity · 2022");
+  await expect(page.locator("#wissen")).toContainText("verbeamtete Lehrkräfte");
+  await expect(page.getByRole("link", { name: "Urteil des EGMR" })).toHaveAttribute("href", "https://hudoc.echr.coe.int/?i=001-229726");
+  await expect(page.getByRole("link", { name: "Film bei der Stiftung" })).toHaveAttribute("href", "https://www.boeckler.de/de/erklaerfilm-streik-58569.htm");
+  await expect(page.getByRole("link", { name: "Film auf YouTube" })).toHaveAttribute("href", "https://www.youtube.com/watch?v=48ZnZEtWY_4");
   await expect(frame).toHaveCount(0);
   expect(external).toEqual([]);
 
   await toggle.press("Space");
   await expect(toggle).toBeFocused();
   await expect(toggle).toHaveAttribute("aria-expanded", "true");
-  await expect(frame).toHaveAttribute("title", /Tarifverhandlung/);
+  await expect(frame).toHaveAttribute("title", "Streik – einfach erklärt (YouTube)");
+  await expect(frame).toHaveAttribute("src", embed);
   await expect(frame).toHaveAttribute("referrerpolicy", "strict-origin-when-cross-origin");
   await page.frameLocator("#videoFrame iframe").getByRole("button").click();
   expect(external).toEqual([embed]);
@@ -48,6 +55,7 @@ test("Video needs explicit consent each time and is removed in exam mode", async
   await expect(frame).toBeVisible();
   await page.locator("#modeExamBtn").click();
   await expect(page.locator("#wissen")).toBeHidden();
+  await expect(page.getByRole("link", { name: "Urteil des EGMR" })).toHaveCount(0);
   await toggle.evaluate(button => button.click());
   await expect(frame).toHaveCount(0);
   await page.locator("#modeLearnBtn").click();
