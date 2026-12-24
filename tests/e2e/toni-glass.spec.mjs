@@ -102,12 +102,12 @@ test("Local answers, progress and comparison follow game events", async ({ page 
 
 test.describe("PWA update", () => {
   test.use({ serviceWorkers: "allow" });
-  test("v38/v39/v40/v41/v42/v43/v44 to v45 preserves the simulator save and both offline editions", async ({ page, context }) => {
+  test("v38/v39/v40/v41/v42/v43/v44/v45 to v46 preserves the simulator save and both offline editions", async ({ page, context }) => {
     await page.goto("/support.html");
     await page.evaluate(async () => {
       // A v38 round after the first decision, stored in the original wire format.
       localStorage.setItem("tarif-simulator:1", "[0,0,[[1,5]],[]]");
-      for (const key of ["flussdiagramm-spiel-v38", "flussdiagramm-spiel-v39", "flussdiagramm-spiel-v40", "flussdiagramm-spiel-v41", "flussdiagramm-spiel-v42", "flussdiagramm-spiel-v43", "flussdiagramm-spiel-v44", "flussdiagramm-spiel-sub-v21", "flussdiagramm-spiel-v19", "flussdiagramm-spiel-sub-v20", "other-app"]) {
+      for (const key of ["flussdiagramm-spiel-v38", "flussdiagramm-spiel-v39", "flussdiagramm-spiel-v40", "flussdiagramm-spiel-v41", "flussdiagramm-spiel-v42", "flussdiagramm-spiel-v43", "flussdiagramm-spiel-v44", "flussdiagramm-spiel-v45", "flussdiagramm-spiel-sub-v21", "flussdiagramm-spiel-v19", "flussdiagramm-spiel-sub-v20", "other-app"]) {
         const cache = await caches.open(key);
         await cache.put("./index.html", new Response("stale"));
       }
@@ -121,13 +121,13 @@ test.describe("PWA update", () => {
       }), { timeout: 12000 }).toBe(true);
     }
     expect((await page.evaluate(() => caches.keys())).sort()).toEqual([
-      "flussdiagramm-spiel-sub-v22", "flussdiagramm-spiel-v45", "other-app"
+      "flussdiagramm-spiel-sub-v22", "flussdiagramm-spiel-v46", "other-app"
     ]);
     const assets = await page.evaluate(async () => {
-      const cache = await caches.open("flussdiagramm-spiel-v45");
+      const cache = await caches.open("flussdiagramm-spiel-v46");
       return (await cache.keys()).map(request => request.url);
     });
-    for (const path of ["/game.css?v=8", "/drag.css?v=3"]) {
+    for (const path of ["/game.css?v=8", "/drag.css?v=3", "/simulator/style.css?v=2", "/simulator/app.js?v=2"]) {
       expect(assets).toContain(new URL(path, page.url()).href);
     }
     await context.setOffline(true);
