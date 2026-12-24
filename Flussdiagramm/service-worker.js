@@ -1,7 +1,7 @@
 const CACHE_PREFIX = "flussdiagramm-spiel-sub-";
-const CACHE_NAME = `${CACHE_PREFIX}v22`;
+const CACHE_NAME = `${CACHE_PREFIX}v23`;
 const CONTENT_VERSION = "2026-12-14-lernen";
-const TONI_VERSION = "2026-12-14-lernen";
+const TONI_VERSION = "2026-12-24-bericht";
 const DESIGN_VERSION = "2026-12-13-glasdetails";
 const REQUIRED_APP_SHELL = [
   "./",

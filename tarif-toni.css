@@ -227,3 +227,49 @@ html[data-game-mode="exam"] :is(.simulator-link, [data-glass-host][href$="simula
 }
 #toniDock .t-profile p { font-size:14px; margin:8px 0; }
 #toniDock .t-profile button { margin-top:4px; }
+
+/* Reuse the result card's glass surface and native disclosure semantics. */
+.final-card #toniReport {
+  padding: 0 14px;
+  scroll-margin-top: 12px;
+  overflow-wrap: anywhere;
+  color: #173c59;
+  text-align: left;
+}
+#toniReport summary {
+  cursor: pointer;
+  min-height: 44px;
+  padding: 12px 0;
+  font-size: 1rem;
+  font-weight: 700;
+}
+#toniReport summary span {
+  display: block;
+  font-size: .9rem;
+  font-weight: 500;
+  margin-top: 2px;
+}
+#toniReport[open] summary { margin-bottom: 8px; }
+#toniReport h4 {
+  font-size: 1rem;
+  margin: 0 0 4px;
+  color: #075446;
+}
+#toniReport :is(p, ul) { margin: 0 0 12px; color: inherit; }
+#toniReport ul { padding-inline-start: 1.25em; }
+#toniReport a {
+  display: inline-block;
+  color: #075184;
+  text-decoration: underline;
+  min-height: 44px;
+  padding: 10px 0;
+}
+#toniReport :is(summary, a):focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+@media (forced-colors: active) {
+  .final-card #toniReport, #toniReport h4 { color: CanvasText; }
+  #toniReport a { color: LinkText; }
+}

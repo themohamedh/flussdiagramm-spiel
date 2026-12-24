@@ -100,6 +100,7 @@ window.createToniLearning = function (panel, allowed, show) {
       gaps.clear();
       retry.hidden = true;
       quizNumber = 0;
+      window.dispatchEvent(new Event("tarif-toni:forget"));
       show(null);
       try {
         localStorage.removeItem(storageKey);
@@ -178,4 +179,94 @@ window.createToniLearning = function (panel, allowed, show) {
     return true;
   }
   return { clear, reset, record, handle, offer, topic: title => topics.get(title) };
+};
+
+// The retry queue mixes quiz and field events and shrinks on success. Keep
+// separate counters per word card, fed only by actual diagram placements.
+window.createToniReport = function (report, steps) {
+  "use strict";
+  const cards = new Map();
+  let recorded = 0;
+
+  function record(key, correct) {
+    if (!steps.includes(key)) return;
+    const card = cards.get(key) || { mistakes: 0 };
+    if (!correct) card.mistakes++;
+    card.correct = correct;
+    cards.set(key, card);
+    recorded++;
+  }
+
+  function hide() {
+    report.hidden = true;
+    report.open = false;
+    report.replaceChildren();
+  }
+
+  function reset() {
+    hide();
+    cards.clear();
+    recorded = 0;
+  }
+  window.addEventListener("tarif-toni:forget", reset);
+  report.addEventListener("toggle", () => {
+    if (report.open) report.scrollIntoView({ block: "start", behavior: "instant" });
+  });
+
+  function add(tag, text, parent = report) {
+    const node = document.createElement(tag);
+    node.textContent = text;
+    parent.append(node);
+    return node;
+  }
+
+  function render(attempts) {
+    hide();
+    report.hidden = false;
+    const summary = add("summary", "Tonis Lernbericht");
+    const lessons = window.TARIFF_FLOW_LEARNING;
+    // A solved board alone is not evidence of a complete round, e.g. after deletion.
+    if (!recorded || recorded !== attempts ||
+        !steps.every(key => cards.get(key)?.correct && lessons?.[key]?.title && lessons[key].question)) {
+      add("p", "Für diese Runde fehlen Zuordnungen im Lernbericht. Starte eine neue Runde, um alle Karten auszuwerten.");
+      return;
+    }
+
+    const mistakes = key => cards.get(key).mistakes;
+    const clean = steps.filter(key => !mistakes(key));
+    const fixed = steps.filter(mistakes).sort((a, b) => mistakes(b) - mistakes(a));
+    const title = key => lessons[key].title;
+    add("span", clean.length + " von " + steps.length + " Karten ohne Fehlversuch", summary);
+
+    const repeated = fixed.filter(key => mistakes(key) >= 2);
+    if (repeated.length) {
+      add("h4", "Mehrfach falsch, dann richtig");
+      const list = add("ul", "");
+      for (const key of repeated) add("li", title(key) + " · " + mistakes(key) + " Fehlversuche", list);
+    }
+    const once = fixed.filter(key => mistakes(key) === 1);
+    if (once.length) {
+      add("h4", "Nach einem Fehlversuch richtig");
+      add("p", once.map(title).join(" · "));
+    }
+
+    // Break ties in diagram order. A clean round gets a transfer question
+    // about the last step, without attributing a weakness.
+    const topic = fixed[0] || steps[steps.length - 1];
+    add("h4", (fixed.length ? "Übe als Nächstes" : "Zum Vertiefen") + " · " + title(topic));
+    add("p", lessons[topic].question);
+    const source = window.TARIFF_FLOW_ERROR_FEEDBACK?.[topic]?.source;
+    if (source?.url && source.label) {
+      const link = add("a", source.label + " (neuer Tab)");
+      link.href = source.url;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+    }
+    if (clean.length) {
+      add("h4", "In dieser Runde direkt richtig");
+      add("p", clean.map(title).join(" · "));
+    }
+  }
+
+  return { record, render, hide, reset };
 };
