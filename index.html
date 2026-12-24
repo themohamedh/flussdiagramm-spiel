@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="x-dns-prefetch-control" content="off" />
   <title>Flussdiagramm-Spiel: Tarifrunde & Streik</title>
   <style>
     :root {
@@ -1310,7 +1311,7 @@
   <link rel="apple-touch-icon" href="./app-icon.svg" />
   <link rel="stylesheet" href="./liquid-glass.css?v=2026-12-13-glasdetails" />
   <link rel="stylesheet" href="./glass-assets/original-glass.css?v=2026-12-13-glasdetails" />
-  <link rel="stylesheet" href="./game.css?v=8" />
+  <link rel="stylesheet" href="./game.css?v=9" />
   <link rel="stylesheet" href="./drag.css?v=3" />
   <link rel="stylesheet" href="tarif-toni.css?v=2026-12-14-lernen" />
 </head>
@@ -1475,6 +1476,43 @@
         </div>
       </div>
     </section>
+    <details class="panel knowledge" id="wissen">
+      <summary>
+        <svg aria-hidden="true" width="44" height="44" viewBox="0 0 44 44">
+          <rect x="9" y="13" width="26" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/>
+          <path d="M19 17.5 27 22l-8 4.5z" fill="currentColor"/>
+        </svg>
+        <span>Wissen kompakt<small>Streik · ca. 3 Min.</small></span>
+      </summary>
+      <div class="film-content">
+        <div>
+          <h2>Streik – einfach erklärt</h2>
+          <p class="film-credit">Hans-Böckler-Stiftung · explainity · 2022</p>
+          <p>Wie beginnt ein Streik und wie endet er? Der Film erklärt auch, was Urabstimmung, Streikgeld und Aussperrung bedeuten.</p>
+          <div class="film-links">
+            <a href="https://www.youtube.com/watch?v=48ZnZEtWY_4" target="_blank" rel="noopener noreferrer">Film auf YouTube</a>
+            <a href="https://www.boeckler.de/de/erklaerfilm-streik-58569.htm" target="_blank" rel="noopener noreferrer">Film bei der Stiftung</a>
+          </div>
+        </div>
+        <div class="film-player">
+          <p id="videoNotice">Mit dem Laden stimmst du zu, dass YouTube (Google) deine IP-Adresse und Browserdaten erhält. Den Film startest du selbst im Player.</p>
+          <p id="videoOffline" role="status" hidden>Du bist offline. Für den Film und die externen Links brauchst du Internet. Das Spiel funktioniert weiter.</p>
+          <div class="film-controls">
+            <button id="videoToggle" type="button" aria-controls="videoFrame" aria-expanded="false" aria-describedby="videoNotice">YouTube-Player laden</button>
+            <a href="./privacy.html#youtube" target="_blank" rel="noopener">Datenschutz</a>
+          </div>
+          <div id="videoFrame"></div>
+        </div>
+      </div>
+      <div class="film-links">
+        <p><strong>Nachtrag zum Film</strong> · Am 14. Dezember 2023 bestätigte der Europäische Gerichtshof für Menschenrechte, dass das Streikverbot für verbeamtete Lehrkräfte in Deutschland zulässig ist.</p>
+        <div class="film-links">
+          <a href="https://hudoc.echr.coe.int/?i=001-229726" target="_blank" rel="noopener noreferrer">Urteil des EGMR</a>
+          <a href="https://www.boeckler.de/de/erklaerfilm-tarifverhandlungen-58570.htm" target="_blank" rel="noopener noreferrer">Mehr zu Tarifverhandlungen</a>
+          <a href="https://www.bpb.de/mediathek/video/245097/streik-und-streikrecht-einfach-erklaert-mit-lena-rudkowski/" target="_blank" rel="noopener noreferrer">Streikrecht bei der bpb (2016)</a>
+        </div>
+      </div>
+    </details>
     <script>
       (() => {
         const control = document.getElementById("viewMode");
@@ -2568,6 +2606,56 @@
       updateLearningButtons();
     }
 
+    const knowledge = document.getElementById("wissen");
+    const videoToggle = document.getElementById("videoToggle");
+    const videoFrame = document.getElementById("videoFrame");
+    const videoNotice = document.getElementById("videoNotice");
+    const videoOffline = document.getElementById("videoOffline");
+
+    function unloadVideo() {
+      const hadFocus = videoFrame.contains(document.activeElement);
+      videoFrame.replaceChildren();
+      videoToggle.textContent = "YouTube-Player laden";
+      videoToggle.setAttribute("aria-expanded", "false");
+      if (hadFocus && knowledge.open && !knowledge.hidden) videoToggle.focus();
+    }
+
+    function updateVideoConnection() {
+      const offline = !navigator.onLine;
+      if (offline) {
+        if (document.activeElement === videoToggle || videoFrame.contains(document.activeElement)) {
+          knowledge.querySelector("summary").focus();
+        }
+        unloadVideo();
+      }
+      videoOffline.hidden = !offline;
+      videoNotice.hidden = offline;
+      videoToggle.disabled = offline;
+    }
+
+    videoToggle.addEventListener("click", () => {
+      if (currentMode !== "learn" || !knowledge.open || !navigator.onLine) return;
+      if (videoFrame.childElementCount) return unloadVideo();
+
+      // No frame, remote preview or stored consent before this action.
+      const frame = document.createElement("iframe");
+      frame.title = "Streik – einfach erklärt (YouTube)";
+      frame.referrerPolicy = "strict-origin-when-cross-origin";
+      frame.allowFullscreen = true;
+      frame.src = "https://www.youtube-nocookie.com/embed/48ZnZEtWY_4?autoplay=0&playsinline=1";
+      videoFrame.append(frame);
+      videoToggle.textContent = "Player schließen";
+      videoToggle.setAttribute("aria-expanded", "true");
+    });
+    knowledge.addEventListener("toggle", () => {
+      if (!knowledge.open) unloadVideo();
+    });
+    window.addEventListener("pagehide", unloadVideo);
+    window.addEventListener("pageshow", updateVideoConnection);
+    window.addEventListener("offline", updateVideoConnection);
+    window.addEventListener("online", updateVideoConnection);
+    updateVideoConnection();
+
     function setGameMode(mode) {
       const nextMode = mode === "exam" ? "exam" : "learn";
       const modeChanged = nextMode !== currentMode;
@@ -2577,6 +2665,11 @@
         button.setAttribute("aria-pressed", String(button.dataset.mode === currentMode));
       });
       document.documentElement.dataset.gameMode = currentMode;
+      knowledge.hidden = currentMode === "exam";
+      if (knowledge.hidden) {
+        knowledge.open = false;
+        unloadVideo();
+      }
       if (modeChanged) resetAll();
       if (currentMode === "learn") {
         setStatusState(null, "Wähle eine Wortkarte und tippe auf ein Feld.");
