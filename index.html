@@ -1314,6 +1314,20 @@
   <link rel="stylesheet" href="./game.css?v=9" />
   <link rel="stylesheet" href="./drag.css?v=3" />
   <link rel="stylesheet" href="tarif-toni.css?v=2026-12-24-bericht" />
+  <style>
+    .crew-option:not([hidden]) {
+      display:inline-flex; align-items:center; gap:7px; cursor:pointer;
+      color:var(--accent-ink); min-height:44px; font-size:14px; font-weight:650;
+    }
+    #crewToggle { margin:0; width:19px; height:19px; accent-color:#12658c; }
+    #cards { position:relative; --crew-height:clamp(74px,12vw,116px); }
+    .workspace #cards.with-crew { padding-top:var(--crew-height); }
+    #cards .crew {
+      position:absolute; inset:0 0 auto; width:100%; height:var(--crew-height);
+      pointer-events:none; visibility:hidden; user-select:none;
+    }
+    @media (max-height:490px) { #cards { --crew-height:68px; } }
+  </style>
 </head>
 <body>
   <main class="app">
@@ -1417,6 +1431,7 @@
         <header class="game-heading">
           <h2 id="cardsTitle" tabindex="-1">Wortkarten</h2>
           <span id="remaining"></span>
+          <label class="crew-option" hidden><input type="checkbox" id="crewToggle" checked>Figuren bewegen</label>
           <a class="deck-link" href="#boardViewport">Zum Diagramm</a>
         </header>
         <div id="cards" class="cards"></div>
@@ -3085,6 +3100,7 @@
     window.dispatchEvent(new CustomEvent("tarif-toni:request-state"));
   </script>
 
+  <script type="module" src="./berufe/deck.js"></script>
   <script type="module" src="./glass-assets/original-glass.js?v=2026-12-13-glasdetails"></script>
   <script>
     if ("serviceWorker" in navigator) {
