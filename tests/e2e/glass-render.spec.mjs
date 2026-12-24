@@ -72,7 +72,7 @@ test.describe("Berufe bei normaler Bewegung und aktivem Glas", () => {
         const c = el.getBoundingClientRect();
         const d = el.parentElement.getBoundingClientRect();
         return c.left >= d.left && c.right <= d.right+.1 && c.top >= d.top &&
-          c.bottom <= d.bottom && el.getAttribute("aria-hidden") === "true" &&
+          c.bottom <= d.bottom && el.getAttribute("aria-hidden") === "true" && !el.hasAttribute("aria-pressed") &&
           getComputedStyle(el).pointerEvents === "none" &&
           [...document.querySelectorAll(".card")].every(card => c.bottom <= card.getBoundingClientRect().top+.5);
       })).toBe(true);

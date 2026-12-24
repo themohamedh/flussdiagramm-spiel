@@ -18,43 +18,91 @@ export function joint(p, x, y, z, pitch = 0, yaw = 0, roll = 0) {
   return local;
 }
 
+// Orthographic ray casting. Each instance bounds one oriented 3D solid.
+// Resolve the front intersection and depth per fragment rather than drawing
+// hundreds of subpixel triangles for every joint, seam and eye highlight.
 const vertex = `#version 300 es
-layout(location=0) in vec3 sphere;
+layout(location=0) in vec2 corner;
 layout(location=1) in mat3 frame;
 layout(location=4) in vec3 center;
 layout(location=5) in vec4 paint;
 layout(location=6) in vec2 shape;
 uniform vec2 scale;
-out vec3 normal;
-out vec4 material;
-out vec2 uv;
-void main(){
-  // Stretch the equator into a straight sided section for cuffs and soles.
-  vec3 p = sphere;
-  p.y = mix(p.y, sign(p.y), shape.x);
-  p.y += shape.y * p.x * p.x;
-  vec3 world = frame * p + center;
-  gl_Position = vec4(vec2(world.x,world.y - .115*world.z) * scale - vec2(1.,.945), -world.z*.125, 1.);
-  vec3 n = sphere;
-  n.y /= 1. - shape.x;
-  n.x -= n.y * 2. * shape.y * p.x;
-  normal = frame * (n / vec3(dot(frame[0],frame[0]),dot(frame[1],frame[1]),dot(frame[2],frame[2])));
+uniform vec2 pixelSize;
+out vec3 local;
+flat out mat3 axes;
+flat out vec3 ray;
+flat out vec4 material;
+flat out vec3 form;
+
+float extent(vec3 row) {
+  return length(row * vec3(1.,1.-shape.x,1.)) + abs(row.y)*(shape.x+abs(shape.y));
+}
+void main() {
+  vec3 rowX = transpose(frame)[0];
+  vec3 rowY = transpose(frame)[1] - .115 * transpose(frame)[2];
+  vec2 offset = corner * (vec2(extent(rowX),extent(rowY)) + pixelSize);
+  vec2 projected = vec2(center.x, center.y - .115*center.z) + offset;
+  gl_Position = vec4(projected * scale - vec2(1.,.945),0.,1.);
+  // The frame axes are orthogonal. Their reciprocal basis transforms
+  // both the view ray into model space and normals back to world space.
+  axes = mat3(frame[0]/dot(frame[0],frame[0]),
+              frame[1]/dot(frame[1],frame[1]),
+              frame[2]/dot(frame[2],frame[2]));
+  local = transpose(axes)*vec3(offset,0.);
+  ray = transpose(axes)*vec3(0.,.115,1.);
   material = paint;
-  uv = sphere.xz;
+  form = vec3(shape,center.z);
 }`;
 const fragment = `#version 300 es
 precision highp float;
-in vec3 normal;
-in vec4 material;
-in vec2 uv;
+in vec3 local;
+flat in mat3 axes;
+flat in vec3 ray;
+flat in vec4 material;
+flat in vec3 form;
 out vec4 pixel;
+
 void main(){
-  if(material.a < 0.){
-    float falloff = max(0., 1. - dot(uv,uv));
-    pixel = vec4(material.rgb, -material.a * falloff * falloff);
+  vec3 p = local, v = ray;
+  float straight = form.x;
+  float bend = form.y;
+  // For a cuff or sole, find the cylindrical section or its rounded cap.
+  // The eyebrows and smile follow a parabolic centre line.
+  if(straight>0.) {
+    float a = max(dot(v.xz,v.xz),.0000001);
+    float t = -dot(p.xz,v.xz)/a;
+    vec2 nearest = p.xz+t*v.xz;
+    float front = t + sqrt(max(0.,(1.-dot(nearest,nearest))/a));
+    float y = p.y+front*v.y;
+    if(abs(y)<=straight) {
+      p.y = 0.;
+      v.y = 0.;
+    } else {
+      p.y = (p.y-sign(y)*straight)/(1.-straight);
+      v.y /= 1.-straight;
+    }
+  } else if (bend!=0.) {
+    float x = clamp(p.x-v.x*dot(p,v)/dot(v,v),-1.,1.);
+    p.y -= bend*x*x;
+  }
+  float a = dot(v,v);
+  float t = -dot(p,v)/a;
+  vec3 closest = p + t*v;
+  float disc = 1.-dot(closest,closest);
+  float alpha = smoothstep(-.5,.5,disc/clamp(fwidth(disc),.001,1.35));
+  if(alpha<=0.) discard;
+  float hit = t + sqrt(max(0.,disc)/a);
+  vec3 surface = p + hit*v;
+  gl_FragDepth = .5-(form.z+hit)*.0625;
+  if(material.a<0.) {
+    float falloff = max(0.,1.-dot(surface.xz,surface.xz));
+    pixel = vec4(material.rgb,-material.a*falloff*falloff);
     return;
   }
-  vec3 n = normalize(normal);
+  surface.y /= 1.-straight;
+  surface.x -= surface.y * 2. * bend * surface.x;
+  vec3 n = normalize(axes*surface);
   vec3 eye = normalize(vec3(0.,.115,1.));
   vec3 key = normalize(vec3(-.55,.8,.68));
   float soft = smoothstep(-.65,1.,dot(n,key));
@@ -64,11 +112,11 @@ void main(){
   float spec = pow(max(0.,dot(n,normalize(key+eye))),24.);
   float rim = max(0.,dot(n,normalize(vec3(.75,.6,-.15))));
   vec3 reflected = vec3(.38,.57,.72)*edge*rim + vec3(.12,.07,.05)*edge;
-  pixel = vec4(material.rgb*light + reflected + spec*material.a, 1.);
+  pixel = vec4(material.rgb*light + reflected + spec*material.a, alpha);
 }`;
 
 export function studio(canvas) {
-  const gl = canvas.getContext("webgl2", { antialias:true, powerPreference:"low-power" });
+  const gl = canvas.getContext("webgl2", { antialias:false, powerPreference:"low-power" });
   if (!gl) return null;
   const program = gl.createProgram();
   function attach(type, source) {
@@ -87,24 +135,9 @@ export function studio(canvas) {
   }
   gl.useProgram(program);
   const scale = gl.getUniformLocation(program, "scale");
-  const vertices = [], indices = [];
-  function sphere(slices, rows) {
-    const start = vertices.length / 3;
-    const offset = indices.length;
-    for (let i = 0; i <= rows; i++) {
-      const lat = (i / rows - .5) * Math.PI;
-      for (let j = 0; j <= slices; j++) {
-        const lon = j * 2*Math.PI / slices;
-        vertices.push(Math.cos(lat)*Math.sin(lon), Math.sin(lat), Math.cos(lat)*Math.cos(lon));
-        if (i && j) {
-          const a = start + i*(slices+1)+j, b = a-slices-1;
-          indices.push(b-1,b,a, a,a-1,b-1);
-        }
-      }
-    }
-    return { count:indices.length-offset, bytes:offset*2 };
-  }
-  const fine = sphere(20,12), compact = sphere(12,8);
+  const pixelSize = gl.getUniformLocation(program, "pixelSize");
+  const vertices = [-1,-1, 1,-1, 1,1, -1,1];
+  const indices = [0,1,2, 0,2,3];
   function buffer(target, data, usage) {
     gl.bindBuffer(target, gl.createBuffer());
     gl.bufferData(target, data, usage);
@@ -112,7 +145,7 @@ export function studio(canvas) {
   buffer(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(indices), gl.STATIC_DRAW);
   buffer(gl.ARRAY_BUFFER, new Float32Array(vertices), gl.STATIC_DRAW);
   gl.enableVertexAttribArray(0);
-  gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0);
+  gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
   const stride = 18, instances = new Float32Array(512 * stride);
   buffer(gl.ARRAY_BUFFER, instances.byteLength, gl.DYNAMIC_DRAW);
   [3,3,3,3,4,2].forEach((size,i) => {
@@ -140,14 +173,14 @@ export function studio(canvas) {
     instances[i+16] = straight;
     instances[i+17] = bend;
   }
-  return function paint(width, height, compose, economical) {
+  return function paint(width, height, compose) {
     count = 0;
     compose(volume);
     gl.viewport(0, 0, canvas.width, canvas.height);
     gl.uniform2f(scale, 2/width, 2/height);
+    gl.uniform2f(pixelSize,width/canvas.width,height/canvas.height);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     gl.bufferSubData(gl.ARRAY_BUFFER, 0, instances, 0, count*stride);
-    const mesh = economical ? compact : fine;
-    gl.drawElementsInstanced(gl.TRIANGLES, mesh.count, gl.UNSIGNED_SHORT, mesh.bytes, count);
+    gl.drawElementsInstanced(gl.TRIANGLES, 6, gl.UNSIGNED_SHORT, 0, count);
   };
 }

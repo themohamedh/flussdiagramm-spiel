@@ -10,17 +10,38 @@ const canvas = document.createElement("canvas");
 canvas.setAttribute("aria-hidden", "true");
 canvas.className = "crew";
 let paint, lost = false, frame, last, visible = false, time = 0, pageActive = true;
-let actors = [], width, height;
-let economical = small, limit = small ? 1 : 4, elapsed = 0, samples = 0;
+const stageHeight = 5.34;
+let actors = [], drawn = 0, width, px, unit;
+let limit = small ? 1 : 4, density = small ? 1 : 2;
+let elapsed = 0, samples = 0;
 
-// Ignore isolated long frames (e.g. compilation) and never oscillate between
-// detail levels. Reduce geometry first and only then the number on stage.
+// The canvas covers only the occupied span. Narrowing the span also
+// reduces the area Chromium must composite on each animated frame.
+function fit() {
+  drawn = Math.min(actors.length, limit);
+  if (!drawn) return;
+  const left = actors[0].start;
+  const span = actors[drawn-1].end - left;
+  canvas.style.setProperty("--crew-start", left + "px");
+  canvas.style.width = span + "px";
+  const dpr = Math.min(devicePixelRatio, density, 2200/span);
+  const w = Math.round(span*dpr), h = Math.round(px*dpr);
+  if (w !== canvas.width) canvas.width = w;
+  if (h !== canvas.height) canvas.height = h;
+  width = span/unit;
+  for (let i=0; i<drawn; i++) actors[i].x = (actors[i].anchor-left)/unit;
+}
+
+// Frame intervals influence the cost budget only. Do not select poses by
+// frame number, restart a walk or switch quality on a single late frame.
 function budget(delta) {
-  elapsed += Math.min(delta, 150);
-  if (++samples < 14) return;
-  if (elapsed / samples > 55) {
-    if (!economical) economical = true;
-    else limit = Math.max(1, Math.min(actors.length, limit) >> 1);
+  elapsed += Math.min(delta, 100);
+  if (++samples < 36) return;
+  if (elapsed / samples > 29) {
+    if (Math.min(density,devicePixelRatio) > 1.5) density = 1.5;
+    else if (drawn > 2) limit = 2;
+    else if (elapsed / samples > 49 && drawn > 1) limit = 1;
+    fit();
   }
   samples = elapsed = 0;
 }
@@ -31,19 +52,24 @@ function stop() {
   canvas.style.visibility = "hidden";
 }
 
+function compose(draw) {
+  for (let i=0; i<drawn; i++) {
+    const { x, travel, role } = actors[i];
+    actor(draw,x,travel,time + role*2.83,role);
+  }
+}
+
 function tick(now) {
-  if (last == null || now-last >= (small ? 48 : 1000/30-1)) {
+  // Sample the continuous joint curves at display time, up to 60 Hz.
+  // Limit an exceptional stall, and exclude all time spent paused.
+  if (last == null || now-last >= 1000/60-1) {
     if (last != null) {
       budget(now-last);
       time += Math.min(100,now-last)/1000;
     }
     last = now;
-    paint(width,height, draw => {
-      for (const { left, travel, role } of actors.slice(0,limit)) {
-        actor(draw,left,travel,time + role*2.83,role);
-      }
-    }, economical);
-    canvas.style.visibility = "visible";
+    paint(width,stageHeight,compose);
+    if (canvas.style.visibility !== "visible") canvas.style.visibility = "visible";
   }
   frame = requestAnimationFrame(tick);
 }
@@ -75,42 +101,41 @@ function layout() {
   }
   if (!canvas.isConnected) cards.append(canvas);
   const row = cards.querySelectorAll(".card");
-  const px = parseFloat(getComputedStyle(canvas).height);
-  if (!px || !canvas.clientWidth) return;
-  const unit = px/5.34;
-  width = canvas.clientWidth/unit;
-  height = px/unit;
-  const capacity = canvas.clientWidth < 610 ? 2 : 4;
+  px = parseFloat(getComputedStyle(canvas).height);
+  if (!px || !cards.clientWidth) return;
+  unit = px/stageHeight;
+  const capacity = cards.clientWidth < 610 ? 2 : 4;
   for (const [role, card] of row.entries()) {
     if (card.offsetTop !== row[0].offsetTop || role >= 4 || actors.length >= capacity) break;
     const space = card.offsetWidth/unit;
     if (space < 4.65 || card.classList.contains("used")) continue;
     const travel = Math.min(2.42,space-2.95);
-    actors.push({ left:card.offsetLeft/unit + (space-travel)/2, travel, role });
+    const anchor = card.offsetLeft + (card.offsetWidth-travel*unit)/2;
+    actors.push({ anchor, travel, role,
+      start:Math.floor(anchor-1.42*unit),
+      end:Math.ceil(anchor+(travel+1.42)*unit) });
   }
   cards.classList.toggle("with-crew", actors.length > 0);
-  const dpr = Math.min(devicePixelRatio, small ? 1 : 2, 2200/canvas.clientWidth);
-  const w = Math.round(canvas.clientWidth*dpr), h = Math.round(px*dpr);
-  if (w !== canvas.width || h !== canvas.height) {
-    canvas.width = w;
-    canvas.height = h;
-  }
+  fit();
   sync();
 }
 
 if (window.IntersectionObserver && window.ResizeObserver) {
-  new IntersectionObserver(([entry]) => {
-    visible = entry.isIntersecting;
+  // Scrolling into view during load or reattaching after a mode switch
+  // can queue both an exit and an entry in the same notification.
+  new IntersectionObserver(entries => {
+    visible = entries[entries.length-1].isIntersecting;
     sync();
   }).observe(canvas);
   const resize = new ResizeObserver(layout);
   resize.observe(cards);
-  resize.observe(canvas);
+  window.addEventListener("resize", layout);
   new MutationObserver(layout).observe(root, { attributes:true, attributeFilter:["data-game-mode","data-game-view"] });
   new MutationObserver(records => {
     if (records.some(r => r.target === cards && r.removedNodes.length)) layout();
-    else if (records.some(r => r.target.matches(".card"))) sync();
-  }).observe(cards, { childList:true, subtree:true, attributes:true, attributeFilter:["class"] });
+    else if (records.some(r => r.target.matches(".card") &&
+        r.target.classList.contains("dragging") !== r.oldValue?.split(" ").includes("dragging"))) sync();
+  }).observe(cards, { childList:true, subtree:true, attributes:true, attributeOldValue:true, attributeFilter:["class"] });
   canvas.addEventListener("webglcontextlost", event => {
     event.preventDefault();
     stop();

@@ -1320,10 +1320,18 @@
       color:var(--accent-ink); min-height:44px; font-size:14px; font-weight:650;
     }
     #crewToggle { margin:0; width:19px; height:19px; accent-color:#12658c; }
+    /* The deck ends in a fully opaque --lens-field gradient. Blurring
+       the page behind it on every animation frame is invisible. */
+    .workspace .cards-panel { -webkit-backdrop-filter:none; backdrop-filter:none; }
     #cards { position:relative; --crew-height:clamp(74px,12vw,116px); }
     .workspace #cards.with-crew { padding-top:var(--crew-height); }
+    /* Leave room for the existing two-pixel card lift under the pointer. */
+    @media (hover:hover) and (pointer:fine) {
+      .workspace #cards.with-crew { padding-top:calc(var(--crew-height) + 2px); }
+    }
     #cards .crew {
-      position:absolute; inset:0 0 auto; width:100%; height:var(--crew-height);
+      position:absolute; top:0; left:var(--crew-start,0px); height:var(--crew-height);
+      max-width:calc(100% - var(--crew-start,0px));
       pointer-events:none; visibility:hidden; user-select:none;
     }
     @media (max-height:490px) { #cards { --crew-height:68px; } }
@@ -2173,7 +2181,7 @@
     function selectCard(id) {
       selectedCardId = id;
       window.dispatchEvent(new Event("tarif-toni:selection"));
-      for (const card of cardsEl.children) {
+      for (const card of cardsEl.querySelectorAll(".card")) {
         const selected = card.dataset.cardId === id;
         card.classList.toggle("selected", selected);
         card.setAttribute("aria-pressed", String(selected));
