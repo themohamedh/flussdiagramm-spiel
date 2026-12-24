@@ -1660,6 +1660,11 @@
     let solutionWasShown = false;
     let examEvaluated = false;
     let soundEnabled = true;
+    const soundKey = "tarif-toni.sound";
+    try { soundEnabled = localStorage.getItem(soundKey) !== "off"; } catch {}
+    const placementAudio = new Audio("./Flow-Confirm.mp3");
+    placementAudio.preload = "auto";
+    placementAudio.volume = 0.4;
     let currentMode = "learn";
     let lastFocusedElement = null;
     let activeDialog = null;
@@ -1904,9 +1909,14 @@
       playTone({ frequency: 520, duration: 0.05, type: "triangle", volume: 0.03 });
     }
 
-    function playCorrectSound() {
-      playTone({ frequency: 680, duration: 0.08, type: "triangle", volume: 0.045 });
-      scheduleTone(() => playTone({ frequency: 860, duration: 0.09, type: "triangle", volume: 0.04 }), 60);
+    function playPlacementSound() {
+      if (!soundEnabled) return;
+      try {
+        placementAudio.currentTime = 0;
+        placementAudio.play()?.catch(() => {});
+      } catch {
+        // Auch ohne Audiowiedergabe bleibt die Karte spielbar.
+      }
     }
 
     function playWrongSound() {
@@ -2604,7 +2614,6 @@
       const card = getCardById(cardId);
       if (!card) return;
       markGameEdited();
-      playClickSound();
 
       // Karte ggf. aus altem Slot holen
       const oldKey = Object.keys(placed).find((slotKey) => placed[slotKey] === cardId);
@@ -2628,12 +2637,14 @@
 
       const isCorrectPlacement = SOLUTION[key] === card.id;
       attempts += 1;
+      // Im Prüfmodus darf der Klang keine Lösung verraten.
+      if (currentMode === "exam") playPlacementSound();
 
       if (isCorrectPlacement) {
         if (currentMode === "learn") {
           rightDecisions += 1;
           slot.classList.add("correct");
-          playCorrectSound();
+          playPlacementSound();
           setStatusState("positive", "Richtige Zuordnung gesetzt.");
           setFeedbackState("positive", `Richtig! „${card.label}“. ${SLOT_CONFIRMATIONS[key]} Öffne jetzt das Fragezeichen am Kästchen.`);
           notifyTarifToni("correct");
@@ -2934,11 +2945,17 @@
       resetAll();
     });
 
+    function updateSoundToggle() {
+      soundToggleEl.querySelector("[data-liquid-label]").textContent = soundEnabled ? "🔊 Ton an" : "🔇 Ton aus";
+      soundToggleEl.setAttribute("aria-pressed", String(soundEnabled));
+    }
+    updateSoundToggle();
     soundToggleEl.addEventListener("click", () => {
       registerInteraction();
       soundEnabled = !soundEnabled;
-      soundToggleEl.querySelector("[data-liquid-label]").textContent = soundEnabled ? "🔊 Ton an" : "🔇 Ton aus";
-      soundToggleEl.setAttribute("aria-pressed", String(soundEnabled));
+      updateSoundToggle();
+      try { localStorage.setItem(soundKey, soundEnabled ? "on" : "off"); } catch {}
+      if (!soundEnabled) placementAudio.pause();
       if (soundEnabled) {
         playClickSound();
       } else {

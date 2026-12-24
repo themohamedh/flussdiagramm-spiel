@@ -1,5 +1,5 @@
 const CACHE_PREFIX = "flussdiagramm-spiel-";
-const CACHE_NAME = `${CACHE_PREFIX}v46`;
+const CACHE_NAME = `${CACHE_PREFIX}v47`;
 const CONTENT_VERSION = "2026-12-14-lernen";
 const TONI_VERSION = "2026-12-14-lernen";
 const DESIGN_VERSION = "2026-12-13-glasdetails";
@@ -27,6 +27,7 @@ const REQUIRED_APP_SHELL = [
   "./app-icon.svg"
 ];
 const OPTIONAL_APP_SHELL = [
+  "./Flow-Confirm.mp3",
   "./C9BD4168-EDB7-44C9-8257-97976AA34FB8.png"
 ];
 const APP_SHELL = [...REQUIRED_APP_SHELL, ...OPTIONAL_APP_SHELL];
