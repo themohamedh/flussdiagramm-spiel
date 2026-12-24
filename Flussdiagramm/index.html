@@ -1310,7 +1310,7 @@
   <link rel="apple-touch-icon" href="./app-icon.svg" />
   <link rel="stylesheet" href="./liquid-glass.css" />
   <link rel="stylesheet" href="./glass-assets/original-glass.css?v=2026-12-13-glasdetails" />
-  <link rel="stylesheet" href="tarif-toni.css?v=2026-12-14-lernen" />
+  <link rel="stylesheet" href="tarif-toni.css?v=2026-12-24-bericht" />
 </head>
 <body>
   <main class="app">
@@ -1462,8 +1462,11 @@
     <div class="final-card" tabindex="-1">
       <h3 id="finalTitle">Spiel erfolgreich abgeschlossen</h3>
       <p id="finalStats">Du hast das Spiel abgeschlossen.</p>
-      <div id="learningSummary" class="learning-summary"></div>
-      <div id="mistakeAnalysis" class="learning-summary"></div>
+      <details id="toniReport" class="learning-summary" hidden></details>
+      <div id="examSummary" class="learning-summary" hidden>
+        <span id="learningSummary">Du hast alle Zuordnungen korrekt gelöst.</span>
+        <span id="mistakeAnalysis">Keine fehlerhaften Stationen in der Abgabe.</span>
+      </div>
       <div class="final-stats">
         <div class="stat-chip"><div class="value" id="statRight">0</div><div class="label">Richtige Entscheidungen</div></div>
         <div class="stat-chip"><div class="value" id="statWrong">0</div><div class="label">Fehlversuche</div></div>
@@ -1484,10 +1487,10 @@
   </div>
 
   <script src="./unterrichtsmaterial.js?v=2026-12-14-lernen"></script>
-  <script src="./toni-wissen.js?v=2026-12-14-lernen"></script>
-  <script src="tarif-toni-robot.js?v=2026-12-14-lernen"></script>
-  <script src="toni-lernen.js?v=2026-12-14-lernen"></script>
-  <script src="tarif-toni.js?v=2026-12-14-lernen"></script>
+  <script src="./toni-wissen.js?v=2026-12-24-bericht"></script>
+  <script src="tarif-toni-robot.js?v=2026-12-24-bericht"></script>
+  <script src="toni-lernen.js?v=2026-12-24-bericht"></script>
+  <script src="tarif-toni.js?v=2026-12-24-bericht"></script>
 
   <script>
     // Alle Karten für die aktuell sichtbaren Felder im Diagramm
@@ -1511,8 +1514,7 @@
     const cardsEl = document.getElementById("cards");
     const statusEl = document.getElementById("status");
     const feedbackEl = document.getElementById("feedback");
-    const learningSummaryEl = document.getElementById("learningSummary");
-    const mistakeAnalysisEl = document.getElementById("mistakeAnalysis");
+    const examSummaryEl = document.getElementById("examSummary");
     const progressEl = document.getElementById("progress");
     const progressFillEl = document.getElementById("progressFill");
     const stepIndicatorEl = document.getElementById("stepIndicator");
@@ -1571,7 +1573,6 @@
     let wrongDecisions = 0;
     let attempts = 0;
     let wrongAttempts = 0;
-    let mistakeSlots = new Set();
     let totalClicks = 0;
     let gameStartTimestamp = null;
     let didComplete = false;
@@ -1588,6 +1589,8 @@
     const audioToneTimers = new Set();
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
     const STEP_ORDER = ["s1", "s2", "s3", "s4", "s5", "s6", "s7", "s8", "s9", "s10", "s11", "s12", "s13", "s14", "s15"];
+    const reportEl = document.getElementById("toniReport");
+    const report = window.createToniReport(reportEl, STEP_ORDER);
     const SLOT_CONFIRMATIONS = {
       s1: "Die Kündigung des bisherigen Tarifvertrags bereitet im Modell die neue Tarifrunde vor.",
       s2: "Ein Warnstreik kann laufende Verhandlungen nach Ende der Friedenspflicht begleiten.",
@@ -2123,6 +2126,8 @@
     }
 
     function closeFinalOverlay() {
+      report.hide();
+      examSummaryEl.hidden = true;
       finalOverlayEl.classList.remove("open");
       finalOverlayEl.setAttribute("aria-hidden", "true");
       clearCelebration();
@@ -2132,14 +2137,11 @@
       if (currentMode === "exam") {
         infoTextEl.replaceChildren();
         infoTitleEl.textContent = "Lerninfo";
-        learningSummaryEl.textContent = "";
-        mistakeAnalysisEl.textContent = "";
         solutionWasShown = false;
         examEvaluated = false;
         rightDecisions = 0;
         wrongDecisions = 0;
         wrongAttempts = 0;
-        mistakeSlots = new Set();
         slots.forEach((slot) => slot.classList.remove("correct", "wrong"));
       }
       if (!didComplete) return;
@@ -2155,42 +2157,6 @@
       return "Nochmal versuchen";
     }
 
-    function rememberMistakeForKey(key) {
-      if (!STEP_ORDER.includes(key)) return;
-      mistakeSlots.add(key);
-    }
-
-    function getMistakeSlotsInStepOrder() {
-      return STEP_ORDER.filter((key) => mistakeSlots.has(key));
-    }
-
-    function renderMistakeAnalysis() {
-      const orderedMistakes = getMistakeSlotsInStepOrder();
-      if (!orderedMistakes.length) {
-        mistakeAnalysisEl.textContent = "Fehleranalyse: Keine fehlerhaften Stationen gespeichert.";
-        return;
-      }
-
-      const labels = orderedMistakes.map((key) => {
-        const cardId = SOLUTION[key];
-        const card = getCardById(cardId);
-        return card ? card.label : key;
-      });
-
-      mistakeAnalysisEl.textContent = `Fehleranalyse (${orderedMistakes.length}): ${labels.join(" → ")}`;
-    }
-
-    function buildLearningSummary() {
-      const wrongPlacedSlots = getMistakeSlotsInStepOrder();
-      if (wrongDecisions === 0) {
-        return "Stark! Du hast alle Zuordnungen korrekt gelöst. Der Ablauf der Tarifrunde sitzt sicher.";
-      }
-      const focusText = wrongPlacedSlots.length
-        ? `Übe besonders diese Schritte erneut: ${wrongPlacedSlots.join(", ")}.`
-        : "Wiederhole vor allem die Reihenfolge zwischen Verhandlung, Arbeitskampf und Ergebnis.";
-      return `Du hattest ${wrongDecisions} fehlerhafte Zuordnungen bei ${rightDecisions} richtigen Zuordnungen. ${focusText} Beim nächsten Durchgang klappt es noch sicherer.`;
-    }
-
     function showCompletionOverlay() {
       if (didComplete || solutionWasShown) return;
       const allCorrect = STEP_ORDER.every((key) => placed[key] === SOLUTION[key]);
@@ -2200,15 +2166,16 @@
       updateFinalStats();
       const ratingText = currentMode === "learn" ? getRating() : "Prüfungsmodus abgeschlossen";
       finalStatsEl.innerHTML = `Bewertung: <strong>${ratingText}</strong> · Trefferquote: <strong>${Math.round((rightDecisions / Math.max(1, rightDecisions + wrongDecisions)) * 100)}%</strong> · Versuche: <strong>${attempts}</strong>`;
-      learningSummaryEl.textContent = buildLearningSummary();
-      renderMistakeAnalysis();
+      examSummaryEl.hidden = currentMode !== "exam";
+      if (currentMode === "learn") report.render(attempts);
+      finalCardEl.scrollTop = 0;
       finalOverlayEl.classList.add("open");
       finalOverlayEl.setAttribute("aria-hidden", "false");
       triggerSuccessCelebration();
       notifyTarifToni("complete");
       updateLearningButtons();
       lastFocusedElement = document.activeElement;
-      finalRestartBtnEl.focus();
+      (reportEl.querySelector("summary") || finalRestartBtnEl).focus();
     }
 
     function updateFinalStats() {
@@ -2312,6 +2279,9 @@
       slot.classList.remove("correct", "wrong");
 
       const isCorrectPlacement = SOLUTION[key] === card.id;
+      if (currentMode === "learn" && !solutionWasShown) {
+        report.record(STEP_ORDER.find(step => SOLUTION[step] === card.id), isCorrectPlacement);
+      }
       attempts += 1;
 
       if (isCorrectPlacement) {
@@ -2330,7 +2300,6 @@
         if (currentMode === "learn") {
           wrongDecisions += 1;
           wrongAttempts += 1;
-          rememberMistakeForKey(key);
           slot.classList.add("wrong");
           playWrongSound();
           setStatusState("negative", "Diese Zuordnung ist noch nicht korrekt.");
@@ -2418,7 +2387,6 @@
         } else {
           wrong += 1;
           wrongKeys.push(key);
-          if (currentMode === "learn") rememberMistakeForKey(key);
         }
       });
 
@@ -2438,7 +2406,6 @@
           rightDecisions = correct;
           wrongDecisions = wrong;
           wrongAttempts = wrong;
-          mistakeSlots = new Set(wrongKeys);
         }
       }
 
@@ -2484,11 +2451,11 @@
     }
 
     function resetAll() {
+      report.reset();
       window.dispatchEvent(new Event("tarif-toni:reset"));
       if (infoPopupEl.classList.contains("open")) closeInfoPopup();
       infoTextEl.replaceChildren();
       infoTitleEl.textContent = "Lerninfo";
-      learningSummaryEl.textContent = "";
       document.querySelector(".more-info").open = false;
       placed = {};
       lastPlacement = null;
@@ -2497,7 +2464,6 @@
       wrongDecisions = 0;
       attempts = 0;
       wrongAttempts = 0;
-      mistakeSlots = new Set();
       totalClicks = 0;
       gameStartTimestamp = null;
       didComplete = false;
@@ -2514,7 +2480,6 @@
       } else {
         setFeedbackState(null, "Neues Spiel gestartet. Arbeite ohne Hilfetexte bis zur Endauswertung.");
       }
-      mistakeAnalysisEl.textContent = "";
       closeFinalOverlay();
       finalTitleEl.textContent = "Spiel erfolgreich abgeschlossen";
       clearTryAgainAnimation();
@@ -2528,6 +2493,7 @@
 
     function solveAll() {
       if (!allSlotsFilled()) return;
+      report.reset();
       solutionWasShown = true;
       placed = {};
       lastPlacement = null;
@@ -2676,6 +2642,16 @@
     });
 
     document.addEventListener("keydown", (event) => {
+      if (event.key === "Tab" && finalOverlayEl.classList.contains("open")) {
+        const first = reportEl.querySelector("summary") || finalRestartBtnEl;
+        if (event.shiftKey && document.activeElement === first) {
+          event.preventDefault();
+          finalRestartBtnEl.focus();
+        } else if (!event.shiftKey && document.activeElement === finalRestartBtnEl) {
+          event.preventDefault();
+          first.focus();
+        }
+      }
       if (event.key !== "Escape") return;
       if (infoPopupEl.classList.contains("open")) {
         closeInfoPopup();
