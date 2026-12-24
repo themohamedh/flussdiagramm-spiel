@@ -116,8 +116,8 @@ test.describe("PWA update", () => {
     const sub = cacheVersion("../../Flussdiagramm/service-worker.js");
     const mainCache = `flussdiagramm-spiel-v${main}`;
     const subCache = `flussdiagramm-spiel-sub-v${sub}`;
-    // v46 was the last main cache without the placement sound.
-    expect(main).toBeGreaterThan(46);
+    // v47 was the last main cache without the optional video section.
+    expect(main).toBeGreaterThan(47);
     expect(sub).toBeGreaterThan(21);
     const stale = ["flussdiagramm-spiel-v19", "other-app"];
     for (let v = 38; v < main; v++) stale.push(`flussdiagramm-spiel-v${v}`);
@@ -145,9 +145,10 @@ test.describe("PWA update", () => {
       const cache = await caches.open(name);
       return (await cache.keys()).map(request => request.url);
     }, mainCache);
-    for (const path of ["/game.css?v=8", "/drag.css?v=3", "/simulator/style.css?v=2", "/simulator/app.js?v=2", "/Flow-Confirm.mp3"]) {
+    for (const path of ["/privacy.html", "/game.css?v=9", "/drag.css?v=3", "/simulator/style.css?v=2", "/simulator/app.js?v=2", "/Flow-Confirm.mp3"]) {
       expect(assets).toContain(new URL(path, page.url()).href);
     }
+    expect(assets.every(url => new URL(url).origin === new URL(page.url()).origin)).toBe(true);
     await context.setOffline(true);
     const [response] = await Promise.all([
       page.waitForResponse("**/Flow-Confirm.mp3"),
@@ -161,6 +162,12 @@ test.describe("PWA update", () => {
     expect((await response.body()).equals(readFileSync(new URL("../../Flow-Confirm.mp3", import.meta.url)))).toBe(true);
     for (const path of ["/Flussdiagramm/", "/"]) {
       await page.goto(path);
+      if (path === "/") {
+        await page.locator("#wissen summary").click();
+        await expect(page.locator("#videoOffline")).toBeVisible();
+        await expect(page.locator("#videoToggle")).toBeDisabled();
+        await expect(page.locator("#wissen iframe")).toHaveCount(0);
+      }
       await openChat(page);
       await expect(page.locator(".tarif-toni__svg")).toBeVisible();
       await page.locator(".tarif-toni__input").fill("Was bedeutet Nachwirkung?");

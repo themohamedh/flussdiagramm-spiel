@@ -642,3 +642,115 @@ html[data-game-view] .app .hero-copy {
   .final-card .pie-chart::after { forced-color-adjust:auto; }
   .app .hero-actions a:focus-visible, .page-footer a:focus-visible { outline-color:Highlight; }
 }
+
+/* Optional learning film, outside the board and its drag targets. */
+.app .knowledge {
+  background:var(--game-glass);
+  box-shadow:var(--lens-rim);
+  color:var(--lens-ink);
+  overflow-wrap:anywhere;
+}
+.knowledge[hidden], .knowledge [hidden] { display:none !important; }
+.knowledge summary {
+  display:flex;
+  align-items:center;
+  gap:12px;
+  min-height:48px;
+  cursor:pointer;
+  list-style:none;
+  font-size:1.13rem;
+  line-height:1.35;
+  font-weight:750;
+}
+.knowledge summary::-webkit-details-marker { display:none; }
+.knowledge summary svg {
+  flex:none;
+  border-radius:15px;
+  background:var(--game-glint),#7fdbd6a3;
+  color:#065065;
+  border:1px solid #41849a9c;
+  box-shadow:var(--game-edge);
+}
+.knowledge summary small {
+  display:block;
+  color:#32566b;
+  font-size:.9rem;
+  font-weight:550;
+}
+.knowledge summary::after {
+  content:"";
+  flex:none;
+  width:9px;
+  height:9px;
+  margin:0 9px 4px auto;
+  border:solid currentColor;
+  border-width:0 2px 2px 0;
+  transform:rotate(45deg);
+}
+.knowledge[open] summary::after { transform:rotate(225deg); margin-bottom:-4px; }
+.film-content {
+  display:grid;
+  grid-template-columns:minmax(0,2fr) minmax(0,3fr);
+  gap:16px;
+  align-items:start;
+  border-top:1px solid #57869970;
+  margin-top:14px;
+  padding-top:16px;
+  line-height:1.45;
+}
+.knowledge h2 { margin:0; font-size:1.25rem; color:inherit; letter-spacing:-.025em; line-height:1.25; }
+.knowledge p { margin:0; max-width:66ch; }
+.knowledge .film-credit { font-size:.91rem; color:#32566b; margin:4px 0 10px; }
+.film-links, .film-controls { display:flex; flex-wrap:wrap; gap:4px 18px; align-items:center; margin-top:10px; }
+.knowledge a { display:inline-flex; align-items:center; min-height:44px; color:#064f69; font-weight:650; text-underline-offset:3px; }
+.film-player {
+  min-width:0;
+  background:var(--game-glint),#f4fcff63;
+  box-shadow:var(--game-edge);
+  border:1px solid #ffffffd9;
+  border-radius:18px;
+  padding:16px;
+}
+#videoToggle {
+  min-height:46px;
+  max-width:100%;
+  padding:10px 16px;
+  white-space:normal;
+  color:#073c42;
+  font:inherit;
+  font-weight:700;
+  border:1px solid #24736e;
+  border-radius:24px;
+  background:var(--game-glint),#76dec5cc;
+  box-shadow:var(--game-edge);
+}
+#videoToggle[aria-expanded="true"] { background-color:#addff4b5; }
+#videoToggle:disabled { color:#40576a; background:#edf5f9; border:1px dashed #617e90; cursor:not-allowed; }
+@media (hover:hover) {
+  #videoToggle:enabled:hover { background-color:#57d2c5; }
+  .knowledge summary:hover svg { background-color:#91e3ef; }
+}
+.knowledge :is(summary, button, a, iframe):focus-visible { outline:3px solid #063568; outline-offset:3px; }
+#videoFrame iframe {
+  display:block;
+  margin-top:14px;
+  width:100%;
+  aspect-ratio:16 / 9;
+  min-height:200px;
+  border:0;
+  border-radius:12px;
+}
+@media (max-width:900px) {
+  .film-content { grid-template-columns:minmax(0,1fr); gap:8px; }
+  .film-player { padding:12px; }
+}
+html[data-game-view="compact"] .film-content { grid-template-columns:minmax(0,1fr); }
+@media (prefers-reduced-transparency:reduce), (prefers-contrast:more), (forced-colors:active) {
+  .app .knowledge, .knowledge summary svg, .film-player, #videoToggle, #videoToggle:enabled:hover {
+    background:Canvas; color:CanvasText; box-shadow:none; border-color:CanvasText;
+    -webkit-backdrop-filter:none; backdrop-filter:none;
+  }
+  .knowledge summary small, .knowledge .film-credit { color:CanvasText; }
+  .knowledge a { color:LinkText; }
+  .knowledge :focus-visible { outline-color:Highlight; }
+}
