@@ -30,6 +30,7 @@ jobs:
       - name: Check generated app files
         run: |
           test -f dist/index.html
+          cmp Flow-Confirm.mp3 dist/Flow-Confirm.mp3
           test -f dist/liquid-glass.css
           test -f dist/glass-assets/original-glass.js
           test -f dist/glass-assets/original-glass.css

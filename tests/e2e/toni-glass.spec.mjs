@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { test, expect } from "@playwright/test";
 
 const dock = page => page.locator("#toniDock");
@@ -100,18 +101,37 @@ test("Local answers, progress and comparison follow game events", async ({ page 
   await expect(page.locator(".t-finale svg")).toHaveCount(0);
 });
 
+// Read the expected version independently of the caches created by the browser.
+function cacheVersion(worker) {
+  const source = readFileSync(new URL(worker, import.meta.url), "utf8");
+  const match = source.match(/const CACHE_NAME = `\$\{CACHE_PREFIX\}v(\d+)`/);
+  if (!match) throw new Error(`Missing cache version in ${worker}`);
+  return Number(match[1]);
+}
+
 test.describe("PWA update", () => {
   test.use({ serviceWorkers: "allow" });
-  test("v38/v39/v40/v41/v42/v43/v44/v45 to v46 preserves the simulator save and both offline editions", async ({ page, context }) => {
+  test("upgrading old caches preserves the simulator save and both offline editions", async ({ page, context }) => {
+    const main = cacheVersion("../../service-worker.js");
+    const sub = cacheVersion("../../Flussdiagramm/service-worker.js");
+    const mainCache = `flussdiagramm-spiel-v${main}`;
+    const subCache = `flussdiagramm-spiel-sub-v${sub}`;
+    // v46 was the last main cache without the placement sound.
+    expect(main).toBeGreaterThan(46);
+    expect(sub).toBeGreaterThan(21);
+    const stale = ["flussdiagramm-spiel-v19", "other-app"];
+    for (let v = 38; v < main; v++) stale.push(`flussdiagramm-spiel-v${v}`);
+    for (let v = 20; v < sub; v++) stale.push(`flussdiagramm-spiel-sub-v${v}`);
+
     await page.goto("/support.html");
-    await page.evaluate(async () => {
+    await page.evaluate(async keys => {
       // A v38 round after the first decision, stored in the original wire format.
       localStorage.setItem("tarif-simulator:1", "[0,0,[[1,5]],[]]");
-      for (const key of ["flussdiagramm-spiel-v38", "flussdiagramm-spiel-v39", "flussdiagramm-spiel-v40", "flussdiagramm-spiel-v41", "flussdiagramm-spiel-v42", "flussdiagramm-spiel-v43", "flussdiagramm-spiel-v44", "flussdiagramm-spiel-v45", "flussdiagramm-spiel-sub-v21", "flussdiagramm-spiel-v19", "flussdiagramm-spiel-sub-v20", "other-app"]) {
+      for (const key of keys) {
         const cache = await caches.open(key);
         await cache.put("./index.html", new Response("stale"));
       }
-    });
+    }, stale);
     for (const path of ["/Flussdiagramm/", "/"]) {
       await page.goto(path);
       await expect.poll(() => page.evaluate(async () => {
@@ -120,17 +140,25 @@ test.describe("PWA update", () => {
           && registration?.active?.state === "activated";
       }), { timeout: 12000 }).toBe(true);
     }
-    expect((await page.evaluate(() => caches.keys())).sort()).toEqual([
-      "flussdiagramm-spiel-sub-v22", "flussdiagramm-spiel-v46", "other-app"
-    ]);
-    const assets = await page.evaluate(async () => {
-      const cache = await caches.open("flussdiagramm-spiel-v46");
+    expect((await page.evaluate(() => caches.keys())).sort()).toEqual([subCache, mainCache, "other-app"].sort());
+    const assets = await page.evaluate(async name => {
+      const cache = await caches.open(name);
       return (await cache.keys()).map(request => request.url);
-    });
-    for (const path of ["/game.css?v=8", "/drag.css?v=3", "/simulator/style.css?v=2", "/simulator/app.js?v=2"]) {
+    }, mainCache);
+    for (const path of ["/game.css?v=8", "/drag.css?v=3", "/simulator/style.css?v=2", "/simulator/app.js?v=2", "/Flow-Confirm.mp3"]) {
       expect(assets).toContain(new URL(path, page.url()).href);
     }
     await context.setOffline(true);
+    const [response] = await Promise.all([
+      page.waitForResponse("**/Flow-Confirm.mp3"),
+      page.evaluate(async () => {
+        const sound = await fetch("./Flow-Confirm.mp3", { cache: "no-store" });
+        await sound.arrayBuffer();
+      })
+    ]);
+    expect(response.fromServiceWorker()).toBe(true);
+    expect(response.status()).toBe(200);
+    expect((await response.body()).equals(readFileSync(new URL("../../Flow-Confirm.mp3", import.meta.url)))).toBe(true);
     for (const path of ["/Flussdiagramm/", "/"]) {
       await page.goto(path);
       await openChat(page);
