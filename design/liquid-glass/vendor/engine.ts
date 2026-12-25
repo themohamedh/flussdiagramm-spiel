@@ -2795,6 +2795,7 @@ function createEngine(): GlassEngine | null {
 
   let raf = 0
   let last = 0
+  let lastScrollY = window.scrollY
   const frame = (now: number) => {
     raf = 0
     if (dead) return
@@ -2803,7 +2804,13 @@ function createEngine(): GlassEngine | null {
     const still = reduced.matches
     const target = pointer.active && !still ? 1 : 0
     const before = pointer.mix
-    pointer.mix += (target - pointer.mix) * Math.min(1, dt * 6)
+    // A full page jump (e.g. the word-card link) replaces the viewport.
+    // Draw the incoming lenses with the current light, without replaying
+    // the outgoing page's pointer fade on every new WebGL surface.
+    const jumped = Math.abs(window.scrollY - lastScrollY) >= window.innerHeight
+    lastScrollY = window.scrollY
+    if (jumped) pointer.mix = target
+    else pointer.mix += (target - pointer.mix) * Math.min(1, dt * 6)
     if (Math.abs(pointer.mix - target) < 0.002) pointer.mix = target
     const relight = pointer.moved || pointer.mix !== before
     pointer.moved = false
@@ -2837,6 +2844,12 @@ function createEngine(): GlassEngine | null {
       const melts = melting && v.button === true
       if (melts && v.visible !== shownButtons.has(v)) regroup = true
       if (!v.visible) continue
+      // IntersectionObserver still describes the old viewport until after
+      // this frame. Skip stale draws only on jumps, before touching the GPU.
+      if (jumped) {
+        const rect = hostOf(v)?.getBoundingClientRect()
+        if (rect && (rect.bottom < 0 || rect.top > window.innerHeight)) continue
+      }
       const again = v.repaint === true
       if (moving || glowing || v.dirty || again || relight) {
         const refresh = v.dirty

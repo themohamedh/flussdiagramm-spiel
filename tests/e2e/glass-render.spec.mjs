@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test";
+import { march } from "../../berufe/crew.js";
 
 test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => {
@@ -33,6 +34,28 @@ test("the original WebGL layer paints a nonempty frame without breaking the game
   expect(pageErrors).toEqual([]);
 });
 
+test("Beim Wenden bleiben die Hüften oben und beide Füße wechseln sich ab", () => {
+  for (const travel of [1.3, 3.42]) {
+    let previous = march(0,travel);
+    let maxJump = 0, minHip = Infinity, farthest = 0;
+    const steps = [0,0];
+    for (let i=1; i<=480; i++) {
+      const pose = march(i/60,travel);
+      minHip = Math.min(minHip,pose.hip);
+      farthest = Math.max(farthest,pose.x);
+      maxJump = Math.max(maxJump, Math.abs(pose.x-previous.x), Math.abs(pose.yaw-previous.yaw));
+      pose.feet.forEach(({ lift },j) => {
+        if (lift > .1 && previous.feet[j].lift <= .1) steps[j]++;
+      });
+      previous = pose;
+    }
+    expect(minHip).toBeGreaterThan(1.4);
+    expect(farthest).toBeCloseTo(travel,2);
+    expect(maxJump).toBeLessThan(.08);
+    expect(Math.min(...steps)).toBeGreaterThanOrEqual(7);
+  }
+});
+
 test.describe("Berufe bei normaler Bewegung und aktivem Glas", () => {
   test.use({ reducedMotion:"no-preference", serviceWorkers:"allow" });
 
@@ -55,18 +78,39 @@ test.describe("Berufe bei normaler Bewegung und aktivem Glas", () => {
         if (!window.firstImage || (!window.changed && now - frames[0] > 420)) {
           const pixels = new Uint8Array(c.width*c.height*4);
           this.readPixels(0,0,c.width,c.height,this.RGBA,this.UNSIGNED_BYTE,pixels);
+          // Locate the red print and check for light lettering inside it.
+          // Changes to the face alone cannot satisfy the movement check.
+          let left = c.width, right = 0, bottom = c.height, top = 0;
+          for (let i=0; i<pixels.length; i+=4) {
+            if (pixels[i]<165 || pixels[i+1]>52 || pixels[i+2]>82 || pixels[i+3]<220) continue;
+            const x = i/4%c.width, y = Math.floor(i/4/c.width);
+            left = Math.min(left,x); right = Math.max(right,x);
+            bottom = Math.min(bottom,y); top = Math.max(top,y);
+          }
+          let letters = 0;
+          for (let y=bottom+4; y<top-3; y++) for (let x=left+5; x<right-4; x++) {
+            const i = (y*c.width+x)*4;
+            if (pixels[i]>210 && pixels[i+1]>170 && pixels[i+3]>220) letters++;
+          }
+          if (right-left < c.height*.5 || letters < 24) return;
           if (!window.firstImage) {
+            window.signLeft = left;
             if (pixels.filter((v,i) => i%4===3 && v>150).length > 400) window.firstImage = pixels;
           } else if (pixels.length === firstImage.length) {
-            window.changed = pixels.filter((v,i) => Math.abs(v-firstImage[i])>50).length > 320;
+            window.changed = Math.abs(left-window.signLeft) > c.height*.04 &&
+              pixels.filter((v,i) => Math.abs(v-firstImage[i])>50).length > 320;
           }
         }
       };
     });
     const deck = page.locator("#cards");
     const layer = deck.locator("canvas.crew");
-    const show = async () => {
-      await page.locator("#cardsTitle").evaluate(el => el.scrollIntoView({ block:"start",behavior:"instant" }));
+    const show = async (viaLink = false) => {
+      if (viaLink) {
+        const jump = page.getByRole("link", {name:"Zu den Wortkarten"});
+        if (isMobile) await jump.tap();
+        else await jump.click();
+      } else await page.locator("#cardsTitle").evaluate(el => el.scrollIntoView({ block:"start",behavior:"instant" }));
       await expect(layer).toBeVisible({timeout:15000});
       expect(await layer.evaluate(el => {
         const c = el.getBoundingClientRect();
@@ -80,7 +124,8 @@ test.describe("Berufe bei normaler Bewegung und aktivem Glas", () => {
     await page.goto("/");
     await page.waitForFunction(() => !!navigator.serviceWorker.controller);
     await expect(page.locator("#checkBtn")).toHaveAttribute("data-glass-ready","",{timeout:20000});
-    await show();
+    await show(true);
+    await expect(layer).toBeInViewport();
     await page.waitForFunction(() => window.changed, null, {timeout:15000});
     const original = await layer.elementHandle();
     const card = deck.locator(".card").first();

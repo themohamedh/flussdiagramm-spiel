@@ -10,7 +10,6 @@ const crew = [
 ];
 const sides = [-1, 1];
 const { sin, cos, PI } = Math;
-const ease = t => (1 - cos(PI * Math.max(0, Math.min(1,t)))) / 2;
 
 function portrait(draw, head, look, t) {
   const { skin, hair, vest, helmet, overalls } = look;
@@ -66,59 +65,54 @@ function portrait(draw, head, look, t) {
   draw(head,0,-.35,.639, .087,.027,.014,coral);
 }
 
-// Each step moves the pelvis between the two shoes. Only the free foot
-// advances. Solve both leg angles from the ankle targets, also when rising.
-function pose(t, travel) {
-  const phase = t % 12;
-  const sit = 1 - ease((phase-1.6)/1.15) + ease((phase-10.85)/1.15);
-  const out = Math.max(0,Math.min(4,(phase-3.35)*2));
-  const back = Math.max(0,Math.min(4,(phase-7.5)*2));
-
-  const beat = back || out;
-  const yaw = .55 + .91*ease((phase-2.7)/.65) - 1.12*ease((phase-5.35)/.8)
-    - 1.8*ease((phase-6.7)/.8) + 2.01*ease((phase-9.5)/1.22);
-  const feet = sides.map((s, i) => {
-    const k = Math.floor(beat);
-    const at = n => n === 0 || n === 4 ? n : (n%2 === i ? n-1 : n+1);
-    const z = at(k) + (at(k+1)-at(k))*ease(beat-k);
-    const lift = k%2 === i && k < 4 ? .17*sin(PI*beat)**2 : 0;
-    return { s, z:z*travel/4, lift };
+// Six alternating steps each way. Ease only the last part of the stride
+// into a turn. The feet keep marking time while the body changes direction.
+export function march(t, travel) {
+  const beat = t * 1.85;
+  const phase = beat % 12;
+  const distance = Math.min(phase, 12-phase);
+  const edge = Math.min(distance, 6-distance);
+  const turn = Math.min(1, edge/.8);
+  const speed = sin(turn*PI/2);
+  const yaw = (phase < 6 ? 1 : -1) * speed * 1.24;
+  const ramp = .8 * (1-2/PI);
+  const stride = travel / (6-2*ramp);
+  const offset = stride * (edge < .8 ? .8*2/PI*(1-cos(turn*PI/2)) : edge-ramp);
+  const x = distance < 3 ? offset : travel-offset;
+  const step = Math.floor(beat), u = beat-step;
+  const lift = sin(PI*u)**2;
+  const feet = sides.map((s,i) => {
+    const free = step%2 === i;
+    // The planted shoe travels backwards relative to the hip. The free
+    // shoe catches up and matches the planted velocity at touchdown.
+    const z = (free ? u-.5-sin(2*PI*u)/PI : .5-u) * stride * speed;
+    return { s, z, lift:free ? .195*lift : 0 };
   });
-  const forward = (feet[0].z + feet[1].z)/2;
-  const x = back ? travel-forward : forward;
-  const hip = 1.455 - .57*sit + .044*sin(PI*beat)**2;
-  return { sit, yaw, feet, hip, x, forward, swing:cos(PI*beat)*Math.min(1,beat,4-beat) };
+  return { x, yaw, feet, hip:1.445+.051*lift, swing:cos(PI*beat) };
 }
 
 export function actor(draw, left, travel, t, role = 0) {
   const look = crew[role];
   const { skin, pants, top, trim } = look;
-  const { sit, yaw, feet, hip, x, forward, swing } = pose(t,travel);
+  const { yaw, feet, hip, x, swing } = march(t,travel);
   const ground = joint(origin,left+x,0,0,0,yaw);
-  const seat = joint(origin,left-.28,0,-.46,0,.55);
-  draw(seat,0,0,0, .89,.006,.74,0x123052,-.48);
-  draw(seat,0,.315,0, .58,.315,.46,trim,.08,.72);
-  draw(seat,0,.535,0, .593,.097,.475,white,.08,.48);
-  draw(seat,0,.64,0, .6,.072,.479,top,.09,.38);
   draw(ground,0,0,0, .88,.006,.82,0x123451,-.33);
   for (const {s,z,lift} of feet) {
-    const ankleZ = z-forward+.09*sit;
-    const dy = hip-.21-lift, dz = ankleZ+.56*sit;
-    const half = Math.acos(Math.min(1,Math.hypot(dy,dz)/1.31));
-    const axis = -Math.atan2(dz,dy);
-    const thigh = joint(ground,s*.235,hip,-.56*sit,axis-half);
+    const dy = hip-.21-lift;
+    const half = Math.acos(Math.min(1,Math.hypot(dy,z)/1.31));
+    const axis = -Math.atan2(z,dy);
+    const thigh = joint(ground,s*.235,hip,0,axis-half);
     const shin = joint(thigh,0,-.655,0,2*half);
-    const shoe = joint(ground,s*.235,.21+lift,ankleZ, lift*.6,s*.075);
+    const shoe = joint(ground,s*.235,.21+lift,z, lift*.6,s*.075);
     draw(thigh,0,-.295,0,.218,.44,.227,pants,.04,.32);
     draw(shin,0,-.285,0,.19,.433,.192,pants,.05,.38);
     draw(shin,0,-.497,0,.196,.075,.194,trim,.05,.45);
-    draw(ground,s*.235,.01,ankleZ+.07,.36,.008,.61,ink,-.46+lift*2);
+    draw(ground,s*.235,.01,z+.07,.36,.008,.61,ink,-.46+lift*2);
     draw(shoe,0,-.114,.105,.224,.082,.364,sole,.07,.45);
     draw(shoe,0,-.01,.094,.22,.151,.353,white,.09,.25);
     draw(shoe,0,.075,.19,.165,.049,.09,top);
   }
-  const bend = sin(PI*sit)*.34 + .07*sit;
-  const body = joint(ground,0,hip,-.56*sit,bend+.038, -.085*swing,.032*swing);
+  const body = joint(ground,0,hip,0,.038,-.43*yaw-.075*swing,.032*swing);
   const breath = .024*sin(t*2.7);
   draw(body,0,.055,0,.472,.304,.334,pants);
   draw(body,0,.605+breath,0,.547,.642,.367,top,.06,.36);
@@ -137,14 +131,31 @@ export function actor(draw, left, travel, t, role = 0) {
     }
     const collar = joint(body,s*.135,1.065+breath,.322,0,.24*s,-.68*s);
     draw(collar,0,0,0,.047,.227,.039,look.vest ? pants : white,.05,.51);
-    const arm = joint(body,s*.517,1.014+breath,0,-.14-.36*sit+s*.38*swing,0,s*.16);
-    const lower = joint(arm,0,-.535,0,-.21-.28*sit+s*.105*swing,0,-s*.29);
+    // Brace one arm out to the side in world space, so the sign stays
+    // readable through both turns and never sweeps across the face.
+    const shoulder = joint(body,s*.517,1.014+breath,0);
+    const raised = s === 1;
+    const arm = raised
+      ? joint(origin,shoulder[9],shoulder[10],shoulder[11],-.42,0,.71)
+      : joint(shoulder,0,0,0,-.14-.44*swing,0,-.16);
+    const elbow = joint(arm,0,-.535,0);
+    const lower = raised
+      ? joint(origin,elbow[9],elbow[10],elbow[11],0,0,1.94+.065*swing)
+      : joint(elbow,0,0,0,-.21-.105*swing,0,.29);
     draw(arm,0,-.2,0,.212,.367,.229,look.vest ? 0x2c8fbf : top,.06,.31);
     draw(arm,0,-.407,0,.209,.061,.214,trim,.06,.44);
     draw(arm,0,-.497,0,.15,.187,.151,skin);
     draw(lower,0,-.206,0,.149,.335,.147,skin);
     draw(lower,0,-.53,.036,.16,.198,.162,skin);
     draw(lower,-s*.092,-.483,.153,.078,.115,.076,skin);
+    if (raised) {
+      const hand = joint(lower,0,-.53,.036);
+      const grip = joint(origin,hand[9],hand[10],hand[11],0,0,.036*sin(5*t));
+      const pole = joint(grip,0,0,0,0,0,-.58);
+      draw(pole,0,.72,0,.069,1.16,.069,0xaf6435,.08,.94);
+      const board = joint(grip,1.82,1.51,.32,0,.08*sin(3*t),role%2 ? -.055 : .052);
+      draw(board,0,0,0,1.82,role%2 ? 1.025 : .85,.06,white,0,-1,role%2);
+    }
   }
   if (look === care) {
     const badge = joint(body,.281,.754+breath,.311,0,.29,-.075);
@@ -152,7 +163,7 @@ export function actor(draw, left, travel, t, role = 0) {
     draw(badge,0,.115,.03,.046,.054,.019,coral);
     draw(badge,0,-.028,.03,.075,.018,.012,trim);
   }
-  const head = joint(body,0,2.025+breath,.061,-bend*.8+.038*sin(3*t),
-    -.29*yaw+.12*sin(2*t),.072*sin(1.7*t)-.06);
+  const head = joint(body,0,2.025+breath,.061,.038*sin(3*t),
+    .105*yaw+.12*sin(2*t),.072*sin(1.7*t)-.06);
   portrait(draw,head,look,t);
 }

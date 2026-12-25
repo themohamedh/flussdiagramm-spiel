@@ -57,7 +57,7 @@ function stop() {
 function compose(draw) {
   for (let i=0; i<drawn; i++) {
     const { x, travel, role } = actors[i];
-    actor(draw,x,travel,time + role*2.83,role);
+    actor(draw,x,travel,time + .55 + role*.74,role);
   }
 }
 
@@ -111,12 +111,14 @@ function layout() {
   for (const [role, card] of row.entries()) {
     if (card.offsetTop !== row[0].offsetTop || role >= 4 || actors.length >= limit) break;
     const space = card.offsetWidth/unit;
-    if (space < 4.65 || card.classList.contains("used")) continue;
-    const travel = Math.min(2.42,space-2.95);
-    const anchor = card.offsetLeft + (card.offsetWidth-travel*unit)/2;
+    // Include the raised placard at both extremes, also during a turn.
+    const left = 1.42, right = 5.17;
+    const travel = Math.min(3.42,space-left-right-.06);
+    if (travel < 1.3 || card.classList.contains("used")) continue;
+    const anchor = card.offsetLeft + (card.offsetWidth-(travel+right-left)*unit)/2;
     actors.push({ anchor, travel, role,
-      start:Math.floor(anchor-1.42*unit),
-      end:Math.ceil(anchor+(travel+1.42)*unit) });
+      start:Math.floor(anchor-left*unit),
+      end:Math.ceil(anchor+(travel+right)*unit) });
   }
   cards.classList.toggle("with-crew", actors.length > 0);
   fit();

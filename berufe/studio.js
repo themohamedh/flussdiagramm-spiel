@@ -36,6 +36,7 @@ flat out vec4 material;
 flat out vec3 form;
 
 float extent(vec3 row) {
+  if (shape.x < 0.) return abs(row.x) + abs(row.y);
   return length(row * vec3(1.,1.-shape.x,1.)) + abs(row.y)*(shape.x+abs(shape.y));
 }
 void main() {
@@ -61,12 +62,22 @@ flat in mat3 axes;
 flat in vec3 ray;
 flat in vec4 material;
 flat in vec3 form;
+uniform sampler2D signs;
 out vec4 pixel;
 
 void main(){
   vec3 p = local, v = ray;
   float straight = form.x;
   float bend = form.y;
+  // Printed planes share the solid batch, depth buffer and projection.
+  if (straight < 0.) {
+    float hit = -p.z/v.z;
+    vec2 uv = (p.xy+hit*v.xy)*vec2(.5,-.5)+.5;
+    pixel = texture(signs,vec2(uv.x,(uv.y+bend)*.5));
+    if (any(greaterThan(abs(uv-.5),vec2(.5))) || pixel.a<.01) discard;
+    gl_FragDepth = .5-(form.z+hit)*.0625;
+    return;
+  }
   // For a cuff or sole, find the cylindrical section or its rounded cap.
   // The eyebrows and smile follow a parabolic centre line.
   if(straight>0.) {
@@ -115,6 +126,47 @@ void main(){
   pixel = vec4(material.rgb*light + reflected + spec*material.a, alpha);
 }`;
 
+// Two print designs in one small, locally typeset texture. Nothing is
+// rasterized again on a step, card change or resize.
+function placards(gl) {
+  const sheet = document.createElement("canvas");
+  sheet.width = sheet.height = 256;
+  const ctx = sheet.getContext("2d");
+  const rect = (ctx.roundRect || ctx.rect).bind(ctx);
+  function panel(y, base, face, border) {
+    ctx.fillStyle = base;
+    ctx.beginPath();
+    rect(2,y+2,252,124,13);
+    ctx.fill();
+    ctx.fillStyle = face;
+    ctx.strokeStyle = border;
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    rect(6,y+4,244,114,10);
+    ctx.fill();
+    ctx.stroke();
+  }
+  function line(text, y, height, color) {
+    ctx.font = "900 80px Arial, sans-serif";
+    const metrics = ctx.measureText(text);
+    ctx.save();
+    ctx.translate(19,y);
+    ctx.scale(218/metrics.width,height/ctx.measureText("H").actualBoundingBoxAscent);
+    ctx.fillStyle = color;
+    ctx.fillText(text,0,0);
+    ctx.restore();
+  }
+  panel(0,"#741334","#c61439","#ffdfae");
+  line("STREIK",92,61,"#fffdf3");
+  panel(128,"#995027","#fff5cb","#ed9520");
+  line("FAIRE",178,37,"#1a2944");
+  line("LÖHNE",234,38,"#1a2944");
+  gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());
+  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,sheet);
+  gl.generateMipmap(gl.TEXTURE_2D);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
+}
+
 export function studio(canvas) {
   const gl = canvas.getContext("webgl2", { antialias:false, powerPreference:"low-power" });
   if (!gl) return null;
@@ -134,6 +186,7 @@ export function studio(canvas) {
     return null;
   }
   gl.useProgram(program);
+  placards(gl);
   const scale = gl.getUniformLocation(program, "scale");
   const pixelSize = gl.getUniformLocation(program, "pixelSize");
   const vertices = [-1,-1, 1,-1, 1,1, -1,1];
