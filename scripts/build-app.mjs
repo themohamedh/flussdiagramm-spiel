@@ -6,6 +6,7 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const dist = resolve(root, "dist");
 const appFiles = [
   "index.html",
+  "berufe",
   "simulator.html",
   "simulator",
   "liquid-glass.css",

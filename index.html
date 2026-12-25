@@ -1314,6 +1314,33 @@
   <link rel="stylesheet" href="./game.css?v=9" />
   <link rel="stylesheet" href="./drag.css?v=3" />
   <link rel="stylesheet" href="tarif-toni.css?v=2026-12-24-bericht" />
+  <style>
+    .crew-option:not([hidden]) {
+      display:inline-flex; align-items:center; gap:7px; cursor:pointer;
+      color:var(--accent-ink); min-height:44px; font-size:14px; font-weight:650;
+    }
+    #crewToggle { margin:0; width:19px; height:19px; accent-color:#12658c; }
+    /* The deck ends in a fully opaque --lens-field gradient. Blurring
+       the page behind it on every animation frame is invisible. */
+    .workspace .cards-panel { -webkit-backdrop-filter:none; backdrop-filter:none; }
+    /* Keep the stationary deck raster separate during the desktop jump.
+       Avoid reserving an extra layer on long single-column phone decks. */
+    @media (min-width:1000px) and (pointer:fine) {
+      .workspace .cards-panel:has(#cards.with-crew) { will-change:transform; }
+    }
+    #cards { position:relative; --crew-height:clamp(74px,12vw,116px); }
+    .workspace #cards.with-crew { padding-top:var(--crew-height); }
+    /* Leave room for the existing two-pixel card lift under the pointer. */
+    @media (hover:hover) and (pointer:fine) {
+      .workspace #cards.with-crew { padding-top:calc(var(--crew-height) + 2px); }
+    }
+    #cards .crew {
+      position:absolute; top:0; left:var(--crew-start,0px); height:var(--crew-height);
+      max-width:calc(100% - var(--crew-start,0px));
+      pointer-events:none; visibility:hidden; user-select:none;
+    }
+    @media (max-height:490px) { #cards { --crew-height:68px; } }
+  </style>
 </head>
 <body>
   <main class="app">
@@ -1417,6 +1444,7 @@
         <header class="game-heading">
           <h2 id="cardsTitle" tabindex="-1">Wortkarten</h2>
           <span id="remaining"></span>
+          <label class="crew-option" hidden><input type="checkbox" id="crewToggle" checked>Figuren bewegen</label>
           <a class="deck-link" href="#boardViewport">Zum Diagramm</a>
         </header>
         <div id="cards" class="cards"></div>
@@ -2158,7 +2186,7 @@
     function selectCard(id) {
       selectedCardId = id;
       window.dispatchEvent(new Event("tarif-toni:selection"));
-      for (const card of cardsEl.children) {
+      for (const card of cardsEl.querySelectorAll(".card")) {
         const selected = card.dataset.cardId === id;
         card.classList.toggle("selected", selected);
         card.setAttribute("aria-pressed", String(selected));
@@ -3085,6 +3113,7 @@
     window.dispatchEvent(new CustomEvent("tarif-toni:request-state"));
   </script>
 
+  <script type="module" src="./berufe/deck.js"></script>
   <script type="module" src="./glass-assets/original-glass.js?v=2026-12-13-glasdetails"></script>
   <script>
     if ("serviceWorker" in navigator) {
