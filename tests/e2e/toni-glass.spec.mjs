@@ -214,18 +214,32 @@ test("Greeting, sleep, attention, honest feedback, success and pause follow game
   await expect(area).toHaveAttribute("data-motion", "sleep");
   await openChat(page);
   await expect(area).toHaveAttribute("data-motion", "attention");
+  const robot = area.locator("svg.tarif-toni__svg");
   await page.locator('[data-toni-action="pause"]').click();
-  expect(await area.evaluate(el => el.querySelector("svg").getAnimations({ subtree: true }).length)).toBe(0);
+  expect(await robot.evaluate(el => el.getAnimations({ subtree: true }).length)).toBe(0);
   await page.locator('[data-toni-action="pause"]').click();
-  await page.evaluate(() => {
-    document.querySelector('[data-card-id="c2"]').click();
-    document.querySelector('[data-key="s1"]').click();
-  });
+  await expect(area).not.toHaveClass(/\bis-still\b/);
+
+  await page.locator("#cards").scrollIntoViewIfNeeded();
+  await expect(area).not.toBeInViewport();
+  await expect(area).toHaveClass(/\bis-still\b/);
+  await expect(area).toHaveAttribute("data-motion", "neutral");
+  expect(await robot.evaluate(el => el.getAnimations({ subtree: true }).length)).toBe(0);
+
+  async function placeWithToniVisible(card) {
+    await page.locator(`[data-card-id="${card}"]`).click();
+    // Card selection scrolls to the board. Wait for Toni to resume before the
+    // placement, then activate the slot without scrolling Toni away again.
+    await robot.evaluate(el => el.scrollIntoView({ block: "center", behavior: "instant" }));
+    await expect(area).not.toHaveClass(/\bis-still\b/);
+    await page.locator('[data-key="s1"]').evaluate(el => el.click());
+    await expect(robot).toBeInViewport();
+  }
+
+  await placeWithToniVisible("c2");
   await expect(area).toHaveAttribute("data-motion", "error");
-  await page.evaluate(() => {
-    document.querySelector('[data-card-id="c1"]').click();
-    document.querySelector('[data-key="s1"]').click();
-  });
+  await expect(robot).toHaveCSS("--beam", "#ffad59");
+  await placeWithToniVisible("c1");
   await expect(area).toHaveAttribute("data-motion", "joy");
   await page.evaluate(() => {
     for (let i = 2; i <= 15; i++) {
