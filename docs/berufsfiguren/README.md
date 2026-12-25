@@ -9,72 +9,72 @@ Im Lernmodus über „Zu den Wortkarten“ zum Stapel springen. „Figuren beweg
 | [Vorher](Vorher.webp) | [Entwurf](Nachher.webp) |
 | ![Wortkarten ohne Dekoration](Vorher.webp) | ![Figuren an der oberen Kartenkante](Nachher.webp) |
 
-Der [stumme Film](Kartenlauf.mp4) zeigt einen Ausschnitt der laufenden Spielseite. Chromium lieferte die Bilder einschließlich ihrer Zeitstempel über die Screencast-Schnittstelle. Die Aufnahme hat eine variable Bildrate. Es gibt keine nachträglich berechneten Zwischenbilder. Die Aufzeichnung selbst kostet Leistung. Die Messung unten lief separat ohne Aufnahme. Bilder und Film liegen ausschließlich in der Dokumentation.
+[Nach zwei verwendeten Karten](Weitere-Berufe.webp) rücken Handwerk und Mechatronik an die freien Plätze.
 
-## Vergleich der Bildausgabe
+## Was beim Einstieg passiert
 
-Drei Fassungen liefen nacheinander im selben Browserprozess. Das Skript [measure-crew.mjs](../../scripts/measure-crew.mjs) lädt den normalen Spieleinstieg mit festgelegter Kartenfolge, öffnet „Zu den Wortkarten“ und wartet vier Sekunden. Es verwendet die Originaldateien der Basis `ae7e4e6`, des ersten Entwurfs `7b9026d` und der aktuellen Arbeitskopie. Der Service Worker ist für diesen Vergleich gesperrt. Offline-Tests laufen separat. [Messwerte beider Durchgänge](Messwerte.json)
+Beim Sprung zu den Karten kamen zuvor bis zu vier Figuren gleichzeitig ins Bild. Nach 36 langsamen Bildern verschwand auf dem Testrechner häufig die Hälfte der Gruppe. Jetzt sind höchstens zwei Figuren gleichzeitig aktiv. Im Desktop-Vergleich beginnt der Canvas mit 414 × 116 statt 1009 × 116 Pixeln. Die CSS-Regel für große Fenster mit präzisem Zeiger erlaubt dem Browser, die unbewegte Kartenfläche als eigene Ebene zu behalten. Die Glaslinsen und die 3D-Modelle sind unverändert. Bei einer langen Pause springt die Gelenkanimation maximal 33,3 statt 100 ms vor. Dadurch kann sich die Bewegung unter Last verlangsamen.
 
-Chromium 158.0.8127.0 lief headless unter Linux mit ANGLE, Vulkan und SwiftShader (Subzero, Softwaregrafik). Die Profile waren 1280 × 800 bei DPR 1 und 390 × 844 bei DPR 3. Liquid Glass war in allen sechs Fällen aktiv. Jede Fassung wurde pro Profil in zwei unmittelbar aufeinanderfolgenden Zeitfenstern zu je zwölf Sekunden gemessen.
+**Der Start ruckelt auf der Software-GPU weiterhin.** Die längste Pause zwischen geänderten Posen fiel in beiden Desktop-Läufen kürzer aus als bei `eefba95`. Die Rate im zweiten Lauf lag mit 15 unter den vorherigen 17,5 Posen/s. Auf dem Telefon war der Unterschied zwischen diesen beiden Fassungen klein. Die anfänglich gezeichnete Gruppe bleibt stabiler. Eine durchgehend flüssige Darstellung ab dem Klick ist nicht belegt.
 
-### Im normalen Betrieb
+### Vergleich ab dem Klick
 
-Hier gibt es keinen Messpunkt. Die Basis bleibt nach dem Scrollen statisch. Null oder ein einzelnes Bild sind im Leerlauf zu erwarten. Für die Basis lässt sich daher keine sinnvolle Animationsrate errechnen.
+Chromium 158.0.8127.0, Linux headless, ANGLE mit Vulkan und SwiftShader (Subzero), Liquid Glass aktiv. Desktop 1280 × 800 mit DPR 1, Telefon 390 × 844 mit DPR 3. Pro Browserprozess lief erst das Desktopprofil, dann das Telefonprofil. Jede Fassung startete auf einer eigenen Seite über `/` mit festgelegter Kartenfolge und normaler Bewegung. Die Messung beginnt beim Klick auf „Zu den Wortkarten“, sobald die Glaslinse von „Prüfen“ bereit ist. Der Seitenaufbau davor ist ausgenommen. Kein zusätzlicher Testpunkt, kein Mitschnitt und kein aktiver Service Worker während der Messung.
 
-| Profil | Fassung | Bilder | Bilder/s | Median (ms) | P95 (ms) | Maximum (ms) | Abstände > 50 ms |
+**Jede Zelle zeigt Lauf 1 / Lauf 2.** Im zweiten Browserprozess war die Reihenfolge der Fassungen umgekehrt. Basis `ae7e4e6`, erster Entwurf `7b9026d`, Zwischenstand `eefba95` und aktuelle Fassung. [Alle 16 Messungen mit Bildabständen](Einstieg.json)
+
+| Profil | Fassung | 0–2 s Ausgaben/s | 0–2 s Posen/s | 0–2 s längste Posenpause (ms) | 2–6 s Ausgaben/s | 2–6 s Posen/s | 2–6 s P95 Posenabstand (ms) |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Desktop | Basis | 0 | – | – | – | – | – |
-| Desktop | Erster Entwurf | 227 | 18,92 | 50,47 | 95,03 | 151,2 | 121 |
-| Desktop | Überarbeitung | 720 | 60 | 16,66 | 17,28 | 27,16 | 0 |
-| Telefon | Basis | 1 | – | – | – | – | – |
-| Telefon | Erster Entwurf | 360 | 30 | 33,31 | 36,31 | 60,74 | 1 |
-| Telefon | Überarbeitung | 716 | 59,67 | 16,66 | 17,18 | 75,8 | 1 |
+| Desktop | Basis | 10,5 / 18,5 | – / – | – / – | statisch | – / – | – / – |
+| Desktop | Erster Entwurf | 11 / 12 | 8,5 / 9,5 | 368,1 / 319,7 | 18 / 18,75 | 17,5 / 18,5 | 104,3 / 100,9 |
+| Desktop | eefba95 | 17 / 17 | 18 / 17,5 | 753,5 / 718,7 | 60 / 60 | 59,75 / 59,5 | 17,1 / 16,9 |
+| Desktop | Aktuell | 28,5 / 14,5 | 28,5 / 15 | 346,4 / 567,2 | 60 / 59 | 60 / 58,75 | 17 / 18,1 |
+| Telefon | Basis | 21 / 22 | – / – | – / – | statisch | – / – | – / – |
+| Telefon | Erster Entwurf | 28 / 27 | 27,5 / 27 | 78,2 / 79 | 25,25 / 26,5 | 25 / 26 | 73,2 / 68,9 |
+| Telefon | eefba95 | 55,5 / 54,5 | 55 / 54,5 | 135,6 / 114,3 | 60 / 60 | 60 / 60 | 16,9 / 16,9 |
+| Telefon | Aktuell | 55,5 / 54,5 | 55 / 54 | 129 / 138,1 | 60 / 60 | 60 / 60 | 16,8 / 16,9 |
 
-### Mit identischem Bewegungsreiz
+* **Ausgaben** zählen Chromiums `Display::FrameDisplayed` für die gesamte Seite. Auch die Basis erzeugt beim Sprung neue Bilder. Im zweiten Zeitfenster kommt die Basis zur Ruhe. Die wenigen verbleibenden Ausgaben ergeben keine Animationsrate.
+* **Posen** zählen pro WebGL-Upload höchstens einmal eine Änderung der 3D-Transformationen im Figuren-Canvas. Verglichen werden die drei lokalen Achsen und die Position je Körperteil, mit Toleranz 0,0001. Die erste Pose und eine geänderte Zahl von Volumen zählen mit. Eine neue Pose kann im Browser übersprungen werden oder eine zu kleine Änderung für einen sichtbaren Pixelunterschied enthalten. Die Messung prüft keine physische Anzeige.
+* **Zeitabstände** berücksichtigen nur aufeinanderfolgende Ereignisse innerhalb desselben Fensters. P95 ist das 95. Perzentil in Millisekunden. Erste Ausgabe und erste Pose sind separat in der JSON-Datei erfasst. Die Reihenfolge, geteilte Cloud-Rechenzeit und Shader-Caches können das Ergebnis stark beeinflussen. Zwei Durchgänge erlauben keine statistische Zusicherung.
 
-Im ersten Zeitfenster bewegt der Test bei jedem Browser-Takt einen drei Pixel großen Punkt. Damit muss auch die Basis neue Bilder ausgeben. Dieser Wert erfasst die gesamte Seite. Der Punkt kann zusätzliche Ausgaben zwischen den Bewegungsphasen der Figuren verursachen.
+Für die Wiederholung müssen die drei historischen Commits lokal vorliegen. Nach `npm ci` und Installation von Playwright-Chromium den statischen Server starten und in einem zweiten Terminal ausführen. Ein externer Chromium-Pfad kann über `CHROMIUM_BIN` gesetzt werden.
 
-| Profil | Fassung | Bilder | Bilder/s | Median (ms) | P95 (ms) | Maximum (ms) | Abstände > 50 ms |
-| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Desktop | Basis | 398 | 33,17 | 16,37 | 119,75 | 185,73 | 70 |
-| Desktop | Erster Entwurf | 243 | 20,25 | 45,63 | 114,61 | 184,17 | 96 |
-| Desktop | Überarbeitung | 719 | 59,92 | 16,67 | 17,25 | 49,8 | 0 |
-| Telefon | Basis | 714 | 59,5 | 16,69 | 24,24 | 71,03 | 1 |
-| Telefon | Erster Entwurf | 619 | 51,58 | 16,73 | 42,33 | 83,42 | 21 |
-| Telefon | Überarbeitung | 717 | 59,75 | 16,66 | 17,38 | 50,01 | 1 |
+```sh
+START=1 VARIANTS=base,draft,previous,current node scripts/measure-crew.mjs
+START=1 VARIANTS=current,previous,draft,base node scripts/measure-crew.mjs
+```
 
-Gezählt werden Chromiums `Display::FrameDisplayed`-Ereignisse innerhalb der Messfenster. Median und 95. Perzentil beschreiben die Abstände aufeinanderfolgender Ausgaben. Der Browser kann ein Bild mit unveränderter Figurenpose ausgeben. Die Zeitstempel belegen weder individuelle neue Posen noch die Darstellung auf einem physischen Display. Die früheren Zählungen der WebGL-Aufrufe sind mit diesen Zahlen nicht direkt vergleichbar.
+[Frühere Messungen nach der Aufwärmzeit](https://github.com/themohamedh/flussdiagramm-spiel/blob/eefba95145ca70c5f6189a78f676ac7a14cc8e0a/docs/berufsfiguren/README.md) beziehen sich auf `eefba95`. Das Skript ohne `START=1` behält dafür das ursprüngliche Verfahren bei.
 
-Bei der überarbeiteten Desktop-Messung hatte sich die Gruppe auf zwei Figuren verkleinert. Die Messung erlaubt keine Zusage für vier gleichzeitige Figuren. Ein Durchlauf pro Profil, variable Cloud-Last und die Reihenfolge der Läufe begrenzen die Übertragbarkeit. Für eine Wiederholung müssen beide älteren Commits im lokalen Git-Verlauf verfügbar sein. Nach `npm ci` den statischen Server starten und in einem zweiten Terminal `node scripts/measure-crew.mjs` mit installiertem Playwright-Chromium ausführen. Für einen abweichenden Browserpfad unterstützt das Skript `CHROMIUM_BIN`.
+### Sichtbarer Bewegungsnachweis
 
-### Nachprüfung
+Der [stumme Film](Kartenlauf.mp4) stammt aus einem separaten Chromium-Screencast der laufenden Spielseite. Der Mitschnitt beginnt rund 2,1 s nach Sichtbarkeit des Canvas und zeigt den Bewegungszyklus nach der Startphase. Er enthält 329 Bilder in 11,934 Sekunden mit variablen Zeitabständen, ohne Zwischenbildberechnung oder Tonspur. Die Aufnahme selbst kostet Leistung.
 
-Nach der Vergleichsmessung und der Aufnahme habe ich den Abstand für den Hover-Effekt am Desktop um zwei Pixel erhöht, die Sichtbarkeit beim Wechsel des Ansichtsbereichs korrigiert und den Canvas von der Kartenauswahl ausgenommen. Eine [erneute Messung der Überarbeitung](Nachpruefung.json) im gleichen Aufbau mit neuem Browserprozess ergab im normalen Betrieb jeweils 720 Ausgaben in zwölf Sekunden. Das 95. Perzentil lag bei 17,13 ms auf dem Desktop und 17,05 ms im Telefonprofil. Die längsten Abstände betrugen 36,42 und 35,76 ms. In beiden Profilen waren zwei Figuren aktiv.
+Im 414 × 116 Pixel großen Figurenbereich der JPEG-Quellbilder änderten sich bei allen 328 aufeinanderfolgenden Bildpaaren mindestens 28 Pixel um mehr als 24 Stufen in mindestens einem RGB-Kanal. Diese Gegenprobe belegt Bildänderungen im Mitschnitt mit rund 27,6 Bildern/s. Kompression beeinflusst die Pixelwerte. Die Messung lässt keine Aussage über 60 sichtbare Einzelposen pro Sekunde zu.
 
 ## Gestaltung und Grenzen
 
 Die Farbwelt und runden Formen orientieren sich an der Gruppe unten links in [streik-arbeitsrecht.jpg](../../streik-arbeitsrecht.jpg). Die vier eigenen Modelle stehen für Pflege, Industriemechanik mit Warnweste, Handwerk mit Schutzhelm und Mechatronik mit Schirmmütze. Alle Formen, Materialien, Gelenke und Bewegungen entstehen lokal aus JavaScript und GLSL. Es gibt keine zusätzlichen Bibliotheken, heruntergeladenen Modelle, Texturen, Dienste, Nutzerdaten oder Tonquellen.
 
-* Ein WebGL-2-Canvas mit einem instanzierten Zeichenaufruf pro Bild sitzt in einem 68 bis 116 CSS-Pixel hohen Bereich innerhalb von `#cards`. Seine Unterkante endet vor den Wortlauten und Griffen. Die erste Reihe bietet je nach Platz bis zu vier Anker. Benutzte und zu schmale Karten bleiben frei. Die Dekoration hat keine Bedeutung für die Lösung.
+* Ein WebGL-2-Canvas mit einem instanzierten Zeichenaufruf pro Bild sitzt in einem 68 bis 116 CSS-Pixel hohen Bereich innerhalb von `#cards`. Seine Unterkante endet vor den Wortlauten und Griffen. Aus den ersten vier Karten der ersten Reihe werden je nach Platz bis zu zwei freie Anker gewählt. Benutzte und zu schmale Karten bleiben frei. Die Dekoration hat keine Bedeutung für die Lösung.
 * Körper, Kopf, Arme, Beine und Schuhe sind über lokale Gelenkkoordinaten verbunden. Die Kniewinkel ergeben sich aus den Zielpositionen der Füße. Eine orthografische Kamera, modellierte Lichtreflexe und weiche Kontaktschatten halten die Formen in Kartengröße erkennbar.
 * Beim Ziehen pausiert die gesamte Gruppe. Der bestehende Ziehvorgang übernimmt weiterhin ausschließlich den Text. Der Renderer verwendet bei jedem Kartenaufbau denselben Canvas und speichert nur Maße und Rollen. Tabwechsel, fehlende Sichtbarkeit und Kontextverlust stoppen den Renderzyklus.
-* Die Bewegungskurven werden anhand der verstrichenen Zeit bis etwa 60 Hz abgetastet. Nach 36 Bildabständen über durchschnittlich 29 ms sinkt bei hoher Pixeldichte zuerst die Auflösung, dann gegebenenfalls die Gruppengröße. Bei mehr als 49 ms kann eine Figur übrig bleiben. Die Anpassung gilt bis zum Neuladen und setzt die Bewegung nicht zurück.
+* Die Bewegungskurven werden anhand der verstrichenen Zeit bis etwa 60 Hz abgetastet. Nach 36 Bildabständen über durchschnittlich 29 ms sinkt bei hoher Pixeldichte zunächst die Auflösung. Bei mehr als 49 ms kann eine Figur übrig bleiben. Die Anpassung gilt bis zum Neuladen und setzt die Bewegung nicht zurück.
 * Der Shader bestimmt Oberfläche, Normale und Tiefe der gedrehten 3D-Körper pro Pixel. Pro Volumen werden zwei Dreiecke für den begrenzten Berechnungsbereich benötigt, zuvor 480 oder 192 für ein Kugelnetz. Das Gelenkmodell und seine Bewegungsabläufe bleiben erhalten. Die Leinwand umfasst nur den belegten horizontalen Abschnitt. Der vollständig deckende Farbverlauf des Kartenbereichs benötigt keinen Weichzeichner hinter sich. Die sichtbaren Glaslinsen bleiben aktiv.
-* Root-Cache v52 enthält die überarbeiteten Module. Die separate Ausgabe in `Flussdiagramm/` behält v23.
+* Root-Cache v53 enthält die überarbeiteten Module. Die separate Ausgabe in `Flussdiagramm/` behält v23.
 
 ## Prüfung im Entwurf
 
-- `npm test` bestand mit 45 Tests. `npm run build:app` enthielt alle drei Module bytegleich ohne Service-Worker-Registrierung. Der Web-Einstieg in `dist/` wurde mit Tastaturbedienung getestet.
+- `npm test` bestand mit 45 Tests. `npm run build:app` enthielt alle drei Module bytegleich ohne Service-Worker-Registrierung. Sechs zusätzliche Tests über den Web-Einstieg in `dist/` bestanden mit WebGL. Sie prüfen Ablegen und Abbruch mit Maus oder emulierter Berührung sowie den Tastaturfokus bei reduzierter Bewegung. Die Tests liefen mit stummen Mocks, verlängertem Zeitlimit und dem Pfad zum Build.
 - Die Playwright-Suite ohne WebGL lief mit einer temporären stummen Fixture, deaktiviertem Web Audio und dem vorhandenen Testplayer. 159 Tests bestanden, 11 profilabhängige Fälle wurden übersprungen. Dazu gehören die Prüfungen von Toni, Simulator, Tonwahl, Video, Offline-Upgrade und Eingaben.
 - `npx playwright test -c playwright.glass.config.mjs` bestand mit sechs Tests für Desktop, iPad-Profil und iPhone-Profil in Chromium. Bei normaler Bewegung vergleicht der Test die Pixel unmittelbar nach WebGL-Zeichenaufrufen. Er kontrolliert außerdem Grenzen, Kartenwechsel, Abbruch, Prüfungsmodus, Drehung und schmale Ansicht auf Mobilprofilen, reduzierte Bewegung, Offscreen-Pause und Offline-Neuladen.
-- Zusätzliche lokale Prüfung mit aktivem Glas und stummen Mocks über den Spieleinstieg. Maus und emulierte Touch-Eingabe konnten ablegen und abbrechen. Nach je 30 Neustarts blieb genau derselbe Canvas erhalten. Ein simuliertes `visibilitychange` stoppte die Zeichenaufrufe und ließ sie danach wieder anlaufen.
-- Gegenprobe der Glasoptik bei 1280 × 800 mit ausgeblendeten Figuren und identischem Kartensatz. Mit und ohne den verdeckten Weichzeichner ergab sich für den 1224 × 446 Pixel großen Ausschnitt ein SSIM von 0,999746. Die 35 Pixel mit mehr als fünf Stufen Unterschied in mindestens einem RGB-Kanal lagen an den gerundeten rechten Ecken.
-- Der aufgezeichnete Bildausschnitt des Chrome-Screencasts enthält 313 aufeinanderfolgende unterschiedliche Bilder im Figurenstreifen über rund zwölf Sekunden. Das entspricht während der Aufzeichnung ungefähr 26 Bildern/s. Die Aufnahme kann sichtbar weniger flüssig sein als die Darstellung ohne Mitschnitt.
-- In der Telefonmessung der Überarbeitung trat trotz des hohen Mittelwerts ein Abstand von 75,8 ms auf. Durchgängig konstante Bildabstände sind nicht nachgewiesen.
 
 ### Mobilansichten mit normaler Bewegung
 
-Die Ausschnitte stammen aus Playwright-WebKit 27.2 unter Linux mit aktivem WebGL 2 und Liquid Glass. Je Größe wurden zwei zeitlich versetzte Ansichten verglichen und die Begrenzung auf den Kartenbereich geprüft. Nach einer Größenänderung wurde zum Kartentitel gescrollt. Bei einem frühen Wechsel ins schmale Fenster war der Titel zunächst oberhalb des sichtbaren Ausschnitts. Der Test wartet deshalb die Anordnung der Seite ab und prüft dann den Bereich am Sprungziel.
+Die Ausschnitte stammen aus Playwright-WebKit 27.2 unter Linux mit aktivem WebGL 2 und Liquid Glass. Chromium prüfte dieselben Größen. Beide Browser prüften die Begrenzung auf den Kartenbereich, Tastaturbedienung, Prüfungsmodus und reduzierte Bewegung. Nach dem Wechsel des Formats wurde erneut zum Kartentitel gescrollt.
+
+Bei einem ersten WebKit-Lauf unter paralleler Testlast waren im Querformat 1194 × 834 zwei Aufnahmen mit 720 ms Wartezeit identisch. Die Ursache ist offen. Im Wiederholungslauf mit vier Aufnahmen pro Größe änderte sich der Figurenbereich bei allen 21 Bildpaaren der sechs mobilen Ansichten und der Desktopansicht. [Erstes Bild im Querformat](Quer-A.png) · [Viertes Bild](Quer-B.png). Das ist eine Stichprobe ohne Messung der WebKit-Bildrate.
 
 | Ansicht | Hochformat | Querformat | Schmales Fenster |
 | --- | --- | --- | --- |

@@ -1323,6 +1323,11 @@
     /* The deck ends in a fully opaque --lens-field gradient. Blurring
        the page behind it on every animation frame is invisible. */
     .workspace .cards-panel { -webkit-backdrop-filter:none; backdrop-filter:none; }
+    /* Keep the stationary deck raster separate during the desktop jump.
+       Avoid reserving an extra layer on long single-column phone decks. */
+    @media (min-width:1000px) and (pointer:fine) {
+      .workspace .cards-panel:has(#cards.with-crew) { will-change:transform; }
+    }
     #cards { position:relative; --crew-height:clamp(74px,12vw,116px); }
     .workspace #cards.with-crew { padding-top:var(--crew-height); }
     /* Leave room for the existing two-pixel card lift under the pointer. */

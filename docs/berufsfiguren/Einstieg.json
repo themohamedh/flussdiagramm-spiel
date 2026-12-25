@@ -1,0 +1,824 @@
+[
+  {
+    "profile": "desktop",
+    "variant": "base",
+    "browser": "158.0.8127.0",
+    "duration": 6000,
+    "glass": true,
+    "dpr": 1,
+    "buffer": null,
+    "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "paced": false,
+    "display": [
+      {
+        "frames": 21,
+        "fps": 10.5,
+        "median": 59.51,
+        "p95": 290.7,
+        "worst": 645.03,
+        "over50": 11
+      },
+      {
+        "frames": 16,
+        "fps": 4,
+        "median": 55.87,
+        "p95": 1207.24,
+        "worst": 1207.24,
+        "over50": 10
+      }
+    ],
+    "poses": [
+      {
+        "frames": 0
+      },
+      {
+        "frames": 0
+      }
+    ],
+    "firstDisplay": 8.044,
+    "volumes": []
+  },
+  {
+    "profile": "desktop",
+    "variant": "draft",
+    "browser": "158.0.8127.0",
+    "duration": 6000,
+    "glass": true,
+    "dpr": 1,
+    "buffer": [
+      1195,
+      116
+    ],
+    "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "paced": false,
+    "display": [
+      {
+        "frames": 22,
+        "fps": 11,
+        "median": 65.92,
+        "p95": 196.02,
+        "worst": 366.56,
+        "over50": 12
+      },
+      {
+        "frames": 72,
+        "fps": 18,
+        "median": 52.91,
+        "p95": 104.33,
+        "worst": 123.88,
+        "over50": 37
+      }
+    ],
+    "poses": [
+      {
+        "frames": 17,
+        "fps": 8.5,
+        "median": 102.1,
+        "p95": 368.1,
+        "worst": 368.1,
+        "over50": 12
+      },
+      {
+        "frames": 70,
+        "fps": 17.5,
+        "median": 52.9,
+        "p95": 104.3,
+        "worst": 114.7,
+        "over50": 36
+      }
+    ],
+    "firstDisplay": 11.429,
+    "firstPose": 34.199999999953434,
+    "volumes": [
+      302,
+      300,
+      169,
+      167,
+      69
+    ]
+  },
+  {
+    "profile": "desktop",
+    "variant": "previous",
+    "browser": "158.0.8127.0",
+    "duration": 6000,
+    "glass": true,
+    "dpr": 1,
+    "buffer": [
+      414,
+      116
+    ],
+    "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "paced": false,
+    "display": [
+      {
+        "frames": 34,
+        "fps": 17,
+        "median": 31.48,
+        "p95": 128.48,
+        "worst": 781.17,
+        "over50": 6
+      },
+      {
+        "frames": 240,
+        "fps": 60,
+        "median": 16.65,
+        "p95": 17.2,
+        "worst": 29.41,
+        "over50": 0
+      }
+    ],
+    "poses": [
+      {
+        "frames": 36,
+        "fps": 18,
+        "median": 30.6,
+        "p95": 129.2,
+        "worst": 753.5,
+        "over50": 6
+      },
+      {
+        "frames": 239,
+        "fps": 59.75,
+        "median": 16.7,
+        "p95": 17.1,
+        "worst": 28.9,
+        "over50": 0
+      }
+    ],
+    "firstDisplay": 38.24,
+    "firstPose": 29.599999999976717,
+    "volumes": [
+      302,
+      300,
+      167,
+      169
+    ]
+  },
+  {
+    "profile": "desktop",
+    "variant": "current",
+    "browser": "158.0.8127.0",
+    "duration": 6000,
+    "glass": true,
+    "dpr": 1,
+    "buffer": [
+      414,
+      116
+    ],
+    "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "paced": false,
+    "display": [
+      {
+        "frames": 57,
+        "fps": 28.5,
+        "median": 18.1,
+        "p95": 96.58,
+        "worst": 360.46,
+        "over50": 4
+      },
+      {
+        "frames": 240,
+        "fps": 60,
+        "median": 16.66,
+        "p95": 16.88,
+        "worst": 28.82,
+        "over50": 0
+      }
+    ],
+    "poses": [
+      {
+        "frames": 57,
+        "fps": 28.5,
+        "median": 17.4,
+        "p95": 97.7,
+        "worst": 346.4,
+        "over50": 4
+      },
+      {
+        "frames": 240,
+        "fps": 60,
+        "median": 16.7,
+        "p95": 17,
+        "worst": 28.8,
+        "over50": 0
+      }
+    ],
+    "firstDisplay": 10.386,
+    "firstPose": 30.5,
+    "volumes": [
+      169,
+      167
+    ]
+  },
+  {
+    "profile": "phone",
+    "variant": "base",
+    "browser": "158.0.8127.0",
+    "duration": 6000,
+    "glass": true,
+    "dpr": 3,
+    "buffer": null,
+    "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "paced": false,
+    "display": [
+      {
+        "frames": 42,
+        "fps": 21,
+        "median": 32.34,
+        "p95": 102.48,
+        "worst": 186.83,
+        "over50": 19
+      },
+      {
+        "frames": 1
+      }
+    ],
+    "poses": [
+      {
+        "frames": 0
+      },
+      {
+        "frames": 0
+      }
+    ],
+    "firstDisplay": 10.339,
+    "volumes": []
+  },
+  {
+    "profile": "phone",
+    "variant": "draft",
+    "browser": "158.0.8127.0",
+    "duration": 6000,
+    "glass": true,
+    "dpr": 3,
+    "buffer": [
+      704,
+      148
+    ],
+    "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "paced": false,
+    "display": [
+      {
+        "frames": 56,
+        "fps": 28,
+        "median": 33.39,
+        "p95": 73.32,
+        "worst": 82.42,
+        "over50": 5
+      },
+      {
+        "frames": 101,
+        "fps": 25.25,
+        "median": 34.11,
+        "p95": 66.35,
+        "worst": 89.65,
+        "over50": 17
+      }
+    ],
+    "poses": [
+      {
+        "frames": 55,
+        "fps": 27.5,
+        "median": 33.3,
+        "p95": 71.9,
+        "worst": 78.2,
+        "over50": 5
+      },
+      {
+        "frames": 100,
+        "fps": 25,
+        "median": 34.6,
+        "p95": 73.2,
+        "worst": 89.7,
+        "over50": 18
+      }
+    ],
+    "firstDisplay": 13.454,
+    "firstPose": 32.199999999953434,
+    "volumes": [
+      169,
+      167
+    ]
+  },
+  {
+    "profile": "phone",
+    "variant": "previous",
+    "browser": "158.0.8127.0",
+    "duration": 6000,
+    "glass": true,
+    "dpr": 3,
+    "buffer": [
+      496,
+      148
+    ],
+    "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "paced": false,
+    "display": [
+      {
+        "frames": 111,
+        "fps": 55.5,
+        "median": 16.66,
+        "p95": 21.3,
+        "worst": 138.38,
+        "over50": 2
+      },
+      {
+        "frames": 240,
+        "fps": 60,
+        "median": 16.66,
+        "p95": 16.88,
+        "worst": 28.1,
+        "over50": 0
+      }
+    ],
+    "poses": [
+      {
+        "frames": 110,
+        "fps": 55,
+        "median": 16.7,
+        "p95": 18.2,
+        "worst": 135.6,
+        "over50": 2
+      },
+      {
+        "frames": 240,
+        "fps": 60,
+        "median": 16.7,
+        "p95": 16.9,
+        "worst": 28,
+        "over50": 0
+      }
+    ],
+    "firstDisplay": 11.207,
+    "firstPose": 30.599999999976717,
+    "volumes": [
+      169,
+      167
+    ]
+  },
+  {
+    "profile": "phone",
+    "variant": "current",
+    "browser": "158.0.8127.0",
+    "duration": 6000,
+    "glass": true,
+    "dpr": 3,
+    "buffer": [
+      496,
+      148
+    ],
+    "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "paced": false,
+    "display": [
+      {
+        "frames": 111,
+        "fps": 55.5,
+        "median": 16.68,
+        "p95": 21.81,
+        "worst": 131.36,
+        "over50": 2
+      },
+      {
+        "frames": 240,
+        "fps": 60,
+        "median": 16.67,
+        "p95": 17.24,
+        "worst": 28.85,
+        "over50": 0
+      }
+    ],
+    "poses": [
+      {
+        "frames": 110,
+        "fps": 55,
+        "median": 16.7,
+        "p95": 20.9,
+        "worst": 129,
+        "over50": 2
+      },
+      {
+        "frames": 240,
+        "fps": 60,
+        "median": 16.7,
+        "p95": 16.8,
+        "worst": 27.6,
+        "over50": 0
+      }
+    ],
+    "firstDisplay": 11.27,
+    "firstPose": 30.5,
+    "volumes": [
+      169,
+      167
+    ]
+  },
+  {
+    "profile": "desktop",
+    "variant": "current",
+    "browser": "158.0.8127.0",
+    "duration": 6000,
+    "glass": true,
+    "dpr": 1,
+    "buffer": [
+      414,
+      116
+    ],
+    "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "paced": false,
+    "display": [
+      {
+        "frames": 29,
+        "fps": 14.5,
+        "median": 33.7,
+        "p95": 217.7,
+        "worst": 567.91,
+        "over50": 11
+      },
+      {
+        "frames": 236,
+        "fps": 59,
+        "median": 16.67,
+        "p95": 19.07,
+        "worst": 38.84,
+        "over50": 0
+      }
+    ],
+    "poses": [
+      {
+        "frames": 30,
+        "fps": 15,
+        "median": 33.6,
+        "p95": 217.7,
+        "worst": 567.2,
+        "over50": 11
+      },
+      {
+        "frames": 235,
+        "fps": 58.75,
+        "median": 16.7,
+        "p95": 18.1,
+        "worst": 38.8,
+        "over50": 0
+      }
+    ],
+    "firstDisplay": 8.735,
+    "firstPose": 30,
+    "volumes": [
+      169,
+      167
+    ]
+  },
+  {
+    "profile": "desktop",
+    "variant": "previous",
+    "browser": "158.0.8127.0",
+    "duration": 6000,
+    "glass": true,
+    "dpr": 1,
+    "buffer": [
+      414,
+      116
+    ],
+    "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "paced": false,
+    "display": [
+      {
+        "frames": 34,
+        "fps": 17,
+        "median": 32.17,
+        "p95": 126.3,
+        "worst": 718.16,
+        "over50": 8
+      },
+      {
+        "frames": 240,
+        "fps": 60,
+        "median": 16.66,
+        "p95": 17.9,
+        "worst": 32.73,
+        "over50": 0
+      }
+    ],
+    "poses": [
+      {
+        "frames": 35,
+        "fps": 17.5,
+        "median": 31,
+        "p95": 129.4,
+        "worst": 718.7,
+        "over50": 8
+      },
+      {
+        "frames": 238,
+        "fps": 59.5,
+        "median": 16.7,
+        "p95": 16.9,
+        "worst": 65,
+        "over50": 1
+      }
+    ],
+    "firstDisplay": 10.139,
+    "firstPose": 31.900000000023283,
+    "volumes": [
+      302,
+      300,
+      167,
+      169
+    ]
+  },
+  {
+    "profile": "desktop",
+    "variant": "draft",
+    "browser": "158.0.8127.0",
+    "duration": 6000,
+    "glass": true,
+    "dpr": 1,
+    "buffer": [
+      1195,
+      116
+    ],
+    "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "paced": false,
+    "display": [
+      {
+        "frames": 24,
+        "fps": 12,
+        "median": 70.39,
+        "p95": 195.88,
+        "worst": 317.97,
+        "over50": 14
+      },
+      {
+        "frames": 75,
+        "fps": 18.75,
+        "median": 51.91,
+        "p95": 101.95,
+        "worst": 117.52,
+        "over50": 40
+      }
+    ],
+    "poses": [
+      {
+        "frames": 19,
+        "fps": 9.5,
+        "median": 100.1,
+        "p95": 319.7,
+        "worst": 319.7,
+        "over50": 14
+      },
+      {
+        "frames": 74,
+        "fps": 18.5,
+        "median": 50,
+        "p95": 100.9,
+        "worst": 118.6,
+        "over50": 36
+      }
+    ],
+    "firstDisplay": 11.492,
+    "firstPose": 32.39999999990687,
+    "volumes": [
+      302,
+      300,
+      169,
+      167
+    ]
+  },
+  {
+    "profile": "desktop",
+    "variant": "base",
+    "browser": "158.0.8127.0",
+    "duration": 6000,
+    "glass": true,
+    "dpr": 1,
+    "buffer": null,
+    "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "paced": false,
+    "display": [
+      {
+        "frames": 37,
+        "fps": 18.5,
+        "median": 45,
+        "p95": 182.13,
+        "worst": 249.58,
+        "over50": 17
+      },
+      {
+        "frames": 1
+      }
+    ],
+    "poses": [
+      {
+        "frames": 0
+      },
+      {
+        "frames": 0
+      }
+    ],
+    "firstDisplay": 12.505,
+    "volumes": []
+  },
+  {
+    "profile": "phone",
+    "variant": "current",
+    "browser": "158.0.8127.0",
+    "duration": 6000,
+    "glass": true,
+    "dpr": 3,
+    "buffer": [
+      496,
+      148
+    ],
+    "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "paced": false,
+    "display": [
+      {
+        "frames": 109,
+        "fps": 54.5,
+        "median": 16.66,
+        "p95": 24.51,
+        "worst": 138.65,
+        "over50": 2
+      },
+      {
+        "frames": 240,
+        "fps": 60,
+        "median": 16.68,
+        "p95": 17.05,
+        "worst": 31.45,
+        "over50": 0
+      }
+    ],
+    "poses": [
+      {
+        "frames": 108,
+        "fps": 54,
+        "median": 16.7,
+        "p95": 21.9,
+        "worst": 138.1,
+        "over50": 2
+      },
+      {
+        "frames": 240,
+        "fps": 60,
+        "median": 16.7,
+        "p95": 16.9,
+        "worst": 30.4,
+        "over50": 0
+      }
+    ],
+    "firstDisplay": 9.759,
+    "firstPose": 30.800000000046566,
+    "volumes": [
+      169,
+      167
+    ]
+  },
+  {
+    "profile": "phone",
+    "variant": "previous",
+    "browser": "158.0.8127.0",
+    "duration": 6000,
+    "glass": true,
+    "dpr": 3,
+    "buffer": [
+      496,
+      148
+    ],
+    "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "paced": false,
+    "display": [
+      {
+        "frames": 109,
+        "fps": 54.5,
+        "median": 16.66,
+        "p95": 19.5,
+        "worst": 114.23,
+        "over50": 3
+      },
+      {
+        "frames": 240,
+        "fps": 60,
+        "median": 16.67,
+        "p95": 16.88,
+        "worst": 26.72,
+        "over50": 0
+      }
+    ],
+    "poses": [
+      {
+        "frames": 109,
+        "fps": 54.5,
+        "median": 16.6,
+        "p95": 18.9,
+        "worst": 114.3,
+        "over50": 3
+      },
+      {
+        "frames": 240,
+        "fps": 60,
+        "median": 16.7,
+        "p95": 16.9,
+        "worst": 26.7,
+        "over50": 0
+      }
+    ],
+    "firstDisplay": 8.085,
+    "firstPose": 8.599999999976717,
+    "volumes": [
+      169,
+      167
+    ]
+  },
+  {
+    "profile": "phone",
+    "variant": "draft",
+    "browser": "158.0.8127.0",
+    "duration": 6000,
+    "glass": true,
+    "dpr": 3,
+    "buffer": [
+      704,
+      148
+    ],
+    "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "paced": false,
+    "display": [
+      {
+        "frames": 54,
+        "fps": 27,
+        "median": 33.59,
+        "p95": 76.66,
+        "worst": 83.59,
+        "over50": 8
+      },
+      {
+        "frames": 106,
+        "fps": 26.5,
+        "median": 33.63,
+        "p95": 68.95,
+        "worst": 107.37,
+        "over50": 13
+      }
+    ],
+    "poses": [
+      {
+        "frames": 54,
+        "fps": 27,
+        "median": 33.4,
+        "p95": 69,
+        "worst": 79,
+        "over50": 6
+      },
+      {
+        "frames": 104,
+        "fps": 26,
+        "median": 33.4,
+        "p95": 68.9,
+        "worst": 107.1,
+        "over50": 13
+      }
+    ],
+    "firstDisplay": 12.58,
+    "firstPose": 43.699999999953434,
+    "volumes": [
+      169,
+      167
+    ]
+  },
+  {
+    "profile": "phone",
+    "variant": "base",
+    "browser": "158.0.8127.0",
+    "duration": 6000,
+    "glass": true,
+    "dpr": 3,
+    "buffer": null,
+    "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "paced": false,
+    "display": [
+      {
+        "frames": 44,
+        "fps": 22,
+        "median": 24.46,
+        "p95": 92.05,
+        "worst": 152.94,
+        "over50": 20
+      },
+      {
+        "frames": 1
+      }
+    ],
+    "poses": [
+      {
+        "frames": 0
+      },
+      {
+        "frames": 0
+      }
+    ],
+    "firstDisplay": 10.558,
+    "volumes": []
+  }
+]

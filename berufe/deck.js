@@ -12,7 +12,9 @@ canvas.className = "crew";
 let paint, lost = false, frame, last, visible = false, time = 0, pageActive = true;
 const stageHeight = 5.34;
 let actors = [], drawn = 0, width, px, unit;
-let limit = small ? 1 : 4, density = small ? 1 : 2;
+// Keep the first visible frame within budget. Later occupations take
+// the next free anchors when cards are used, without a mid-step resize.
+let limit = small ? 1 : 2, density = small ? 1 : 2;
 let elapsed = 0, samples = 0;
 
 // The canvas covers only the occupied span. Narrowing the span also
@@ -37,13 +39,13 @@ function fit() {
 function budget(delta) {
   elapsed += Math.min(delta, 100);
   if (++samples < 36) return;
-  if (elapsed / samples > 29) {
-    if (Math.min(density,devicePixelRatio) > 1.5) density = 1.5;
-    else if (drawn > 2) limit = 2;
-    else if (elapsed / samples > 49 && drawn > 1) limit = 1;
-    fit();
-  }
+  const average = elapsed / samples;
   samples = elapsed = 0;
+  if (average <= 29) return;
+  if (Math.min(density,devicePixelRatio) > 1.5) density = 1.5;
+  else if (average > 49 && drawn > 1) limit = 1;
+  else return;
+  fit();
 }
 
 function stop() {
@@ -65,7 +67,8 @@ function tick(now) {
   if (last == null || now-last >= 1000/60-1) {
     if (last != null) {
       budget(now-last);
-      time += Math.min(100,now-last)/1000;
+      // A late composite must not skip a large part of a step or blink.
+      time += Math.min(1000/30,now-last)/1000;
     }
     last = now;
     paint(width,stageHeight,compose);
@@ -104,9 +107,9 @@ function layout() {
   px = parseFloat(getComputedStyle(canvas).height);
   if (!px || !cards.clientWidth) return;
   unit = px/stageHeight;
-  const capacity = cards.clientWidth < 610 ? 2 : 4;
+
   for (const [role, card] of row.entries()) {
-    if (card.offsetTop !== row[0].offsetTop || role >= 4 || actors.length >= capacity) break;
+    if (card.offsetTop !== row[0].offsetTop || role >= 4 || actors.length >= limit) break;
     const space = card.offsetWidth/unit;
     if (space < 4.65 || card.classList.contains("used")) continue;
     const travel = Math.min(2.42,space-2.95);
