@@ -105,8 +105,12 @@ test.describe("Berufe bei normaler Bewegung und aktivem Glas", () => {
     });
     const deck = page.locator("#cards");
     const layer = deck.locator("canvas.crew");
-    const show = async () => {
-      await page.locator("#cardsTitle").evaluate(el => el.scrollIntoView({ block:"start",behavior:"instant" }));
+    const show = async (viaLink = false) => {
+      if (viaLink) {
+        const jump = page.getByRole("link", {name:"Zu den Wortkarten"});
+        if (isMobile) await jump.tap();
+        else await jump.click();
+      } else await page.locator("#cardsTitle").evaluate(el => el.scrollIntoView({ block:"start",behavior:"instant" }));
       await expect(layer).toBeVisible({timeout:15000});
       expect(await layer.evaluate(el => {
         const c = el.getBoundingClientRect();
@@ -120,7 +124,8 @@ test.describe("Berufe bei normaler Bewegung und aktivem Glas", () => {
     await page.goto("/");
     await page.waitForFunction(() => !!navigator.serviceWorker.controller);
     await expect(page.locator("#checkBtn")).toHaveAttribute("data-glass-ready","",{timeout:20000});
-    await show();
+    await show(true);
+    await expect(layer).toBeInViewport();
     await page.waitForFunction(() => window.changed, null, {timeout:15000});
     const original = await layer.elementHandle();
     const card = deck.locator(".card").first();
