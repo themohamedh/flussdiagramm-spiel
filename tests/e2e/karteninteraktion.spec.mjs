@@ -181,6 +181,11 @@ test("Der Ziehgriff erreicht nach Richtungswechsel auch die letzte Station", asy
   await expect(last).not.toBeInViewport();
   await input.move({ x: start.x, y: 632 });
   await expect(last).toBeInViewport({ ratio: 1, timeout: 10000 });
+  // A fully visible slot can still be in the 88px auto-scroll zone. Moving
+  // back into that zone would scroll the slot away before pointerup.
+  await expect.poll(() => last.evaluate(el =>
+    innerHeight - el.getBoundingClientRect().bottom
+  ), { timeout: 10000 }).toBeGreaterThanOrEqual(88);
   await input.move({ x: start.x, y: 360 });
   await input.move(await center(last));
   await expect(last).toHaveClass(/drag-over/);

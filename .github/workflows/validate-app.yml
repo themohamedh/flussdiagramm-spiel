@@ -43,3 +43,18 @@ jobs:
           grep -q "scrollbar-gutter: stable both-edges" dist/index.html
           grep -q "liquid-glass.css" dist/index.html
           ! grep -q "navigator.serviceWorker.register" dist/index.html
+
+  webkit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      LIBGL_ALWAYS_SOFTWARE: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npx playwright install --with-deps webkit
+      - name: Test iPhone and iPad profiles in Linux WebKit
+        run: npm run test:webkit

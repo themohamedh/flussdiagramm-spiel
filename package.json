@@ -9,6 +9,7 @@
     "check": "npm test",
     "test": "node --test tests/static-integrity.test.mjs tests/toni-wissen.test.mjs && node --test Flussdiagramm/tests/static-integrity.test.mjs",
     "test:all": "npm test && npm run test:e2e",
+    "test:webkit": "playwright test -c playwright.webkit.config.mjs",
     "test:toni": "node --test tests/toni-wissen.test.mjs",
     "test:e2e": "playwright test",
     "test:static": "node --test tests/static-integrity.test.mjs",
