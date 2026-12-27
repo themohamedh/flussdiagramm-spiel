@@ -1322,6 +1322,11 @@
   <link rel="stylesheet" href="./drag.css?v=3" />
   <link rel="stylesheet" href="tarif-toni.css?v=2026-12-24-bericht" />
   <style>
+    /* Offscreen glass keeps its last bitmap until it re-enters the viewport.
+       Limit stale widths after rotation, leaving the normal 8px halo and borders. */
+    .gamebar .mode-option[data-liquid-swell="off"] > canvas {
+      max-width:calc(100% + 24px) !important;
+    }
     .crew-option:not([hidden]) {
       display:inline-flex; align-items:center; gap:7px; cursor:pointer;
       color:var(--accent-ink); min-height:44px; font-size:14px; font-weight:650;

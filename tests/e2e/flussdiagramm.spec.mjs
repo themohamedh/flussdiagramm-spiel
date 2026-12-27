@@ -8,6 +8,17 @@ const slotSelector = (key) => `.slot[data-key="${key}"]`;
 const cardSelector = (id) => `#cards .card[data-card-id="${id}"]:not(.used)`;
 const learningButtonSelector = (key) => `.slot-learning-btn[data-slot-key="${key}"]`;
 
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => {
+    HTMLMediaElement.prototype.play = async () => {};
+    window.AudioContext = window.webkitAudioContext = undefined;
+  });
+});
+
+function activate(locator) {
+  return test.info().project.use.hasTouch ? locator.tap() : locator.click();
+}
+
 async function gotoFresh(page, name) {
   const consoleProblems = [];
   const pageErrors = [];
@@ -28,8 +39,8 @@ async function expectCleanRuntime(runtime) {
 }
 
 async function placeCard(page, cardId, slotKey) {
-  await page.locator(cardSelector(cardId)).click();
-  await page.locator(slotSelector(slotKey)).click();
+  await activate(page.locator(cardSelector(cardId)));
+  await activate(page.locator(slotSelector(slotKey)));
 }
 
 async function fillCorrectSolution(page) {
@@ -66,8 +77,7 @@ test("Startzustand lädt vollständig und ohne Konsolenfehler", async ({ page },
   await expectCleanRuntime(runtime);
 });
 
-test("Lernmodus markiert falsche und korrigierte Zuordnung korrekt", async ({ page }, testInfo) => {
-  test.skip(testInfo.project.name !== "desktop-chromium", "Gameplay-Smokes laufen im Desktop-Projekt; Mobile Layout hat einen eigenen Test.");
+test("Lernmodus markiert falsche und korrigierte Zuordnung korrekt", async ({ page }) => {
   const runtime = await gotoFresh(page, "learn-correct-wrong");
 
   await placeCard(page, "c2", "s1");
@@ -82,11 +92,11 @@ test("Lernmodus markiert falsche und korrigierte Zuordnung korrekt", async ({ pa
   await expect(page.locator(cardSelector("c2"))).not.toHaveClass(/used/);
   await expect(page.locator(learningButtonSelector("s1"))).toBeVisible();
 
-  await page.locator(learningButtonSelector("s1")).click();
+  await activate(page.locator(learningButtonSelector("s1")));
   await expect(page.locator("#infoPopup")).toHaveClass(/open/);
   await expect(page.locator("#infoTitle")).toHaveText("Kündigung TV");
   await expect(page.locator("#infoText .learning-detail-section")).toHaveCount(4);
-  await page.locator("#closeInfoBtn").click();
+  await activate(page.locator("#closeInfoBtn"));
   await expect(page.locator("#infoPopup")).not.toHaveClass(/open/);
 
   await expectCleanRuntime(runtime);
@@ -135,14 +145,13 @@ test("Prüfungsmodus wertet vollständige richtige Lösung erst nach Prüfen aus
   await expectCleanRuntime(runtime);
 });
 
-test("Prüfungsmodus markiert vollständige falsche Lösung ohne Erfolgs-Overlay", async ({ page }, testInfo) => {
-  test.skip(testInfo.project.name !== "desktop-chromium", "Gameplay-Smokes laufen im Desktop-Projekt; Mobile Layout hat einen eigenen Test.");
+test("Prüfungsmodus markiert vollständige falsche Lösung ohne Erfolgs-Overlay", async ({ page }) => {
   const runtime = await gotoFresh(page, "exam-failure");
 
-  await page.locator('[data-mode="exam"]').click();
+  await activate(page.locator('[data-mode="exam"]'));
   await placeCard(page, "c2", "s1");
   await placeCard(page, "c1", "s2");
-  await page.locator("#checkBtn").click();
+  await activate(page.locator("#checkBtn"));
   await expect(page.locator("#feedback .placement-explanations")).toHaveCount(0);
   for (let index = 3; index <= 15; index += 1) {
     await placeCard(page, `c${index}`, `s${index}`);
@@ -152,13 +161,13 @@ test("Prüfungsmodus markiert vollständige falsche Lösung ohne Erfolgs-Overlay
   await expect.poll(() => countClasses(page)).toEqual({ correct: 0, wrong: 0 });
 
   await expect(page.locator("#feedback .placement-explanations")).toHaveCount(0);
-  await page.locator("#checkBtn").click();
+  await activate(page.locator("#checkBtn"));
   await expect(page.locator("#finalOverlay")).not.toHaveClass(/open/);
   await expect(page.locator("#status")).toContainText("13 von 15 korrekt");
   await expect(page.locator("#feedback")).toContainText("13 richtige und 2 falsche");
   const explanations = page.locator("#feedback details");
   await expect(explanations.locator("summary")).toBeVisible();
-  await explanations.locator("summary").click();
+  await activate(explanations.locator("summary"));
   await expect(explanations.getByRole("listitem")).toHaveCount(2);
   await expect(explanations.getByRole("link")).toHaveCount(2);
   await expect.poll(() => countClasses(page)).toEqual({ correct: 13, wrong: 2 });
@@ -167,18 +176,30 @@ test("Prüfungsmodus markiert vollständige falsche Lösung ohne Erfolgs-Overlay
   await expectCleanRuntime(runtime);
 });
 
-test("Lösung anzeigen ersetzt vollständig mit Musterlösung und öffnet kein Erfolgs-Overlay", async ({ page }, testInfo) => {
-  test.skip(testInfo.project.name !== "desktop-chromium", "Gameplay-Smokes laufen im Desktop-Projekt; Mobile Layout hat einen eigenen Test.");
+test("Prüfung mit 0 von 15 Treffern bleibt ohne Erfolgsdialog", async ({ page }) => {
+  const runtime = await gotoFresh(page, "exam-zero");
+  await activate(page.locator("#modeExamBtn"));
+  for (let i = 1; i <= 15; i++) await placeCard(page, `c${i % 15 + 1}`, `s${i}`);
+  await expect(page.locator("#progress")).toHaveText("15 / 15 belegt");
+  expect(await countClasses(page)).toEqual({ correct: 0, wrong: 0 });
+  await activate(page.locator("#checkBtn"));
+  await expect(page.locator("#status")).toContainText("0 von 15 korrekt");
+  expect(await countClasses(page)).toEqual({ correct: 0, wrong: 15 });
+  await expect(page.locator("#finalOverlay")).toBeHidden();
+  await expectCleanRuntime(runtime);
+});
+
+test("Lösung anzeigen ersetzt vollständig mit Musterlösung und öffnet kein Erfolgs-Overlay", async ({ page }) => {
   const runtime = await gotoFresh(page, "solve-all");
 
-  await page.locator('[data-mode="exam"]').click();
+  await activate(page.locator('[data-mode="exam"]'));
   await placeCard(page, "c2", "s1");
   await placeCard(page, "c1", "s2");
   for (let index = 3; index <= 15; index += 1) {
     await placeCard(page, `c${index}`, `s${index}`);
   }
 
-  await page.locator("#solveBtn").click();
+  await activate(page.locator("#solveBtn"));
   await expect(page.locator("#finalOverlay")).not.toHaveClass(/open/);
   await expect(page.locator("#status")).toHaveText("Lösung wird angezeigt.");
   await expect.poll(() => countClasses(page)).toEqual({ correct: 15, wrong: 0 });
@@ -187,44 +208,47 @@ test("Lösung anzeigen ersetzt vollständig mit Musterlösung und öffnet kein E
   await expectCleanRuntime(runtime);
 });
 
-test("mode-isolation: Moduswechsel beginnt mit einem vollständig frischen Versuch", async ({ page }, testInfo) => {
-  test.skip(testInfo.project.name !== "desktop-chromium", "Gameplay-Smokes laufen im Desktop-Projekt; Mobile Layout hat einen eigenen Test.");
+test("mode-isolation: Moduswechsel beginnt mit einem vollständig frischen Versuch", async ({ page }) => {
   const runtime = await gotoFresh(page, "mode-isolation");
 
-  await page.locator('[data-mode="exam"]').click();
+  await activate(page.locator('[data-mode="exam"]'));
   await fillCorrectSolution(page);
   await expect(page.locator("#progress")).toHaveText("15 / 15 belegt");
 
-  await page.locator('[data-mode="learn"]').click();
+  await activate(page.locator('[data-mode="learn"]'));
   await expect(page.locator("#progress")).toHaveText("0 / 15 richtig");
   await expect(page.locator(".slot.empty")).toHaveCount(15);
   await expect(page.locator(".card.used")).toHaveCount(0);
   await expect(page.locator("#finalOverlay")).not.toHaveClass(/open/);
 
-  await page.locator('[data-mode="exam"]').click();
+  await activate(page.locator('[data-mode="exam"]'));
   await expect(page.locator("#progress")).toHaveText("0 / 15 belegt");
   await expect(page.locator(".slot.empty")).toHaveCount(15);
 
   await expectCleanRuntime(runtime);
 });
 
-test("toni-preferences: Ausblenden und Minimieren bleiben nach Neuladen erhalten", async ({ page }, testInfo) => {
-  test.skip(testInfo.project.name !== "desktop-chromium", "Persistenz wird einmal im Desktop-Projekt geprüft.");
+test("toni-preferences: Ausblenden und Minimieren bleiben nach Neuladen erhalten", async ({ page }) => {
   const runtime = await gotoFresh(page, "toni-preferences");
   const toni = page.locator(".tarif-toni");
   const restore = page.locator(".tarif-toni__restore");
 
-  await toni.hover();
-  await page.getByRole("button", { name: "Tarif Toni ausblenden" }).click();
+  async function showTools() {
+    if (test.info().project.use.hasTouch) await page.locator("#toniOpenBtn").tap();
+    else await toni.hover();
+  }
+
+  await showTools();
+  await activate(page.getByRole("button", { name: "Tarif Toni ausblenden" }));
   await expect(toni).toBeHidden();
   await page.reload();
   await expect(toni).toBeHidden();
   await expect(restore).toBeVisible();
   await expect(page.locator("#toniToggle")).toHaveAttribute("aria-pressed", "false");
 
-  await restore.click();
-  await toni.hover();
-  await page.getByRole("button", { name: "Tarif Toni minimieren" }).click();
+  await activate(restore);
+  await showTools();
+  await activate(page.getByRole("button", { name: "Tarif Toni minimieren" }));
   await expect(toni).toHaveClass(/is-minimized/);
   await page.reload();
   await expect(toni).toHaveClass(/is-minimized/);
@@ -319,10 +343,9 @@ for (const viewport of [
   });
 }
 
-test('modal-focus: Erfolgsdialog begrenzt Fokus und gibt ihn nach Escape zurück', async ({ page }, testInfo) => {
-  test.skip(testInfo.project.name !== 'desktop-chromium', 'Ein vollständiger Prüfungsdurchlauf genügt.');
+test('modal-focus: Erfolgsdialog begrenzt Fokus und gibt ihn nach Escape zurück', async ({ page }) => {
   const runtime = await gotoFresh(page, 'modal-focus-completion');
-  await page.locator('[data-mode="exam"]').click();
+  await activate(page.locator('[data-mode="exam"]'));
   await fillCorrectSolution(page);
   const check = page.locator('#checkBtn');
   await check.focus();
@@ -336,11 +359,11 @@ test('modal-focus: Erfolgsdialog begrenzt Fokus und gibt ihn nach Escape zurück
   await page.keyboard.press('Escape');
   await expect(check).toBeFocused();
   expect(await page.locator('[inert]').count()).toBe(0);
-  await page.locator('#resetBtn').click();
+  await activate(page.locator('#resetBtn'));
   await fillCorrectSolution(page);
   await check.focus();
   await check.press('Enter');
-  await restart.click();
+  await activate(restart);
   await expect(page.locator('.slot.empty')).toHaveCount(15);
   await expect(check).toBeFocused();
   expect(await page.locator('[inert]').count()).toBe(0);
@@ -377,10 +400,10 @@ test("Kartenwahl führt zum sichtbaren Feld und hält dessen Namen aktuell", asy
   await expect(page.locator(cardSelector("c1"))).toBeEnabled();
 });
 
-for (const [width, height] of [[1280, 720], [1440, 900]]) {
-  test(`Tastaturwahl hält das zweite Zielfeld sichtbar (${width} × ${height})`, async ({ page, isMobile }) => {
-    test.skip(isMobile, "Prüft die Tastaturnavigation im Desktop-Layout");
-    await page.setViewportSize({ width, height });
+for (const [width, height, phoneWidth, phoneHeight] of [[1280, 720, 375, 667], [1440, 900, 667, 375]]) {
+  test(`Tastaturwahl hält das zweite Zielfeld sichtbar (Desktop ${width} × ${height}, Mobil ${phoneWidth} × ${phoneHeight})`, async ({ page, isMobile }) => {
+    // A paired keyboard uses the same shortcuts on the compact board.
+    await page.setViewportSize(isMobile ? { width: phoneWidth, height: phoneHeight } : { width, height });
     await page.emulateMedia({ reducedMotion: "no-preference" });
     await page.goto("/");
     await page.locator(cardSelector("c2")).press("Space");
